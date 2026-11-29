@@ -22,7 +22,7 @@ public class UnacceptableWeight extends NoLevelsModifier implements ToolStatsMod
     @Override
     public void addToolStats(IToolContext context, ModifierEntry modifier, ModifierStatsBuilder builder) {
         ToolStats.ATTACK_SPEED.multiply(builder,0.2);
-        SolidarytinkerToolstats.ATTACK_FREQUENCY.percent(builder,25);
+        SolidarytinkerToolstats.ATTACK_FREQUENCY.percent(builder,5);
         TIToolStats.COOLDOWN.multiply(builder,5);
         etshtinkerToolStats.COOLDOWN.multiply(builder,5);
         ToolStats.ATTACK_DAMAGE.multiply(builder,10);

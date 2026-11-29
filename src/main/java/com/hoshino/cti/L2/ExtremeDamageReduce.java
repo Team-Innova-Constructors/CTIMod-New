@@ -20,6 +20,6 @@ public class ExtremeDamageReduce extends LegendaryTrait {
     @Override
     public boolean allow(LivingEntity le, int difficulty, int maxModLv) {
         ResourceLocation location = ForgeRegistries.ENTITY_TYPES.getKey(le.getType());
-        return location!=null&& (location.getNamespace().equals("cataclysm")||location.getNamespace().equals("aquamirae"));
+        return location!=null&& (location.getNamespace().equals("cataclysm")||location.getNamespace().equals("aquamirae"))&&super.allow(le, difficulty, maxModLv);
     }
 }

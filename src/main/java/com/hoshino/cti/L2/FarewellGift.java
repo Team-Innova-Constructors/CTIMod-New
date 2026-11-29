@@ -4,6 +4,7 @@ import com.hoshino.cti.register.CtiHostilityTrait;
 import com.hoshino.cti.register.CtiSounds;
 import com.hoshino.cti.util.ILivingEntityMixin;
 import com.hoshino.cti.util.L2.ExHurtHelper;
+import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
@@ -38,6 +39,9 @@ public class FarewellGift extends LegendaryTrait {
                 MobTraitCap cap = optional.resolve().get();
                 var level = cap.getTraitLevel(CtiHostilityTrait.FAREWELL_GIFT.get());
                 if(level<1)return;
+                if(GetModifierLevel.equipHasModifierLevel(player,EjianTrait.FULL)||GetModifierLevel.curioHasModifierLevel(player,EjianTrait.FULL)){
+                    return;
+                }
                 var gift=new EntityDamageSource("farewell_gift",mob);
                 if(cap.getTraitLevel(LHTraits.DEMENTOR.get())>0){
                     gift.bypassArmor();
@@ -54,10 +58,11 @@ public class FarewellGift extends LegendaryTrait {
 
                 var scale=Math.max(1,15-distance)/15f;
                 boolean shouldCost=true;
-                float percentage = 0.07f - (distance * 0.01f);
+                float percentage = 0.10f - (distance * 0.01f);
                 if (percentage < 0.01f) {
                     shouldCost=false;
                 }
+
                 if(shouldCost&&ExHurtHelper.shouldHurt(player)){
                     var finalPercentage = percentage * level;
                     var healthCost = finalPercentage * player.getMaxHealth();

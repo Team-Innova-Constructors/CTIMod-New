@@ -1,16 +1,23 @@
 package com.hoshino.cti.L2;
 
+import com.aetherteam.aether.entity.AetherBossMob;
+import com.aetherteam.nitrogen.entity.BossMob;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.content.entityTicker.tickers.Ejian;
 import com.hoshino.cti.register.CtiEntityTickers;
+import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.traits.base.MobTrait;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraftforge.registries.ForgeRegistries;
+import quek.undergarden.registry.UGDimensions;
+import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 
 public class EjianTrait extends LegendaryTrait {
@@ -21,7 +28,9 @@ public class EjianTrait extends LegendaryTrait {
     public static final int ATTEMPT_INTERVAL = 20;
     public static final int MOB_COOLDOWN = 1200;
     public static final int DURATION = Ejian.DURATION;
-    public static final float HEALTH_COST = 0.3F;
+    public static final float HEALTH_COST = 0.4F;
+
+    public static final ModifierId FULL=new ModifierId("cti:full");
 
     public EjianTrait() {
         super(ChatFormatting.RED);
@@ -59,6 +68,9 @@ public class EjianTrait extends LegendaryTrait {
         if (!target.isAlive() || target.isDeadOrDying()) {
             return;
         }
+        if(GetModifierLevel.equipHasModifierLevel(target,FULL)||GetModifierLevel.curioHasModifierLevel(target,FULL)){
+            return;
+        }
         if (Ejian.hasEjian(target)) {
             return;
         }
@@ -72,5 +84,17 @@ public class EjianTrait extends LegendaryTrait {
         player.setHealth(Math.max(1.0F, remaining));
         player.getPersistentData().putLong(Ejian.KEY_END, player.level.getGameTime() + DURATION);
         EntityTickerManager.getInstance(player).addTickerSimple(new EntityTickerInstance(CtiEntityTickers.EJIAN.get(), Math.max(1, level), DURATION));
+    }
+
+    @Override
+    public boolean allow(LivingEntity le, int difficulty, int maxModLv) {
+        ResourceLocation location = ForgeRegistries.ENTITY_TYPES.getKey(le.getType());
+        if(location==null)return false;
+        if(location.getNamespace().equals("aether")&&le instanceof AetherBossMob<?>)return true;
+        if(super.allow(le, difficulty, maxModLv)){
+            if(location.getNamespace().equals("undergarden")|| location.getNamespace().equals("aquamirae"))return true;
+            return le.level.dimension() == UGDimensions.UNDERGARDEN_LEVEL;
+        }
+        return false;
     }
 }

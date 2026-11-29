@@ -37,8 +37,7 @@ public final class EndermanSpawnGate {
             event.setResult(Result.DENY);
             return;
         }
-        var spawner = level.getNearestPlayer(event.getX(), event.getY(), event.getZ(),
-                NEAREST_PLAYER_DISTANCE, false);
+        var spawner = level.getNearestPlayer(event.getX(), event.getY(), event.getZ(), NEAREST_PLAYER_DISTANCE, false);
         if (spawner == null || !allowsEndermanSpawn(spawner)) {
             event.setResult(Result.DENY);
         }

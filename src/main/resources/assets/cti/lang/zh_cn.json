@@ -1071,7 +1071,7 @@
 
   "modifier.cti.omnipotent": "无所不能",
   "modifier.cti.omnipotent.flavor": "我无所不能！",
-  "modifier.cti.omnipotent.description":"使工具首个部件的词条额外施加两次，类似于均衡强化的材料特性效果。",
+  "modifier.cti.omnipotent.description":"•使工具首个部件的词条额外施加两次，类似于均衡强化的材料特性效果\n对•工业/精炼,遗者/维格利德之影,盈满无效",
 
   "modifier.cti.ion_apocalypse": "离子启示录",
   "modifier.cti.ion_apocalypse.flavor": "没有什么比这个更绚烂，更致命。",
@@ -1274,6 +1274,10 @@
   "modifier.cti.stone_cold_replaced": "冷血",
   "modifier.cti.stone_cold_replaced.flavor": "莫得感情",
   "modifier.cti.stone_cold_replaced.description":"对33%血量以上的生物每级额外追加两次5%的附加伤害。",
+
+  "modifier.cti.full": "盈满",
+  "modifier.cti.full.flavor": "三月之髓尽在我手🤪",
+  "modifier.cti.full.description":"玩家免疫临别馈赠和厄茧的施加效果,并且受到的伤害再次降低50%",
 
   "modifier.cti.evil_insatiable": "极恶之贪",
   "modifier.cti.evil_insatiable.flavor": "贪婪一切，嫉妒一切，毁灭一切",
@@ -1687,7 +1691,7 @@
   "trait.l2hostility.ember_of_champ.desc": "不会锁定非玩家单位，无法被其它生物锁定，无法被非玩家生物伤害。",
 
   "trait.l2hostility.ejian": "厄茧",
-  "trait.l2hostility.ejian.desc": "当生物生命值降至50%时，会尝试为仇恨自己的玩家施加厄茧效果。厄茧施加时立即扣除玩家30%最大生命(不致死)。\n厄茧持续期间，玩家造成的所有伤害降低95%，受到的治疗量降低50%。\n玩家生命值恢复至95%或以上时，厄茧会破碎，并获得15秒高额伤害加成\n若120秒内仍未破除，厄茧自动消散。\n每只生物施放一次厄茧后，60秒内无法再次为任何玩家施加厄茧。",
+  "trait.l2hostility.ejian.desc": "当生物生命值降至50%时，会尝试为仇恨自己的玩家施加厄茧效果。厄茧施加时立即扣除玩家40%最大生命(不致死)。\n厄茧持续期间，玩家造成的所有伤害降低95%,对boss则限单段50伤害,受到的治疗量降低50%。\n玩家生命值恢复至95%或以上时，厄茧会破碎，并获得15秒高额伤害加成\n若120秒内仍未破除，厄茧自动消散。\n每只生物施放一次厄茧后，60秒内无法再次为任何玩家施加厄茧。\n击杀带有 厄茧 词条的怪也可立即挣脱，但是不会提供伤害加成 ",
 
   "info.cti.panel_condition.upward": "于世界最高处向上放置",
   "info.cti.panel_condition.downward": "于世界最低处向下放置",

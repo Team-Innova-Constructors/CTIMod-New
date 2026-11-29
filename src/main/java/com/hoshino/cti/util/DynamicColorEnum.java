@@ -16,6 +16,7 @@ public enum DynamicColorEnum {
     INDUSTRIAL(Type.BREATH, new int[]{0x89919C}, 60, 1000, 0.5f),
     REFINED(Type.SCROLL, new int[]{0xA48DFF, 0xa9bcff, 0xb9e5ff, 0x77aeff}, 60, 20),
     THE_RELIC(Type.REMIX, new int[]{0x5d00ff, 0x5825ff, 0x7e3dff}, 30, 15, 60, 800, 0.35f),
+    FULL(Type.SCROLL, new int[]{0x4fc2ff, 0xdceaff, 0xff706b}, 40, 15),
     SHADOW_OF_VIGRID(Type.REMIX, new int[]{0xffff43, 0xc9ffa5, 0xfdffde}, 30, 15, 60, 800, 0.2f);
 
     public enum Type {

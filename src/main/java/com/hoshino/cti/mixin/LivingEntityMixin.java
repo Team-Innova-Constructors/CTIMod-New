@@ -140,7 +140,7 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
     @Unique
     public void cti$actuallyHurt(DamageSource pDamageSource, float pDamageAmount) {
         LivingEntity living =(LivingEntity) (Object) this;
-        pDamageAmount = StrictDamageProcess.getStrictDamageForEntity(living,pDamageAmount);
+        pDamageAmount = StrictDamageProcess.getStrictDamageForEntity(living,pDamageAmount,pDamageSource);
         ForgeHooks.onLivingHurt(living, pDamageSource, pDamageAmount);
         if (pDamageAmount > 0.0F && pDamageAmount < 3.4028235E37F && pDamageSource.getEntity() instanceof ServerPlayer) {
             ((ServerPlayer) pDamageSource.getEntity()).awardStat(Stats.CUSTOM.get(Stats.DAMAGE_DEALT_ABSORBED), Math.round(pDamageAmount * 10.0F));

@@ -1,5 +1,6 @@
 package com.hoshino.cti.content.entityTicker.tickers;
 
+import com.aetherteam.aether.entity.AetherBossMob;
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.content.entityTicker.EntityTicker;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
@@ -7,16 +8,22 @@ import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.PEjianS2C;
 import com.hoshino.cti.register.CtiEntityTickers;
+import com.hoshino.cti.register.CtiHostilityTrait;
+import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
+import dev.xkmc.l2hostility.content.traits.base.MobTrait;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -26,7 +33,7 @@ public class Ejian extends EntityTicker {
 
     public static final String KEY_END = "cti_ejian_end";
 
-    public static final int DURATION = 2400;
+    public static final int DURATION = 1200;
 
     public static final float DAMAGE_MULTIPLIER = 0.05F;
 
@@ -40,7 +47,7 @@ public class Ejian extends EntityTicker {
 
     public Ejian() {
         super(MobEffectCategory.HARMFUL);
-        MinecraftForge.EVENT_BUS.addListener(this::onLivingHurt);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::onLivingDamage);
         MinecraftForge.EVENT_BUS.addListener(this::onLivingHeal);
         MinecraftForge.EVENT_BUS.addListener(this::onLivingDeath);
     }
@@ -127,10 +134,13 @@ public class Ejian extends EntityTicker {
             EntityTickerManager.getInstance(player).removeTicker(CtiEntityTickers.EJIAN.get());
         }
     }
-
-    private void onLivingHurt(LivingHurtEvent event) {
+    private void onLivingDamage(LivingDamageEvent event) {
+        var entity=event.getEntity();
         if (event.getSource().getEntity() instanceof Player player && hasEjian(player)) {
-            event.setAmount(event.getAmount() * DAMAGE_MULTIPLIER);
+            var finalDamage=event.getAmount() * DAMAGE_MULTIPLIER;
+            if(entity instanceof AetherBossMob<?>){
+                event.setAmount(Math.min(50,finalDamage));
+            }else event.setAmount(finalDamage);
         }
     }
 
@@ -142,6 +152,14 @@ public class Ejian extends EntityTicker {
 
     private void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && hasEjian(player)) {
+            EntityTickerManager.getInstance(player).removeTicker(this);
+        }
+        if (!(event.getEntity() instanceof Mob mob)) return;
+        LazyOptional<MobTraitCap> optional = mob.getCapability(MobTraitCap.CAPABILITY);
+        if (optional.resolve().isEmpty()) return;
+        MobTraitCap cap = optional.resolve().get();
+        MobTrait trait = CtiHostilityTrait.EJIAN.get();
+        if(cap.hasTrait(trait)&&event.getSource().getEntity() instanceof Player player&&hasEjian(player)){
             EntityTickerManager.getInstance(player).removeTicker(this);
         }
     }

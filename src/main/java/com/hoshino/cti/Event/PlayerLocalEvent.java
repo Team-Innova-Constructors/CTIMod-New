@@ -96,7 +96,7 @@ public class PlayerLocalEvent {
         var mainHandItem = entity.getMainHandItem();
         var offHandItem = entity.getItemInHand(InteractionHand.OFF_HAND);
         if (entity instanceof Player&&event.getItem()==offHandItem&&mainHandItem.getItem() instanceof IModifiable&&offHandItem.getItem() instanceof IModifiable){
-            if (offHandItem.is(TinkerTags.Items.SHIELDS)||offHandItem.is(SolidarytinkerItem.ElectricBatons.get()))
+            if (offHandItem.is(TinkerTags.Items.SHIELDS)||offHandItem.is(SolidarytinkerItem.ElectricBatons.get())||offHandItem.is(SolidarytinkerItem.trident.get()))
                 return;
             event.setCanceled(true);
         }

@@ -91,8 +91,10 @@ public class ElectrolyserRecipeCategory implements IRecipeCategory<ElectrolyserR
         arrow.draw(matrices, 58, 21);
         // 原温度位置显示电子数量
         Font font = Minecraft.getInstance().font;
-        String electronString = I18n.get(KEY_ELECTRONS, recipe.getElectrons());
-        font.draw(matrices, electronString, 70 - (font.width(electronString) / 2), 5, Color.GRAY.getRGB());
+        String electronString = I18n.get(KEY_ELECTRONS);
+        font.draw(matrices, electronString, 70 - (font.width(electronString) / 2), 1, Color.GRAY.getRGB());
+        String electronCount = ""+recipe.getElectrons();
+        font.draw(matrices, electronCount, 70 - (font.width(electronCount) / 2), 9, Color.GRAY.getRGB());
     }
 
     @Override

@@ -144,6 +144,10 @@ public class ElectrolyserScreen extends MultiModuleScreen<ElectrolyserMenu> impl
     @Nullable
     @Override
     public Object getIngredientUnderMouse(double mouseX, double mouseY) {
-        return null;
+        Object ingredient = null;
+        int checkX = (int) mouseX - cornerX;
+        int checkY = (int) mouseY - cornerY;
+        if (tank != null) ingredient = tank.getIngredient(checkX, checkY);
+        return ingredient;
     }
 }

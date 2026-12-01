@@ -24,20 +24,22 @@ public class SilicatedEnergyStorageBlockEntity extends SmelteryComponentBlockEnt
     /** 容量1M FE */
     public static final int CAPACITY = 1_000_000;
 
-    private final ctiEnergyStore energyStorage = new ctiEnergyStore(CAPACITY, CAPACITY, 0) {
-        @Override
-        public void onEnergyChange() {
-            setChangedFast();
-        }
-    };
-    private final LazyOptional<IEnergyStorage> holder = LazyOptional.of(() -> energyStorage);
+    private final ctiEnergyStore energyStorage;
+    private final LazyOptional<IEnergyStorage> holder;
 
     public SilicatedEnergyStorageBlockEntity(BlockPos pos, BlockState state) {
-        this(CtiBlockEntityType.SILICATED_ENERGY_STORAGE.get(), pos, state);
+        this(CtiBlockEntityType.SILICATED_ENERGY_STORAGE.get(), pos, state, CAPACITY);
     }
 
-    protected SilicatedEnergyStorageBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+    protected SilicatedEnergyStorageBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int capacity) {
         super(type, pos, state);
+        this.energyStorage = new ctiEnergyStore(capacity, capacity, 0) {
+            @Override
+            public void onEnergyChange() {
+                setChangedFast();
+            }
+        };
+        this.holder = LazyOptional.of(() -> energyStorage);
     }
 
     public int getEnergyStored() {

@@ -42,8 +42,8 @@ public class ElectrolyserMultiblock extends HeatingStructureMultiblock<Electroly
 
     @Override
     protected boolean isValidTank(Block block) {
-        // 硅碳电池视作"储罐"位置,供控制器从中消耗能量
-        return block == CtiBlock.SILICATED_ENERGY_STORAGE.get();
+        // 硅碳电池/强化硅碳电池均视作"储罐"位置,供控制器从中消耗能量
+        return block == CtiBlock.SILICATED_ENERGY_STORAGE.get() || block == CtiBlock.REINFORCED_SILICATED_ENERGY_STORAGE.get();
     }
 
     @Override

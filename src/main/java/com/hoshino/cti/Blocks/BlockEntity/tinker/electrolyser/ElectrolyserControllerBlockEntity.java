@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -64,6 +65,8 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     private final RecentCache<ElectrodeWearRecipe> wearCache = new RecentCache<>(5);
     /** 近期使用的电镀配方缓存(2个) */
     private final RecentCache<ElectroplatingRecipe> platingCache = new RecentCache<>(2);
+
+    protected final RecentCache<Item> electrodeBlacklist = new RecentCache<>(5);
 
     /** 执行电解后的点亮倒计时 */
     private int activeTicks = 0;
@@ -432,12 +435,15 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (cached != null) {
             return cached;
         }
+        if (electrodeBlacklist.find(stack::is)!=null)
+            return null;
         for (ElectrodeWearRecipe recipe : level.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.ELECTRODE_WEAR.get())) {
             if (recipe.matches(stack)) {
                 wearCache.add(recipe);
                 return recipe;
             }
         }
+        electrodeBlacklist.add(stack.getItem());
         return null;
     }
 
@@ -518,8 +524,8 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
             int dx = structure.getInnerX(), dy = structure.getInnerY(), dz = structure.getInnerZ();
             // 流体容量为精炼炉的1/32
             tank.setCapacity(CAPACITY_PER_BLOCK * (dx + 2) * (dy + 1) * (dz + 2));
-            // 电极槽位数量:(长*宽*高)^(1/3)*(高^(1/2))
-            int slots = Math.max(1, (int) Math.round(Math.cbrt(dx * dy * dz) * Math.sqrt(dy)));
+            // 电极槽位数量:等同与炉子高度
+            int slots = Math.max(1, dy);
             getElectrodeInventory().resize(slots, dropItem);
         }
     }

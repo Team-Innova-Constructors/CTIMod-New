@@ -14,12 +14,12 @@ import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInvento
  */
 public class ElectrolyserMeltingInventory extends MeltingModuleInventory {
     /** 持有本库存的控制器(基类的parent为private,这里额外保存一份引用供子模块使用) */
-    private final MantleBlockEntity owner;
+    private final ElectrolyserControllerBlockEntity owner;
 
     public ElectrolyserMeltingInventory(MantleBlockEntity parent, IFluidHandler fluidHandler) {
         // 不执行矿石翻倍逻辑
         super(parent, fluidHandler, (rate, amount) -> amount);
-        this.owner = parent;
+        this.owner =(ElectrolyserControllerBlockEntity) parent;
     }
 
     @Override
@@ -45,20 +45,20 @@ public class ElectrolyserMeltingInventory extends MeltingModuleInventory {
             return ItemStack.EMPTY;
         }
         ElectrolyserMeltingModule module = getModule(slot);
-        // 带有已损耗电极标记的槽内物品可以正常取出(损耗产物)
-        if (module.isSpent()) {
-            if (simulate) {
-                return existing.copy();
-            }
-            setStackInSlot(slot, ItemStack.EMPTY);
-            return existing;
-        }
         // 带有损耗值的电极:取出时直接销毁而非取出
         if (module.getWear() > 0) {
             if (!simulate) {
                 setStackInSlot(slot, ItemStack.EMPTY);
             }
             return ItemStack.EMPTY;
+        }
+        // 带有已损耗电极标记或者非电极的槽内物品可以正常取出
+        if (module.isSpent()||owner.findWearRecipe(module.getStack())==null) {
+            if (simulate) {
+                return existing.copy();
+            }
+            setStackInSlot(slot, ItemStack.EMPTY);
+            return existing;
         }
         // 未使用的电极不允许取出
         return ItemStack.EMPTY;

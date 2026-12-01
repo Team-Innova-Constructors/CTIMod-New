@@ -3,6 +3,7 @@ package com.hoshino.cti.register;
 import com.hoshino.cti.Blocks.*;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.*;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectronPortBlockEntity;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ReinforcedSilicatedEnergyStorageBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.SilicatedEnergyStorageBlockEntity;
 import com.hoshino.cti.Blocks.Machine.*;
 import com.hoshino.cti.Cti;
@@ -476,6 +477,21 @@ public class CtiBlock {
                 @Override
                 public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
                     pTooltip.add(Component.translatable("tooltip.cti.silicated_energy_storage").withStyle(ChatFormatting.GRAY));
+                }
+            });
+    public static final RegistryObject<Block> REINFORCED_SILICATED_ENERGY_STORAGE = BLOCK.register("reinforced_silicated_energy_storage", () ->
+            new SearedBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedGlass.get()).sound(SoundType.AMETHYST).lightLevel(s -> 5), true) {
+                @Override
+                public @Nullable BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
+                    return new ReinforcedSilicatedEnergyStorageBlockEntity(pPos, pState);
+                }
+                @Override
+                public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
+                    return List.of(new ItemStack(this.asItem()));
+                }
+                @Override
+                public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+                    pTooltip.add(Component.translatable("tooltip.cti.reinforced_silicated_energy_storage").withStyle(ChatFormatting.GRAY));
                 }
             });
 

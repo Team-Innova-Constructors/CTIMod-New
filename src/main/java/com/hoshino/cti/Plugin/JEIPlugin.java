@@ -182,6 +182,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get()), new RecipeType[]{ELECTROLYSER_ANODE, ELECTRODE_WEAR, ELECTROPLATING});
         registration.addRecipeCatalyst(new ItemStack(CtiItem.SILICATED_ELECTRON_PORT.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
         registration.addRecipeCatalyst(new ItemStack(CtiItem.SILICATED_ENERGY_STORAGE.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.REINFORCED_SILICATED_ENERGY_STORAGE.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
         registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTRON_P2P_TUNNEL.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
     }
 

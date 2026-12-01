@@ -8,6 +8,7 @@ import com.hoshino.cti.Blocks.BlockEntity.mek.FissionNanoFixPortBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.*;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectrolyserControllerBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectronPortBlockEntity;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ReinforcedSilicatedEnergyStorageBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.SilicatedEnergyStorageBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.refinery.RefineryControllerBlockEntity;
 import com.hoshino.cti.recipe.ElectrodeSide;
@@ -99,6 +100,10 @@ public class CtiBlockEntityType {
     public static final RegistryObject<BlockEntityType<SilicatedEnergyStorageBlockEntity>> SILICATED_ENERGY_STORAGE =
             BLOCK_ENTITIES.register("silicated_energy_storage_be", () ->
                     BlockEntityType.Builder.of(SilicatedEnergyStorageBlockEntity::new, CtiBlock.SILICATED_ENERGY_STORAGE.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<ReinforcedSilicatedEnergyStorageBlockEntity>> REINFORCED_SILICATED_ENERGY_STORAGE =
+            BLOCK_ENTITIES.register("reinforced_silicated_energy_storage_be", () ->
+                    BlockEntityType.Builder.of(ReinforcedSilicatedEnergyStorageBlockEntity::new, CtiBlock.REINFORCED_SILICATED_ENERGY_STORAGE.get())
                             .build(null));
 
     public static final RegistryObject<BlockEntityType<SoulForgeControllerBlockEntity>> SOUL_FORGE =

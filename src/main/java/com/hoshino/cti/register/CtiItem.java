@@ -433,6 +433,7 @@ public class CtiItem {
     public static final RegistryObject<BlockItem> ELECTROLYSER_ANODE_CONTROLLER = registerBlockItem(CtiBlock.ELECTROLYSER_ANODE_CONTROLLER);
     public static final RegistryObject<BlockItem> SILICATED_ELECTRON_PORT = registerBlockItem(CtiBlock.SILICATED_ELECTRON_PORT);
     public static final RegistryObject<BlockItem> SILICATED_ENERGY_STORAGE = registerBlockItem(CtiBlock.SILICATED_ENERGY_STORAGE);
+    public static final RegistryObject<BlockItem> REINFORCED_SILICATED_ENERGY_STORAGE = registerBlockItem(CtiBlock.REINFORCED_SILICATED_ENERGY_STORAGE);
     public static final RegistryObject<BlockItem> SOUL_BRICK_HEAT_CONDUCTOR = registerBlockItem(CtiBlock.SOUL_BRICK_HEAT_CONDUCTOR);
     public static final RegistryObject<BlockItem> SOUL_VALVE = registerBlockItem(CtiBlock.SOUL_VALVE);
     public static final RegistryObject<BlockItem> SOUL_FORGE_BRICKS = registerBlockItem(CtiBlock.SOUL_FORGE_BRICK);

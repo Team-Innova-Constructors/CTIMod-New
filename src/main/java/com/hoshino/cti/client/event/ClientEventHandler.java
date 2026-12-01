@@ -13,6 +13,7 @@ import com.hoshino.cti.client.CtiKeyBinding;
 import com.hoshino.cti.client.CtiParticleType;
 import com.hoshino.cti.client.InitPartModel;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.client.Screen.ElectrolyserScreen;
 import com.hoshino.cti.client.Screen.RefineryScreen;
 import com.hoshino.cti.client.Screen.SoulForgeScreen;
 import com.hoshino.cti.client.hud.CurseInfoHud;
@@ -101,9 +102,11 @@ public class ClientEventHandler {
             MenuScreens.register(CtiMenu.NEUT_COL_MENU.get(), ReactorNeutronCollectorScreen::new);
             MenuScreens.register(CtiMenu.REFINERY_MENU.get(), RefineryScreen::new);
             MenuScreens.register(CtiMenu.SOUL_FORGE_MENU.get(), SoulForgeScreen::new);
+            MenuScreens.register(CtiMenu.ELECTROLYSER_MENU.get(), ElectrolyserScreen::new);
             event.enqueueWork(CtiEntityRenderer::registerEntityRenderers);
             ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_GLASS.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(CtiBlock.SOUL_FORGE_GLASS.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_ENERGY_STORAGE.get(), RenderType.cutout());
         }
 
         @SubscribeEvent
@@ -127,6 +130,8 @@ public class ClientEventHandler {
 
             event.registerBlockEntityRenderer(CtiBlockEntityType.REFINERY.get(), HeatingStructureBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(CtiBlockEntityType.SOUL_FORGE.get(), HeatingStructureBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(CtiBlockEntityType.ELECTROLYSER_CATHODE.get(), HeatingStructureBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(CtiBlockEntityType.ELECTROLYSER_ANODE.get(), HeatingStructureBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(CtiBlockEntityType.TANK.get(), TankBlockEntityRenderer::new);
 
             event.registerBlockEntityRenderer(CtiBlockEntityType.REACTIVE_FLOWER.get(), SpecialFlowerBlockEntityRenderer::new);

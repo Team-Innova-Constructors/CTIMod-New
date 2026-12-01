@@ -1,0 +1,8 @@
+{
+  "type": "cti:electrolyser_electrode_wear",
+  "electrode": { "item": "minecraft:copper_ingot" },
+  "anode_lifetime": 32,
+  "cathode_lifetime": 64,
+  "anode_product": { "item": "minecraft:iron_nugget", "chance": 0.5 },
+  "cathode_product": { "item": "minecraft:iron_nugget", "chance": 0.75 }
+}

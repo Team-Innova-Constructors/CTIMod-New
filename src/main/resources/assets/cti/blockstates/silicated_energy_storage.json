@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "in_structure=false": { "model": "cti:block/electrolyser/energy_storage" },
+    "in_structure=true":  { "model": "cti:block/electrolyser/energy_storage" }
+  }
+}

@@ -78,6 +78,7 @@ public class Cti {
         //ctiRecipes.register(eventBus);
         ctiConfiguredFeature.CONFIGURED_FEATURES.register(eventBus);
         ctiPlacedFeature.PLACED_FEATURES.register(eventBus);
+        CtiRecipeTypes.RECIPE_TYPES.register(eventBus);
         if (Mekenabled) {
             CtiChemical.GAS.register(eventBus);
         }

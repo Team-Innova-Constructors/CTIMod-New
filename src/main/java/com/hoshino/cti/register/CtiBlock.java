@@ -2,8 +2,11 @@ package com.hoshino.cti.register;
 
 import com.hoshino.cti.Blocks.*;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.*;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectronPortBlockEntity;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.SilicatedEnergyStorageBlockEntity;
 import com.hoshino.cti.Blocks.Machine.*;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.recipe.ElectrodeSide;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -422,7 +425,7 @@ public class CtiBlock {
             new RetexturedOrientableSmelteryBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST), ValveBlockEntity::new){
                 @Override
                 public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
-                    return List.of( new ItemStack(this.asItem()));
+                    return List.of(new ItemStack(this.asItem()));
                 }
                 @Override
                 public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
@@ -434,6 +437,48 @@ public class CtiBlock {
                     return ValveBlockEntity.getTicker(level,type,CtiBlockEntityType.VAULT.get());
                 }
             });
+
+    public static final RegistryObject<Block> ELECTROLYSER_CATHODE_CONTROLLER = BLOCK.register("electrolyser_cathode_controller", () ->
+            new ElectrolyserControllerBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedBricks.get()).sound(SoundType.AMETHYST).lightLevel(s -> 3), ElectrodeSide.CATHODE) {
+                @Override
+                public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+                    pTooltip.add(Component.translatable("tooltip.cti.electrolyser_cathode_controller").withStyle(ChatFormatting.GRAY));
+                }
+            });
+    public static final RegistryObject<Block> ELECTROLYSER_ANODE_CONTROLLER = BLOCK.register("electrolyser_anode_controller", () ->
+            new ElectrolyserControllerBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedBricks.get()).sound(SoundType.AMETHYST).lightLevel(s -> 3), ElectrodeSide.ANODE) {
+                @Override
+                public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+                    pTooltip.add(Component.translatable("tooltip.cti.electrolyser_anode_controller").withStyle(ChatFormatting.GRAY));
+                }
+            });
+    public static final RegistryObject<Block> SILICATED_ELECTRON_PORT = BLOCK.register("silicated_electron_port", () ->
+            new RetexturedOrientableSmelteryBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST), ElectronPortBlockEntity::new) {
+                @Override
+                public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
+                    return List.of(new ItemStack(this.asItem()));
+                }
+                @Override
+                public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+                    pTooltip.add(Component.translatable("tooltip.cti.silicated_electron_port").withStyle(ChatFormatting.GRAY));
+                }
+            });
+    public static final RegistryObject<Block> SILICATED_ENERGY_STORAGE = BLOCK.register("silicated_energy_storage", () ->
+            new SearedBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedGlass.get()).sound(SoundType.AMETHYST), true) {
+                @Override
+                public @Nullable BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
+                    return new SilicatedEnergyStorageBlockEntity(pPos, pState);
+                }
+                @Override
+                public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
+                    return List.of(new ItemStack(this.asItem()));
+                }
+                @Override
+                public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+                    pTooltip.add(Component.translatable("tooltip.cti.silicated_energy_storage").withStyle(ChatFormatting.GRAY));
+                }
+            });
+
 
     public static final RegistryObject<ManaInterfaceBlock> MANA_INTERFACE = BLOCK.register("mana_interface", ManaInterfaceBlock::new);
 

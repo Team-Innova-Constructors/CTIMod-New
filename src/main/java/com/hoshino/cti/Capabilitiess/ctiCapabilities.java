@@ -14,4 +14,7 @@ public class ctiCapabilities {
     });
     public static final Capability<IPressureShielding> PRESSURE_SHIELDING = CapabilityManager.get(new CapabilityToken<>() {
     });
+    //电子接受(电解炉)
+    public static final Capability<IElectronAcceptor> ELECTRON_ACCEPTOR = CapabilityManager.get(new CapabilityToken<>() {
+    });
 }

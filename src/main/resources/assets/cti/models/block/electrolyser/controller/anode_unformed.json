@@ -1,0 +1,8 @@
+{
+  "parent": "tconstruct:block/template/controller_fluid",
+  "textures": {
+    "front": "cti:block/electrolyser/controller/anode_unformed",
+    "bricks": "cti:block/refinery/silicated/bricks",
+    "back": "cti:block/refinery/io/back"
+  }
+}

@@ -24,7 +24,7 @@ public class fieryCapable extends BasicBurntModifier {
 
     @Override
     public int getMaxBurntBonus(IToolContext iToolContext, ModifierEntry modifierEntry) {
-        return 16*modifierEntry.getLevel()+(iToolContext.hasTag(TinkerTags.Items.ARMOR)?32*modifierEntry.getLevel():0);
+        return 16*modifierEntry.getLevel()+(iToolContext.hasTag(TinkerTags.Items.ARMOR)?32:0);
     }
 
     @Override

@@ -532,7 +532,7 @@
 
   "modifier.cti.fiery_capable": "好暑",
   "modifier.cti.fiery_capable.flavor": "太烧了",
-  "modifier.cti.fiery_capable.description":"每级+16最大灼伤叠加，给予使用者抗火，使用者在熔岩中时缓慢恢复耐久。\n §3·§r作为护甲时，每级额外+32(0)最大灼伤叠加，对来自着火/灼伤的敌人的伤害每级减伤5%，最大40%（独立减伤）。",
+  "modifier.cti.fiery_capable.description":"每级+16最大灼伤叠加，给予使用者抗火，使用者在熔岩中时缓慢恢复耐久。\n §3·§r作为护甲时，额外+32(0)最大灼伤叠加，对来自着火/灼伤的敌人的伤害每级减伤5%，最大40%（独立减伤）。",
 
   "modifier.cti.all": "宇宙之源",
   "modifier.cti.all.flavor": "宇宙万法的那个源头，它是——",

@@ -28,7 +28,7 @@ public class RefineryMultiblock extends HeatingStructureMultiblock<RefineryContr
     @Override
     protected boolean isValidWall(Block block) {
         return isValidTank(block)||block==CtiBlock.SILICATED_BRICK.get()||block==CtiBlock.SILICATED_GLASS.get()||
-                block==CtiBlock.SILICATED_DRAIN.get()||block==CtiBlock.SILICATED_DUCT.get()||block==CtiBlock.SILICATED_CHUTE.get()
+                block==CtiBlock.SILICATED_DRAIN.get()||block==CtiBlock.CONSTRAINED_SILICATED_DRAIN.get()||block==CtiBlock.SILICATED_DUCT.get()||block==CtiBlock.SILICATED_CHUTE.get()
                 ||block==CtiBlock.SILICATED_VALVE.get();
     }
 }

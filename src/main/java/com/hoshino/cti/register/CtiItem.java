@@ -424,6 +424,7 @@ public class CtiItem {
     public static final RegistryObject<BlockItem> SILICATED_BRICKS = registerBlockItem(CtiBlock.SILICATED_BRICK);
     public static final RegistryObject<BlockItem> SILICATED_CHUTE = registerBlockItem(CtiBlock.SILICATED_CHUTE);
     public static final RegistryObject<BlockItem> SILICATED_DRAIN = registerBlockItem(CtiBlock.SILICATED_DRAIN);
+    public static final RegistryObject<BlockItem> CONSTRAINED_SILICATED_DRAIN = registerBlockItem(CtiBlock.CONSTRAINED_SILICATED_DRAIN);
     public static final RegistryObject<BlockItem> SILICATED_GLASS = registerBlockItem(CtiBlock.SILICATED_GLASS);
     public static final RegistryObject<BlockItem> SILICATED_DUCT = registerBlockItem(CtiBlock.SILICATED_DUCT);
     public static final RegistryObject<BlockItem> REFINER_CONTROLLER = registerBlockItem(CtiBlock.REFINERY);

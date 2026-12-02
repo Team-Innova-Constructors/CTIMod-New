@@ -1,0 +1,43 @@
+{
+  "$schema": "schema.json",
+  "includes": ["../common/common.json"],
+  "background": {
+    "texture": "guis/priority.png",
+    "srcRect": [0, 0, 176, 125]
+  },
+  "text": {
+    "dialog_title": {
+      "text": {
+        "translate": "block.cti.constrained_silicated_drain"
+      },
+      "position": {
+        "left": 8,
+        "top": 6
+      }
+    },
+    "threshold_hint": {
+      "text": {
+        "translate": "gui.cti.constrained_drain_hint"
+      },
+      "position": {
+        "left": 8,
+        "top": 98
+      },
+      "maxWidth": 160
+    }
+  },
+  "widgets": {
+    "threshold": {
+      "left": 20,
+      "top": 30,
+      "width": 138,
+      "height": 62
+    },
+    "thresholdInput": {
+      "left": 60,
+      "top": 55,
+      "width": 61,
+      "height": 12
+    }
+  }
+}

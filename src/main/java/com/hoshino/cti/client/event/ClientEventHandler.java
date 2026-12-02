@@ -13,6 +13,7 @@ import com.hoshino.cti.client.CtiKeyBinding;
 import com.hoshino.cti.client.CtiParticleType;
 import com.hoshino.cti.client.InitPartModel;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.client.Screen.ConstrainedDrainScreen;
 import com.hoshino.cti.client.Screen.ElectrolyserScreen;
 import com.hoshino.cti.client.Screen.RefineryScreen;
 import com.hoshino.cti.client.Screen.SoulForgeScreen;
@@ -103,6 +104,7 @@ public class ClientEventHandler {
             MenuScreens.register(CtiMenu.REFINERY_MENU.get(), RefineryScreen::new);
             MenuScreens.register(CtiMenu.SOUL_FORGE_MENU.get(), SoulForgeScreen::new);
             MenuScreens.register(CtiMenu.ELECTROLYSER_MENU.get(), ElectrolyserScreen::new);
+            MenuScreens.register(CtiMenu.CONSTRAINED_DRAIN_MENU.get(), ConstrainedDrainScreen::new);
             event.enqueueWork(CtiEntityRenderer::registerEntityRenderers);
             ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_GLASS.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(CtiBlock.SOUL_FORGE_GLASS.get(), RenderType.cutout());

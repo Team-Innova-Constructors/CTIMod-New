@@ -1778,6 +1778,10 @@
   "gui.cti.electrolyser_anode": "电解炉(阳极池)",
   "gui.cti.tooltip.energy": "能量: %s / %s FE",
   "gui.cti.tooltip.destroy_electrode": "取出将销毁电极",
-  "gui.cti.jei.electrons": "电荷:",
-  "gui.cti.jei.energy": "能量消耗: %s FE"
+   "gui.cti.jei.electrons": "电荷:",
+   "gui.cti.jei.energy": "能量消耗: %s FE",
+
+   "block.cti.constrained_silicated_drain": "约束硅碳排液孔",
+   "tooltip.cti.constrained_silicated_drain": "可限制存入炉内流体总量的排液孔，右键打开界面设置阈值。",
+   "gui.cti.constrained_drain_hint": "通过该排液孔存入流体时，所存储流体的量不会超过阈值(mB)"
 }

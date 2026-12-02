@@ -128,7 +128,7 @@ public class ElectrolyserScreen extends MultiModuleScreen<ElectrolyserMenu> impl
                 && menu.getSideInventory() != null && menu.slots.indexOf(hoveredSlot) < menu.getSideInventory().getSlotCount()) {
             var module = controller.getElectrodeInventory().getModule(hoveredSlot.getSlotIndex());
             if (!module.isSpent() && module.getWear() > 0) {
-                renderComponentTooltip(matrices, List.of(Component.translatable("gui.cti.tooltip.destroy_electrode").withStyle(ChatFormatting.RED)), mouseX, mouseY);
+                renderComponentTooltip(matrices, List.of(Component.translatable("gui.cti.tooltip.destroy_electrode").withStyle(ChatFormatting.RED)), mouseX, mouseY-14);
             }
         }
     }

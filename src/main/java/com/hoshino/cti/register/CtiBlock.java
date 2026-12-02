@@ -7,13 +7,18 @@ import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ReinforcedSilicate
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.SilicatedEnergyStorageBlockEntity;
 import com.hoshino.cti.Blocks.Machine.*;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.Screen.menu.ConstrainedDrainMenu;
 import com.hoshino.cti.recipe.ElectrodeSide;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -29,12 +34,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.registration.object.EnumObject;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.common.registration.BlockDeferredRegisterExtension;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.CastingBasinBlock;
@@ -409,6 +418,39 @@ public class CtiBlock {
                 @Override
                 public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
                     pTooltip.add(Component.translatable("tooltip.cti.silicated_brick").withStyle(ChatFormatting.GRAY));
+                }
+            });
+    public static final RegistryObject<Block> CONSTRAINED_SILICATED_DRAIN = BLOCK.register("constrained_silicated_drain",()->
+            new RetexturedOrientableSmelteryBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST), ConstrainedDrainBlockEntity::new){
+                @Override
+                public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
+                    return List.of( new ItemStack(this.asItem()));
+                }
+                @Override
+                public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+                    pTooltip.add(Component.translatable("tooltip.cti.silicated_brick").withStyle(ChatFormatting.GRAY));
+                    pTooltip.add(Component.translatable("tooltip.cti.constrained_silicated_drain").withStyle(ChatFormatting.GRAY));
+                }
+                @SuppressWarnings("deprecation")
+                @Deprecated
+                @Override
+                public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+                    // 手持流体容器时保留普通排液孔的交互行为
+                    if (FluidTransferHelper.interactWithFluidItem(world, pos, player, hand, hit)) {
+                        return InteractionResult.SUCCESS;
+                    } else if (FluidTransferHelper.interactWithBucket(world, pos, player, hand, hit.getDirection(), state.getValue(FACING).getOpposite())) {
+                        return InteractionResult.SUCCESS;
+                    } else if (world.getBlockEntity(pos) instanceof ConstrainedDrainBlockEntity drain) {
+                        if (!world.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+                            // Forge 1.19.2没有openMenu(MenuProvider, Consumer)重载(1.20+才有), vanilla的openMenu不携带extraData,
+                            // 客户端IContainerFactory会收到null buf导致NPE, 必须用NetworkHooks.openScreen把方块坐标写进extraData
+                            NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
+                                    (id, inventory, p) -> new ConstrainedDrainMenu(id, inventory, drain),
+                                    Component.translatable("block.cti.constrained_silicated_drain")), pos);
+                        }
+                        return InteractionResult.SUCCESS;
+                    }
+                    return InteractionResult.PASS;
                 }
             });
     public static final RegistryObject<Block> SILICATED_CHUTE = BLOCK.register("silicated_chute",()->

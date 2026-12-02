@@ -191,7 +191,9 @@ dependencies {
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    implementation fileTree(dir: 'lib', includes: ['*.jar'])
+    implementation fileTree(dir: 'lib', includes: ['*.jar'], excludes: ['appliedenergistics2-forge-12.9.9.jar'])
+    // AE2 必须走 fg.deobf 引入(SRG->官方名重映射), 否则继承其含原版覆写方法的类(如 AEBaseScreen.renderBg)会因混淆名而无法编译
+    implementation fg.deobf("curse.maven:applied-energistics-2-223794:5014801")
     implementation fg.deobf('curse.maven:framework-549225:3873800')
     implementation fg.deobf('curse.maven:aether-255308:5302176')
     implementation fg.deobf('curse.maven:mowzies-mobs-250498:5180680')

@@ -34,7 +34,7 @@ public class AnnihilationPanelRecipe implements Recipe<SimpleContainer> {
     public final Component additionalCondition;
     @NotNull public final ItemStack itemInput;
 
-    public static AnnihilationPanelRecipe EMPTY = new AnnihilationPanelRecipe(Cti.getResource("panel_recipe/empty"), AEParts.ANNIHILATION_PLANE.m_5456_(), PanelCondition.NULL,0,null,List.of(),List.of(),List.of());
+    public static AnnihilationPanelRecipe EMPTY = new AnnihilationPanelRecipe(Cti.getResource("panel_recipe/empty"), AEParts.ANNIHILATION_PLANE.asItem(), PanelCondition.NULL,0,null,List.of(),List.of(),List.of());
 
     public AnnihilationPanelRecipe(ResourceLocation id, PartItem<?> panel, PanelCondition condition, int ticks, ResourceKey<Level> dimension, List<ChemicalStack<?>> chemicalOutputs, List<FluidStack> fluidOutputs, List<ItemStack> itemOutputs) {
         this.id = id;

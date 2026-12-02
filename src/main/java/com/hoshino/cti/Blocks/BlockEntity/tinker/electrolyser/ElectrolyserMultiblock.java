@@ -51,6 +51,7 @@ public class ElectrolyserMultiblock extends HeatingStructureMultiblock<Electroly
         return block == CtiBlock.SILICATED_BRICK.get()
                 || block == CtiBlock.SILICATED_GLASS.get()
                 || block == CtiBlock.SILICATED_DRAIN.get()
+                || block == CtiBlock.CONSTRAINED_SILICATED_DRAIN.get()
                 || block == CtiBlock.SILICATED_DUCT.get()
                 || block == CtiBlock.SILICATED_ELECTRON_PORT.get()
                 || block == CtiBlock.SILICATED_CHUTE.get();

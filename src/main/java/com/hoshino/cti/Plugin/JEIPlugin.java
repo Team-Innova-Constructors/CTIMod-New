@@ -165,7 +165,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(TinkerSmeltery.foundryController), MELTING_FUEL);
         registration.addRecipeCatalyst(new ItemStack(etshtinkerItems.constrained_plasma_saber.get()), MELTING_FUEL);
         registration.addRecipeCatalyst(new ItemStack(CtiItem.meteorium_plane.get()), PANEL_RECIPE);
-        registration.addRecipeCatalyst(new ItemStack(AEParts.ANNIHILATION_PLANE.m_5456_()), PANEL_RECIPE);
+        registration.addRecipeCatalyst(new ItemStack(AEParts.ANNIHILATION_PLANE.asItem()), PANEL_RECIPE);
         Item cursedRing = CommonUtil.itemFromId("enigmaticlegacy:cursed_ring");
         if (cursedRing != null) {
             registration.addRecipeCatalyst(new ItemStack(cursedRing), CURSED_DROPS);

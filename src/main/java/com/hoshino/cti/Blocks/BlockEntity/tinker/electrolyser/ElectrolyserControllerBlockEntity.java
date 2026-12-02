@@ -48,9 +48,9 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
      */
     private static final int CAPACITY_PER_BLOCK = slimeknights.tconstruct.library.recipe.FluidValues.INGOT * 64 / 32;
     /** 阴极炉尝试电解的间隔(tick) */
-    private static final int CYCLE_INTERVAL = 20;
+    private static final int CYCLE_INTERVAL = 4;
     /** 执行一次电解后控制器的点亮时长(tick) */
-    private static final int ACTIVE_TICKS = 40;
+    private static final int ACTIVE_TICKS = 10;
     private static final Component NAME_CATHODE = Component.translatable("gui.cti.electrolyser_cathode");
     private static final Component NAME_ANODE = Component.translatable("gui.cti.electrolyser_anode");
 

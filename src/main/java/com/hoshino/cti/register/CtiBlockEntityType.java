@@ -131,8 +131,13 @@ public class CtiBlockEntityType {
                                     CtiBlock.SOUL_FORGE_TANK.get(SearedTankBlock.TankType.INGOT_GAUGE))
                             .build(null));
     public static final RegistryObject<BlockEntityType<ValveBlockEntity>> VAULT =
-            BLOCK_ENTITIES.register("vault",()->
+            BLOCK_ENTITIES.register("vault", () ->
                     BlockEntityType.Builder.of(ValveBlockEntity::new, CtiBlock.SILICATED_VALVE.get())
+                            .build(null));
+
+    public static final RegistryObject<BlockEntityType<ConstrainedDrainBlockEntity>> CONSTRAINED_SILICATED_DRAIN =
+            BLOCK_ENTITIES.register("constrained_silicated_drain_be", () ->
+                    BlockEntityType.Builder.of(ConstrainedDrainBlockEntity::new, CtiBlock.CONSTRAINED_SILICATED_DRAIN.get())
                             .build(null));
 
     public static final RegistryObject<BlockEntityType<ManaInterfaceBE>> MANA_INTERFACE =

@@ -9,6 +9,7 @@ import com.c2h6s.etshtinker.tools.stats.PlasmaGeneratorMaterialStats;
 import com.c2h6s.etshtinker.tools.stats.ionizerMaterialStats;
 import com.hoshino.cti.Items.BiomeInfoItem;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.client.Screen.ElectrolyserScreen;
 import com.hoshino.cti.integration.jei.*;
 import com.hoshino.cti.recipe.*;
 import com.hoshino.cti.register.CtiItem;
@@ -27,6 +28,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -41,6 +43,7 @@ import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 import slimeknights.tconstruct.library.tools.item.IModifiableDisplay;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
+import slimeknights.tconstruct.smeltery.client.screen.MelterScreen;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tools.TinkerTools;
 
@@ -186,5 +189,8 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTRON_P2P_TUNNEL.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
     }
 
-
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGenericGuiContainerHandler(ElectrolyserScreen.class, new slimeknights.tconstruct.plugin.jei.JEIPlugin.GuiContainerTankHandler<>());
+    }
 }

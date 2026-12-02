@@ -106,8 +106,6 @@ public class ClientEventHandler {
             event.enqueueWork(CtiEntityRenderer::registerEntityRenderers);
             ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_GLASS.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(CtiBlock.SOUL_FORGE_GLASS.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_ENERGY_STORAGE.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(CtiBlock.REINFORCED_SILICATED_ENERGY_STORAGE.get(), RenderType.cutout());
         }
 
         @SubscribeEvent

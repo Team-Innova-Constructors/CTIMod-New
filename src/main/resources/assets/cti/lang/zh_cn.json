@@ -1768,7 +1768,7 @@
   "block.cti.silicated_electron_port": "硅碳电荷传导孔",
   "block.cti.silicated_energy_storage": "硅碳电池",
   "block.cti.reinforced_silicated_energy_storage": "强化硅碳电池",
-  "item.cti.electron_p2p_tunnel": "电荷P2P隧道",
+  "item.cti.electron_p2p_tunnel": "P2P通道-电荷",
   "tooltip.cti.electrolyser_cathode_controller": "电解炉阴极炉的核心方块，消耗能量还原炉内物质并释放电荷。",
   "tooltip.cti.electrolyser_anode_controller": "电解炉阳极炉的核心方块，消耗电荷并氧化炉内物质。",
   "tooltip.cti.silicated_electron_port": "只能安装在电解炉结构的侧面(棱与角上无效)，负责向相邻设备传导电荷。",

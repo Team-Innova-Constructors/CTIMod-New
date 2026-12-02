@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class ElectronP2PTunnelPart extends CapabilityP2PTunnelPart<ElectronP2PTunnelPart, IElectronAcceptor> {
     /** 复用AE2能量P2P隧道的正面模型(后续可替换为专属贴图) */
-    private static final P2PModels MODELS = new P2PModels(new ResourceLocation("ae2", "part/p2p/p2p_tunnel_fe"));
+    private static final P2PModels MODELS = new P2PModels(new ResourceLocation("ae2", "part/p2p_tunnel_electron"));
     private static final IElectronAcceptor NULL_ACCEPTOR = (count, simulate) -> 0;
 
     @PartModels

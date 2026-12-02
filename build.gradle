@@ -224,6 +224,9 @@ dependencies {
 
     implementation fg.deobf("curse.maven:ice-and-fire-dragons-264231:5037952")
 
+    implementation fg.deobf("curse.maven:kubejs-238086:5408722")
+    implementation fg.deobf("curse.maven:rhino-416294:4953345")
+
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
 }

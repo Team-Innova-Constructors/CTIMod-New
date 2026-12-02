@@ -176,6 +176,7 @@
     "AdAstraMixin.PlanetSelectionScreenMixin",
     "bugFix.EntityUmvuthiMixin",
     "Fancymenu.GuiGraphicsMixin",
+    "MowzieMixin.RenderUmvuthiMixin",
     "PowahMixin.ReactorScreenMixin"
   ],
   "server": [

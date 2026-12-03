@@ -347,18 +347,29 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (stack.isEmpty()) {
             return;
         }
-        // 电镀判定
-        ElectroplatingRecipe plating = findPlatingRecipe(fluid, stack);
-        if (plating != null) {
-            inventory.setStackInSlot(slotIndex, plating.getOutput().copy());
-            module.markSpent();
-            return;
-        }
+
         // 正常损耗
         module.addWear();
         ElectrodeWearRecipe wearRecipe = findWearRecipe(stack);
         if (wearRecipe == null) {
             return;
+        }
+        // 电镀判定
+        if (module.getWear() >= wearRecipe.getLifetime(side)/16) {
+            ElectroplatingRecipe plating = null;
+            for (FluidStack stack1 : tank.getFluids()) {
+                var recipe = findPlatingRecipe(stack1, stack);
+                if (recipe != null) plating = recipe;
+            }
+            if (plating != null) {
+                var consume = plating.getFluid().copy();
+                if (tank.drain(consume, FluidAction.SIMULATE).getAmount() == consume.getAmount()) {
+                    tank.drain(consume, FluidAction.EXECUTE);
+                    inventory.setStackInSlot(slotIndex, plating.getOutput().copy());
+                    module.markSpent();
+                    return;
+                }
+            }
         }
         if (module.getWear() >= wearRecipe.getLifetime(side)) {
             ElectrodeWearRecipe.WearProduct product = wearRecipe.getProduct(side);

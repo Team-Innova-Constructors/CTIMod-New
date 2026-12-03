@@ -57,6 +57,8 @@ public class Atheric extends EtSTBaseModifier implements EnchantmentModifierHook
     public int updateEnchantmentLevel(IToolStackView tool, ModifierEntry modifierEntry, Enchantment enchantment, int level) {
         int bonus = getBonus(tool);
         if (bonus>0&&(enchantment== Enchantments.MOB_LOOTING||enchantment==Enchantments.BLOCK_FORTUNE)){
+            if (bonus>=3)
+                bonus*=2;
             level+=bonus;
         }
         return level;
@@ -66,6 +68,8 @@ public class Atheric extends EtSTBaseModifier implements EnchantmentModifierHook
     public void updateEnchantments(IToolStackView tool, ModifierEntry modifierEntry, Map<Enchantment, Integer> map) {
         int bonus = getBonus(tool);
         if (bonus>0){
+            if (bonus>=3)
+                bonus*=2;
             EnchantmentModifierHook.addEnchantment(map, Enchantments.BLOCK_FORTUNE,bonus);
             EnchantmentModifierHook.addEnchantment(map, Enchantments.MOB_LOOTING,bonus);
         }

@@ -288,7 +288,7 @@
 
   "modifier.cti.atheric": "天赐神兵",
   "modifier.cti.atheric.flavor": "你的工具已被上天赐福",
-  "modifier.cti.atheric.description": "工具每有一个部件由天镜材料制成，+1时运和抢夺等级、+25%造成的伤害，并根据数量依次增加使用者的辛运、击退抗性、交互距离和最大生命。",
+  "modifier.cti.atheric.description": "工具每有一个部件由天镜材料制成，+1时运和抢夺等级、+25%造成的伤害，并根据数量依次增加使用者的辛运、击退抗性、交互距离和最大生命。\n §3·§r天境部件数不少于3时，时运和抢夺的增幅翻倍。",
 
   "modifier.cti.ambrosium_powered": "圣神光辉",
   "modifier.cti.ambrosium_powered.flavor": "你的工具已注入神的能量",

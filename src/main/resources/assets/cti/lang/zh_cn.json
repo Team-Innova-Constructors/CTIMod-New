@@ -1765,5 +1765,27 @@
 
   "info.cti.tool_crafting.tool_plate_smashing": "工具砸板",
   "info.cti.tool_crafting.circuit_cutting": "工具砸板",
-  "cti.tooltip.fission_nano_fix_port": "一种能修复裂变反应堆的接口，需要消耗纳米机器人来工作。每个纳米机器人提供100%修复量，单个接口最大修复速率10%/s。"
+  "cti.tooltip.fission_nano_fix_port": "一种能修复裂变反应堆的接口，需要消耗纳米机器人来工作。每个纳米机器人提供100%修复量，单个接口最大修复速率10%/s。",
+
+  "block.cti.electrolyser_cathode_controller": "电解炉阴极控制器",
+  "block.cti.electrolyser_anode_controller": "电解炉阳极控制器",
+  "block.cti.silicated_electron_port": "硅碳电荷传导孔",
+  "block.cti.silicated_energy_storage": "硅碳电池",
+  "block.cti.reinforced_silicated_energy_storage": "强化硅碳电池",
+  "item.cti.electron_p2p_tunnel": "P2P通道-电荷",
+  "tooltip.cti.electrolyser_cathode_controller": "电解炉阴极炉的核心方块，消耗能量还原炉内物质并释放电荷。",
+  "tooltip.cti.electrolyser_anode_controller": "电解炉阳极炉的核心方块，消耗电荷并氧化炉内物质。",
+  "tooltip.cti.silicated_electron_port": "只能安装在电解炉结构的侧面(棱与角上无效)，负责向相邻设备传导电荷。",
+  "tooltip.cti.silicated_energy_storage": "电解炉的能源储存，可存储1MFE。",
+  "tooltip.cti.reinforced_silicated_energy_storage": "强化版的硅碳电池，可存储100MFE。",
+  "gui.cti.electrolyser_cathode": "电解炉(阴极池)",
+  "gui.cti.electrolyser_anode": "电解炉(阳极池)",
+  "gui.cti.tooltip.energy": "能量: %s / %s FE",
+  "gui.cti.tooltip.destroy_electrode": "取出将销毁电极",
+   "gui.cti.jei.electrons": "电荷:",
+   "gui.cti.jei.energy": "能量消耗: %s FE",
+
+   "block.cti.constrained_silicated_drain": "约束硅碳排液孔",
+   "tooltip.cti.constrained_silicated_drain": "可限制存入炉内流体总量的排液孔，右键打开界面设置阈值。",
+   "gui.cti.constrained_drain_hint": "通过该排液孔存入流体时，所存储流体的量不会超过阈值(mB)"
 }

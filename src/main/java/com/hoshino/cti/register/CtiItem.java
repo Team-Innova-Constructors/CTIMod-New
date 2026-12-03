@@ -9,6 +9,7 @@ import cofh.thermal.lib.common.ThermalFlags;
 import cofh.thermal.lib.item.AugmentItem;
 import com.c2h6s.etshtinker.Items.StoriedMaterial;
 import com.hollingsworth.arsnouveau.common.items.RitualTablet;
+import com.hoshino.cti.Blocks.AEParts.ElectronP2PTunnelPart;
 import com.hoshino.cti.Blocks.AEParts.MeteoriumAnnihilationPlanePart;
 import com.hoshino.cti.Blocks.AEParts.QuantumizePlanePart;
 import com.hoshino.cti.Entity.vehicles.rocketTier5;
@@ -62,6 +63,7 @@ public class CtiItem {
     public static void registerPartModels() {
         PartModels.registerModels(PartModelsHelper.createModels(MeteoriumAnnihilationPlanePart.class));
         PartModels.registerModels(PartModelsHelper.createModels(QuantumizePlanePart.class));
+        PartModels.registerModels(PartModelsHelper.createModels(ElectronP2PTunnelPart.class));
     }
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "cti");
     public static final ResourcefulRegistry<Item> ASTRAITEM = ResourcefulRegistries.create(Registry.ITEM, "cti");
@@ -126,6 +128,7 @@ public class CtiItem {
 
     public static final RegistryObject<PartItem<MeteoriumAnnihilationPlanePart>> meteorium_plane = ITEMS.register("meteorium_plane", () -> new PartItem<>(new Item.Properties().tab(CtiTab.MIXC), MeteoriumAnnihilationPlanePart.class, MeteoriumAnnihilationPlanePart::new));
     public static final RegistryObject<PartItem<QuantumizePlanePart>> QUANTUMIZE_PLANE = ITEMS.register("quantumize_plane", () -> new PartItem<>(new Item.Properties().tab(CtiTab.MIXC), QuantumizePlanePart.class, QuantumizePlanePart::new));
+    public static final RegistryObject<PartItem<ElectronP2PTunnelPart>> ELECTRON_P2P_TUNNEL = ITEMS.register("electron_p2p_tunnel", () -> new PartItem<>(new Item.Properties().tab(CtiTab.MACHINE), ElectronP2PTunnelPart.class, ElectronP2PTunnelPart::new));
 
     public static final RegistryObject<RitualTablet> meteor_shower_tablet = ITEMS.register("meteor_shower_tablet", () -> {
         RitualTablet tablet = new RitualTablet(new Item.Properties().tab(CtiTab.MIXC));
@@ -421,11 +424,17 @@ public class CtiItem {
     public static final RegistryObject<BlockItem> SILICATED_BRICKS = registerBlockItem(CtiBlock.SILICATED_BRICK);
     public static final RegistryObject<BlockItem> SILICATED_CHUTE = registerBlockItem(CtiBlock.SILICATED_CHUTE);
     public static final RegistryObject<BlockItem> SILICATED_DRAIN = registerBlockItem(CtiBlock.SILICATED_DRAIN);
+    public static final RegistryObject<BlockItem> CONSTRAINED_SILICATED_DRAIN = registerBlockItem(CtiBlock.CONSTRAINED_SILICATED_DRAIN);
     public static final RegistryObject<BlockItem> SILICATED_GLASS = registerBlockItem(CtiBlock.SILICATED_GLASS);
     public static final RegistryObject<BlockItem> SILICATED_DUCT = registerBlockItem(CtiBlock.SILICATED_DUCT);
     public static final RegistryObject<BlockItem> REFINER_CONTROLLER = registerBlockItem(CtiBlock.REFINERY);
     public static final RegistryObject<BlockItem> SOUL_FORGE_CONTROLLER = registerBlockItem(CtiBlock.SOUL_FORGE);
     public static final RegistryObject<BlockItem> SILICATED_VAULT = registerBlockItem(CtiBlock.SILICATED_VALVE);
+    public static final RegistryObject<BlockItem> ELECTROLYSER_CATHODE_CONTROLLER = registerBlockItem(CtiBlock.ELECTROLYSER_CATHODE_CONTROLLER);
+    public static final RegistryObject<BlockItem> ELECTROLYSER_ANODE_CONTROLLER = registerBlockItem(CtiBlock.ELECTROLYSER_ANODE_CONTROLLER);
+    public static final RegistryObject<BlockItem> SILICATED_ELECTRON_PORT = registerBlockItem(CtiBlock.SILICATED_ELECTRON_PORT);
+    public static final RegistryObject<BlockItem> SILICATED_ENERGY_STORAGE = registerBlockItem(CtiBlock.SILICATED_ENERGY_STORAGE);
+    public static final RegistryObject<BlockItem> REINFORCED_SILICATED_ENERGY_STORAGE = registerBlockItem(CtiBlock.REINFORCED_SILICATED_ENERGY_STORAGE);
     public static final RegistryObject<BlockItem> SOUL_BRICK_HEAT_CONDUCTOR = registerBlockItem(CtiBlock.SOUL_BRICK_HEAT_CONDUCTOR);
     public static final RegistryObject<BlockItem> SOUL_VALVE = registerBlockItem(CtiBlock.SOUL_VALVE);
     public static final RegistryObject<BlockItem> SOUL_FORGE_BRICKS = registerBlockItem(CtiBlock.SOUL_FORGE_BRICK);

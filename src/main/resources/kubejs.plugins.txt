@@ -1,0 +1,1 @@
+com.hoshino.cti.Plugin.KJSPlugin

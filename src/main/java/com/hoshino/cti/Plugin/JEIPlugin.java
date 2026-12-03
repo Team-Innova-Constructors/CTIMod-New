@@ -9,6 +9,7 @@ import com.c2h6s.etshtinker.tools.stats.PlasmaGeneratorMaterialStats;
 import com.c2h6s.etshtinker.tools.stats.ionizerMaterialStats;
 import com.hoshino.cti.Items.BiomeInfoItem;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.client.Screen.ElectrolyserScreen;
 import com.hoshino.cti.integration.jei.*;
 import com.hoshino.cti.recipe.*;
 import com.hoshino.cti.register.CtiItem;
@@ -27,6 +28,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -41,6 +43,7 @@ import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 import slimeknights.tconstruct.library.tools.item.IModifiableDisplay;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
+import slimeknights.tconstruct.smeltery.client.screen.MelterScreen;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tools.TinkerTools;
 
@@ -62,6 +65,13 @@ public class JEIPlugin implements IModPlugin {
     public static RecipeType<MaterialStatsWrapper> CURIO_STATS = RecipeType.create("cti", "curio_stats", MaterialStatsWrapper.class);
     public static RecipeType<MaterialStatsWrapper> ST_STATS = RecipeType.create("cti", "st_stats", MaterialStatsWrapper.class);
     public static RecipeType<MaterialStatsWrapper> ETST_STATS = RecipeType.create("cti", "etst_stats", MaterialStatsWrapper.class);
+    //电解炉相关
+    public static final ResourceLocation ELECTROLYSER_CATHODE_UID = new ResourceLocation(Cti.MOD_ID, "electrolyser_cathode");
+    public static final ResourceLocation ELECTROLYSER_ANODE_UID = new ResourceLocation(Cti.MOD_ID, "electrolyser_anode");
+    public static final RecipeType<com.hoshino.cti.recipe.ElectrolyserRecipe> ELECTROLYSER_CATHODE = new RecipeType<>(ELECTROLYSER_CATHODE_UID, com.hoshino.cti.recipe.ElectrolyserRecipe.class);
+    public static final RecipeType<com.hoshino.cti.recipe.ElectrolyserRecipe> ELECTROLYSER_ANODE = new RecipeType<>(ELECTROLYSER_ANODE_UID, com.hoshino.cti.recipe.ElectrolyserRecipe.class);
+    public static final RecipeType<com.hoshino.cti.recipe.ElectrodeWearRecipe> ELECTRODE_WEAR = new RecipeType<>(com.hoshino.cti.integration.jei.ElectrodeWearRecipeCategory.UID, com.hoshino.cti.recipe.ElectrodeWearRecipe.class);
+    public static final RecipeType<com.hoshino.cti.recipe.ElectroplatingRecipe> ELECTROPLATING = new RecipeType<>(com.hoshino.cti.integration.jei.ElectroplatingRecipeCategory.UID, com.hoshino.cti.recipe.ElectroplatingRecipe.class);
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -84,6 +94,10 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCategories(new TinkerCurioStatsCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new TinkerEtSTStatsCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new TinkerSTStatsCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectrolyserRecipeCategory(registration.getJeiHelpers().getGuiHelper(), ELECTROLYSER_CATHODE, Component.literal("阴极电解"), new ItemStack(CtiItem.ELECTROLYSER_CATHODE_CONTROLLER.get())));
+        registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectrolyserRecipeCategory(registration.getJeiHelpers().getGuiHelper(), ELECTROLYSER_ANODE, Component.literal("阳极电解"), new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get())));
+        registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectrodeWearRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(CtiItem.ELECTROLYSER_CATHODE_CONTROLLER.get())));
+        registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectroplatingRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get())));
     }
 
     @Override
@@ -111,6 +125,11 @@ public class JEIPlugin implements IModPlugin {
 
             registration.addRecipes(MINERAL_MIX, mineralMixes);
             registration.addRecipes(MELTING_FUEL, meltingFuels);
+            // 电解炉配方
+            registration.addRecipes(ELECTROLYSER_CATHODE, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROLYSER_CATHODE.get()));
+            registration.addRecipes(ELECTROLYSER_ANODE, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROLYSER_ANODE.get()));
+            registration.addRecipes(ELECTRODE_WEAR, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTRODE_WEAR.get()));
+            registration.addRecipes(ELECTROPLATING, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROPLATING.get()));
         }
 
         BiomeUtil.INFO_LIST.forEach(string -> {
@@ -146,7 +165,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(TinkerSmeltery.foundryController), MELTING_FUEL);
         registration.addRecipeCatalyst(new ItemStack(etshtinkerItems.constrained_plasma_saber.get()), MELTING_FUEL);
         registration.addRecipeCatalyst(new ItemStack(CtiItem.meteorium_plane.get()), PANEL_RECIPE);
-        registration.addRecipeCatalyst(new ItemStack(AEParts.ANNIHILATION_PLANE.m_5456_()), PANEL_RECIPE);
+        registration.addRecipeCatalyst(new ItemStack(AEParts.ANNIHILATION_PLANE.asItem()), PANEL_RECIPE);
         Item cursedRing = CommonUtil.itemFromId("enigmaticlegacy:cursed_ring");
         if (cursedRing != null) {
             registration.addRecipeCatalyst(new ItemStack(cursedRing), CURSED_DROPS);
@@ -161,7 +180,17 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(TinkerTables.tinkerStation.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS});
         registration.addRecipeCatalyst(new ItemStack(TinkerTables.tinkersAnvil.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS});
         registration.addRecipeCatalyst(new ItemStack(TinkerTables.scorchedAnvil.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS});
+        // 电解炉配方催化剂
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTROLYSER_CATHODE_CONTROLLER.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTRODE_WEAR, ELECTROPLATING});
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get()), new RecipeType[]{ELECTROLYSER_ANODE, ELECTRODE_WEAR, ELECTROPLATING});
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.SILICATED_ELECTRON_PORT.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.SILICATED_ENERGY_STORAGE.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.REINFORCED_SILICATED_ENERGY_STORAGE.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTRON_P2P_TUNNEL.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
     }
 
-
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGenericGuiContainerHandler(ElectrolyserScreen.class, new slimeknights.tconstruct.plugin.jei.JEIPlugin.GuiContainerTankHandler<>());
+    }
 }

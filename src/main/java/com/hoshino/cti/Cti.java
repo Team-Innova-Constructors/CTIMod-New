@@ -1,5 +1,6 @@
 package com.hoshino.cti;
 
+import appeng.api.features.P2PTunnelAttunement;
 import cofh.thermal.core.init.TCoreItems;
 import com.hoshino.cti.Event.CommonLivingEvents;
 import com.hoshino.cti.Event.MobEffectEventHandler;
@@ -78,6 +79,7 @@ public class Cti {
         //ctiRecipes.register(eventBus);
         ctiConfiguredFeature.CONFIGURED_FEATURES.register(eventBus);
         ctiPlacedFeature.PLACED_FEATURES.register(eventBus);
+        CtiRecipeTypes.RECIPE_TYPES.register(eventBus);
         if (Mekenabled) {
             CtiChemical.GAS.register(eventBus);
         }
@@ -118,6 +120,8 @@ public class Cti {
             AttributeEntry.add(CtiAttributes.BURNT_INFLICT,false,20000);
             AttributeEntry.add(CtiAttributes.BURNT_ATTACK_SPEED,false,20000);
             AttributeEntry.add(CtiAttributes.MAX_INSATIABLE,false,30000);
+
+            P2PTunnelAttunement.registerAttunementTag(CtiItem.ELECTRON_P2P_TUNNEL.get());
         });
     }
 

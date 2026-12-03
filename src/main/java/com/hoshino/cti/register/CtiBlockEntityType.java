@@ -6,7 +6,12 @@ import com.hoshino.cti.Blocks.BlockEntity.ae2.CreativeEnergyCell16kBE;
 import com.hoshino.cti.Blocks.BlockEntity.botania.ReactiveFLowerBE;
 import com.hoshino.cti.Blocks.BlockEntity.mek.FissionNanoFixPortBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.*;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectrolyserControllerBlockEntity;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectronPortBlockEntity;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ReinforcedSilicatedEnergyStorageBlockEntity;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.SilicatedEnergyStorageBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.refinery.RefineryControllerBlockEntity;
+import com.hoshino.cti.recipe.ElectrodeSide;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.soulforge.SoulBrickHeatConductorBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.soulforge.SoulForgeControllerBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.soulforge.SoulValveBlockEntity;
@@ -80,6 +85,27 @@ public class CtiBlockEntityType {
                     BlockEntityType.Builder.of(RefineryControllerBlockEntity::new, CtiBlock.REFINERY.get())
                             .build(null));
 
+    public static final RegistryObject<BlockEntityType<ElectrolyserControllerBlockEntity>> ELECTROLYSER_CATHODE =
+            BLOCK_ENTITIES.register("electrolyser_cathode_controller_be", () ->
+                    BlockEntityType.Builder.of((pos, state) -> new ElectrolyserControllerBlockEntity(pos, state, ElectrodeSide.CATHODE), CtiBlock.ELECTROLYSER_CATHODE_CONTROLLER.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<ElectrolyserControllerBlockEntity>> ELECTROLYSER_ANODE =
+            BLOCK_ENTITIES.register("electrolyser_anode_controller_be", () ->
+                    BlockEntityType.Builder.of((pos, state) -> new ElectrolyserControllerBlockEntity(pos, state, ElectrodeSide.ANODE), CtiBlock.ELECTROLYSER_ANODE_CONTROLLER.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<ElectronPortBlockEntity>> ELECTRON_PORT =
+            BLOCK_ENTITIES.register("silicated_electron_port_be", () ->
+                    BlockEntityType.Builder.of(ElectronPortBlockEntity::new, CtiBlock.SILICATED_ELECTRON_PORT.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<SilicatedEnergyStorageBlockEntity>> SILICATED_ENERGY_STORAGE =
+            BLOCK_ENTITIES.register("silicated_energy_storage_be", () ->
+                    BlockEntityType.Builder.of(SilicatedEnergyStorageBlockEntity::new, CtiBlock.SILICATED_ENERGY_STORAGE.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<ReinforcedSilicatedEnergyStorageBlockEntity>> REINFORCED_SILICATED_ENERGY_STORAGE =
+            BLOCK_ENTITIES.register("reinforced_silicated_energy_storage_be", () ->
+                    BlockEntityType.Builder.of(ReinforcedSilicatedEnergyStorageBlockEntity::new, CtiBlock.REINFORCED_SILICATED_ENERGY_STORAGE.get())
+                            .build(null));
+
     public static final RegistryObject<BlockEntityType<SoulForgeControllerBlockEntity>> SOUL_FORGE =
             BLOCK_ENTITIES.register("soul_forge_be",()->
                     BlockEntityType.Builder.of(SoulForgeControllerBlockEntity::new, CtiBlock.SOUL_FORGE.get())
@@ -105,8 +131,13 @@ public class CtiBlockEntityType {
                                     CtiBlock.SOUL_FORGE_TANK.get(SearedTankBlock.TankType.INGOT_GAUGE))
                             .build(null));
     public static final RegistryObject<BlockEntityType<ValveBlockEntity>> VAULT =
-            BLOCK_ENTITIES.register("vault",()->
+            BLOCK_ENTITIES.register("vault", () ->
                     BlockEntityType.Builder.of(ValveBlockEntity::new, CtiBlock.SILICATED_VALVE.get())
+                            .build(null));
+
+    public static final RegistryObject<BlockEntityType<ConstrainedDrainBlockEntity>> CONSTRAINED_SILICATED_DRAIN =
+            BLOCK_ENTITIES.register("constrained_silicated_drain_be", () ->
+                    BlockEntityType.Builder.of(ConstrainedDrainBlockEntity::new, CtiBlock.CONSTRAINED_SILICATED_DRAIN.get())
                             .build(null));
 
     public static final RegistryObject<BlockEntityType<ManaInterfaceBE>> MANA_INTERFACE =

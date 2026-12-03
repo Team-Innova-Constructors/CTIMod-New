@@ -387,7 +387,7 @@ public class RecipeMap {
      */
     public static final List<AnnihilationPanelRecipe> ANNIHILATION_PANEL_RECIPES = List.of(
             new AnnihilationPanelRecipe(Cti.getResource("sky_stone_dust"),
-                    AEParts.ANNIHILATION_PLANE.m_5456_(),
+                    AEParts.ANNIHILATION_PLANE.asItem(),
                     PanelCondition.UPWARD,
                     200,
                     null,

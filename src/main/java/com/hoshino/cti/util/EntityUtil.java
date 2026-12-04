@@ -9,6 +9,7 @@ import com.hoshino.cti.register.CtiBlock;
 import com.hoshino.cti.register.CtiEntityTickers;
 import com.hoshino.cti.register.CtiModifiers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
@@ -43,23 +46,55 @@ public class EntityUtil {
         projectile.setDeltaMovement(newMovement);
     }
     public static boolean hasAlGlass(LivingEntity entity) {
-        int radius = 6;
-        int verticalRange = 6;
-        int minX = Mth.floor(entity.getX() - radius);
-        int maxX = Mth.floor(entity.getX() + radius);
-        int minZ = Mth.floor(entity.getZ() - radius);
-        int maxZ = Mth.floor(entity.getZ() + radius);
-        int minY = Mth.floor(entity.getY() - verticalRange);
-        int maxY = Mth.floor(entity.getY() + verticalRange);
         var level = entity.level;
         var targetBlock = CtiBlock.aluminium_glass.get();
-        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = minY; y <= maxY; y++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    mutablePos.set(x, y, z);
-                    if (level.getBlockState(mutablePos).getBlock() == targetBlock) {
-                        return true;
+        int minX = Mth.floor(entity.getX() - 6);
+        int maxX = Mth.floor(entity.getX() + 6);
+        int minY = Math.max(level.getMinBuildHeight(), Mth.floor(entity.getY() - 6));
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, Mth.floor(entity.getY() + 6));
+        int minZ = Mth.floor(entity.getZ() - 6);
+        int maxZ = Mth.floor(entity.getZ() + 6);
+        if (minY > maxY) {
+            return false;
+        }
+        var chunkSource = level.getChunkSource();
+        int minCX = SectionPos.blockToSectionCoord(minX);
+        int maxCX = SectionPos.blockToSectionCoord(maxX);
+        int minCZ = SectionPos.blockToSectionCoord(minZ);
+        int maxCZ = SectionPos.blockToSectionCoord(maxZ);
+        int minSY = SectionPos.blockToSectionCoord(minY);
+        int maxSY = SectionPos.blockToSectionCoord(maxY);
+        for (int cx = minCX; cx <= maxCX; cx++) {
+            for (int cz = minCZ; cz <= maxCZ; cz++) {
+                LevelChunk chunk = chunkSource.getChunkNow(cx, cz);
+                if (chunk == null) {
+                    continue;
+                }
+                int x0 = Math.max(minX, cx << 4);
+                int x1 = Math.min(maxX, (cx << 4) + 15);
+                int z0 = Math.max(minZ, cz << 4);
+                int z1 = Math.min(maxZ, (cz << 4) + 15);
+                for (int sy = minSY; sy <= maxSY; sy++) {
+                    int secIdx = chunk.getSectionIndexFromSectionY(sy);
+                    if (secIdx < 0 || secIdx >= chunk.getSectionsCount()) {
+                        continue;
+                    }
+                    LevelChunkSection section = chunk.getSection(secIdx);
+                    if (section == null || section.hasOnlyAir() || !section.maybeHas(s -> s.is(targetBlock))) {
+                        continue;
+                    }
+                    int y0 = Math.max(minY, sy << 4);
+                    int y1 = Math.min(maxY, (sy << 4) + 15);
+                    for (int y = y0; y <= y1; y++) {
+                        int ly = y & 15;
+                        for (int x = x0; x <= x1; x++) {
+                            int lx = x & 15;
+                            for (int z = z0; z <= z1; z++) {
+                                if (section.getBlockState(lx, ly, z & 15).is(targetBlock)) {
+                                    return true;
+                                }
+                            }
+                        }
                     }
                 }
             }

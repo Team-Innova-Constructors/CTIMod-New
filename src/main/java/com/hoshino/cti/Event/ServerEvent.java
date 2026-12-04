@@ -103,6 +103,7 @@ public class ServerEvent {
         if (newPlayer.level.isClientSide) return;
         UUID uuid = newPlayer.getUUID();
         EnvironmentalHandler.clearSyncCache(uuid);
+        L2LivingEvents.clearCurseSyncCache(uuid);
         if (event.isWasDeath()) {
             OxygenS.OXYGEN_TICK_MAP.remove(uuid);
             StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
@@ -121,7 +122,9 @@ public class ServerEvent {
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        EnvironmentalHandler.clearSyncCache(event.getEntity().getUUID());
+        UUID uuid = event.getEntity().getUUID();
+        EnvironmentalHandler.clearSyncCache(uuid);
+        L2LivingEvents.clearCurseSyncCache(uuid);
     }
 
     @SubscribeEvent
@@ -130,6 +133,7 @@ public class ServerEvent {
         OxygenS.OXYGEN_TICK_MAP.remove(uuid);
         StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
         EnvironmentalHandler.clearSyncCache(uuid);
+        L2LivingEvents.clearCurseSyncCache(uuid);
     }
 
     @SubscribeEvent

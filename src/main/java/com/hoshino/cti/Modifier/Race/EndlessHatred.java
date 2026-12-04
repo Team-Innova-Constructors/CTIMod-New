@@ -30,7 +30,7 @@ public class EndlessHatred extends Modifier implements InventoryTickModifierHook
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if(!b1)return;
+        if (level.isClientSide || !b1) return;
         if(livingEntity.tickCount%60!=0)return;
         livingEntity.getCapability(TinkerDataCapability.CAPABILITY).ifPresent((cap)->{
             var modifierLevel=modifierEntry.getLevel();

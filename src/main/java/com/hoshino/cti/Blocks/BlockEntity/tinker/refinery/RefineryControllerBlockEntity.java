@@ -156,14 +156,10 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
     protected void serverTick(Level level, BlockPos pos, BlockState state) {
         super.serverTick(level, pos, state);
         this.machineAirHandler.tick(this);
-        if (level.getGameTime()%20==0){
+        if (level.getGameTime() % 20 == 0) {
             PAirHandlerSyncS2C.syncAirToClient(this);
-            List.copyOf(this.cacheMap.keySet()).forEach(item ->{
-                Optional.ofNullable(this.cacheMap.get(item)).ifPresent(refineryRecipeCache ->{
-                    if (level.getGameTime() - refineryRecipeCache.timeStamp() > 100)
-                        this.cacheMap.remove(item);
-                });
-            });
+            long now = level.getGameTime();
+            this.cacheMap.entrySet().removeIf(entry -> entry.getValue() == null || now - entry.getValue().timeStamp() > 100);
         }
     }
 

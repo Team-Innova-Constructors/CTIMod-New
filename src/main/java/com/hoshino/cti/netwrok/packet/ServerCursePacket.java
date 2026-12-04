@@ -1,7 +1,9 @@
 package com.hoshino.cti.netwrok.packet;
 
-import com.hoshino.cti.client.cache.SevenCurse;
+import com.hoshino.cti.client.ClientPacketHandler;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -30,11 +32,8 @@ public class ServerCursePacket {
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> {
-            SevenCurse.setPunishTime(punishTime);
-            SevenCurse.setPunishFre(punishFre);
-            SevenCurse.setResoluteTime(resoluteTime);
-        });
+        context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> ClientPacketHandler.handleServerCurse(punishTime, punishFre, resoluteTime)));
         return true;
     }
 }

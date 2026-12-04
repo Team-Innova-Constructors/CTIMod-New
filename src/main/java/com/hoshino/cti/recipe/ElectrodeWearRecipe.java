@@ -27,10 +27,10 @@ import javax.annotation.Nullable;
 public class ElectrodeWearRecipe implements Recipe<SimpleContainer> {
     /* 复用字段 */
     protected static final LoadableField<Ingredient, ElectrodeWearRecipe> ELECTRODE = IngredientLoadable.DISALLOW_EMPTY.requiredField("electrode", ElectrodeWearRecipe::getElectrode);
-    protected static final LoadableField<Integer, ElectrodeWearRecipe> ANODE_LIFETIME = IntLoadable.FROM_ONE.requiredField("anode_lifetime", r -> r.anodeLifetime);
-    protected static final LoadableField<Integer, ElectrodeWearRecipe> CATHODE_LIFETIME = IntLoadable.FROM_ONE.requiredField("cathode_lifetime", r -> r.cathodeLifetime);
-    protected static final LoadableField<WearProduct, ElectrodeWearRecipe> ANODE_PRODUCT = WearProduct.LOADER.nullableField("anode_product", ElectrodeWearRecipe::getAnodeProduct);
-    protected static final LoadableField<WearProduct, ElectrodeWearRecipe> CATHODE_PRODUCT = WearProduct.LOADER.nullableField("cathode_product", ElectrodeWearRecipe::getCathodeProduct);
+    protected static final LoadableField<Integer, ElectrodeWearRecipe> ANODE_LIFETIME = IntLoadable.FROM_ZERO.requiredField("anode_lifetime", r -> r.anodeLifetime);
+    protected static final LoadableField<Integer, ElectrodeWearRecipe> CATHODE_LIFETIME = IntLoadable.FROM_ZERO.requiredField("cathode_lifetime", r -> r.cathodeLifetime);
+    protected static final LoadableField<WearProduct, ElectrodeWearRecipe> ANODE_PRODUCT = WearProduct.LOADER.nullableField("anode_product", r -> r.anodeProduct.stack().isEmpty() ? null : r.anodeProduct);
+    protected static final LoadableField<WearProduct, ElectrodeWearRecipe> CATHODE_PRODUCT = WearProduct.LOADER.nullableField("cathode_product", r -> r.cathodeProduct.stack().isEmpty() ? null : r.cathodeProduct);
 
     /** 加载器 */
     public static final RecordLoadable<ElectrodeWearRecipe> LOADER = RecordLoadable.create(
@@ -125,16 +125,19 @@ public class ElectrodeWearRecipe implements Recipe<SimpleContainer> {
         public static final WearProduct EMPTY = new WearProduct(ItemStack.EMPTY, 0f);
 
         /* 字段 */
-        private static final LoadableField<ItemStack, WearProduct> STACK = ItemStackLoadable.OPTIONAL_ITEM.nullableField("item", WearProduct::stack);
+        private static final LoadableField<ItemStack, WearProduct> STACK = ItemStackLoadable.OPTIONAL_STACK_NBT.directField(WearProduct::stack);
         private static final LoadableField<Float, WearProduct> CHANCE = FloatLoadable.PERCENT.defaultField("chance", 1.0f, true, WearProduct::chance);
 
         /** 加载器 */
-        public static final RecordLoadable<WearProduct> LOADER = RecordLoadable.create(STACK, CHANCE, WearProduct::new);
+        public static final RecordLoadable<WearProduct> LOADER = RecordLoadable.create(STACK, CHANCE, WearProduct::new)
+                .compact(ItemStackLoadable.OPTIONAL_ITEM.flatXmap(stack -> new WearProduct(stack, stack.isEmpty() ? 0f : 1.0f), WearProduct::stack),
+                        p -> !p.stack().isEmpty() && p.stack().getCount() == 1 && !p.stack().hasTag() && p.chance() == 1.0f);
 
         public WearProduct {
-            // 允许省略item字段
-            if (stack == null) {
+            // 允许省略item字段或传入空物品;空产物概率统一归零
+            if (stack == null || stack.isEmpty()) {
                 stack = ItemStack.EMPTY;
+                chance = 0f;
             }
         }
     }

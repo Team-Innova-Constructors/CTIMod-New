@@ -381,7 +381,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         ElectrolyserRecipe recipe = cycle.recipe();
         int multiplier = cycle.multiplier();
         // 处理流体:消耗输入
-        FluidStack input = new FluidStack(recipe.getInput().getFluid(), recipe.getInput().getAmount() * multiplier);
+        FluidStack input = new FluidStack(recipe.getInput(), recipe.getInput().getAmount() * multiplier);
         tank.drain(input, FluidAction.EXECUTE);
         // 处理流体:产出输出
         for (FluidStack output : recipe.getOutputs()) {

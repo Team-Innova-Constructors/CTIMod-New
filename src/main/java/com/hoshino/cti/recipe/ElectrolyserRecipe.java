@@ -25,8 +25,8 @@ import java.util.List;
  */
 public class ElectrolyserRecipe implements Recipe<SimpleContainer> {
     /* 复用字段 */
-    protected static final LoadableField<FluidStack, ElectrolyserRecipe> INPUT = FluidStackLoadable.REQUIRED_STACK.requiredField("input", ElectrolyserRecipe::getInput);
-    protected static final LoadableField<List<FluidStack>, ElectrolyserRecipe> OUTPUTS = FluidStackLoadable.REQUIRED_STACK.list(1).requiredField("outputs", ElectrolyserRecipe::getOutputs);
+    protected static final LoadableField<FluidStack, ElectrolyserRecipe> INPUT = FluidStackLoadable.REQUIRED_STACK_NBT.requiredField("input", ElectrolyserRecipe::getInput);
+    protected static final LoadableField<List<FluidStack>, ElectrolyserRecipe> OUTPUTS = FluidStackLoadable.REQUIRED_STACK_NBT.list(1).requiredField("outputs", ElectrolyserRecipe::getOutputs);
     protected static final LoadableField<Integer, ElectrolyserRecipe> ELECTRONS = IntLoadable.FROM_ONE.requiredField("electrons", ElectrolyserRecipe::getElectrons);
     protected static final LoadableField<Integer, ElectrolyserRecipe> ENERGY = IntLoadable.FROM_ZERO.requiredField("energy", ElectrolyserRecipe::getEnergy);
 

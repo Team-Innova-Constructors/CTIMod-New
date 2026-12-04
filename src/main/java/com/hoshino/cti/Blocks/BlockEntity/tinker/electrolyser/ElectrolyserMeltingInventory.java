@@ -36,6 +36,20 @@ public class ElectrolyserMeltingInventory extends MeltingModuleInventory {
     }
 
     @Override
+    public void setStackInSlot(int slot, ItemStack stack) {
+        if (validSlot(slot)) {
+            if (stack.isEmpty()) {
+                MeltingModule[] modules = ((MeltingModuleInventoryAccessor) this).cti$getModules();
+                if (modules[slot] != null) {
+                    modules[slot].setStack(ItemStack.EMPTY);
+                }
+            } else {
+                getModule(slot).setStack(stack);
+            }
+        }
+    }
+
+    @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
         if (amount == 0 || !validSlot(slot)) {
             return ItemStack.EMPTY;

@@ -1,18 +1,21 @@
 package com.hoshino.cti.Plugin;
 
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.recipe.ElectrodeSide;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.fluid.InputFluid;
 import dev.latvian.mods.kubejs.fluid.OutputFluid;
 import dev.latvian.mods.kubejs.item.InputItem;
 import dev.latvian.mods.kubejs.item.OutputItem;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
+import dev.latvian.mods.kubejs.recipe.component.EnumComponent;
 import dev.latvian.mods.kubejs.recipe.component.FluidComponents;
 import dev.latvian.mods.kubejs.recipe.component.ItemComponents;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
-import dev.latvian.mods.kubejs.recipe.component.StringComponent;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import dev.latvian.mods.kubejs.recipe.schema.RegisterRecipeSchemasEvent;
+
+import java.util.Locale;
 
 public class KJSPlugin extends KubeJSPlugin {
     interface ElectrolysisJS {
@@ -27,14 +30,28 @@ public class KJSPlugin extends KubeJSPlugin {
         RecipeKey<InputItem> INPUT = ItemComponents.INPUT.key("electrode");
         RecipeKey<Integer> ANODE_LIFE = NumberComponent.INT.key("anode_lifetime");
         RecipeKey<Integer> CATHODE_LIFE = NumberComponent.INT.key("cathode_lifetime");
-        RecipeKey<OutputItem> ANODE_OUTPUT = ItemComponents.OUTPUT.key("anode_product");
-        RecipeKey<OutputItem> CATHODE_OUTPUT = ItemComponents.OUTPUT.key("cathode_product");
+        RecipeKey<OutputItem> ANODE_OUTPUT = ItemComponents.OUTPUT.key("anode_product").optional(OutputItem.EMPTY).allowEmpty();
+        RecipeKey<OutputItem> CATHODE_OUTPUT = ItemComponents.OUTPUT.key("cathode_product").optional(OutputItem.EMPTY).allowEmpty();
 
         RecipeSchema SCHEMA = new RecipeSchema(INPUT,ANODE_LIFE,CATHODE_LIFE,ANODE_OUTPUT,CATHODE_OUTPUT);
     }
     interface ElectroplatingJS {
         RecipeKey<InputFluid> INPUT = FluidComponents.INPUT.key("fluid");
-        RecipeKey<String> SIDE = StringComponent.ID.key("side");
+        RecipeKey<ElectrodeSide> SIDE = new EnumComponent<>(
+                ElectrodeSide.class,
+                side -> side.name().toLowerCase(Locale.ROOT),
+                (type, raw) -> {
+                    String clean = raw.length() >= 2 && raw.startsWith("\"") && raw.endsWith("\"")
+                            ? raw.substring(1, raw.length() - 1)
+                            : raw;
+                    for (ElectrodeSide value : type.getEnumConstants()) {
+                        if (value.name().equalsIgnoreCase(clean)) {
+                            return value;
+                        }
+                    }
+                    return null;
+                }
+        ).key("side");
         RecipeKey<InputItem> ELECTRODE = ItemComponents.INPUT.key("electrode");
         RecipeKey<OutputItem> OUTPUT = ItemComponents.OUTPUT.key("output");
 

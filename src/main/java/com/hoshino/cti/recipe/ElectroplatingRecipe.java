@@ -25,10 +25,10 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
  */
 public class ElectroplatingRecipe implements Recipe<SimpleContainer> {
     /* 复用字段 */
-    protected static final LoadableField<FluidStack, ElectroplatingRecipe> FLUID = FluidStackLoadable.REQUIRED_STACK.requiredField("fluid", ElectroplatingRecipe::getFluid);
+    protected static final LoadableField<FluidStack, ElectroplatingRecipe> FLUID = FluidStackLoadable.REQUIRED_STACK_NBT.requiredField("fluid", ElectroplatingRecipe::getFluid);
     protected static final LoadableField<ElectrodeSide, ElectroplatingRecipe> SIDE = new EnumLoadable<>(ElectrodeSide.class).requiredField("side", ElectroplatingRecipe::getSide);
     protected static final LoadableField<Ingredient, ElectroplatingRecipe> ELECTRODE = IngredientLoadable.DISALLOW_EMPTY.requiredField("electrode", ElectroplatingRecipe::getElectrode);
-    protected static final LoadableField<ItemStack, ElectroplatingRecipe> OUTPUT = ItemStackLoadable.REQUIRED_ITEM_NBT.requiredField("output", ElectroplatingRecipe::getOutput);
+    protected static final LoadableField<ItemStack, ElectroplatingRecipe> OUTPUT = ItemStackLoadable.REQUIRED_STACK_NBT.requiredField("output", ElectroplatingRecipe::getOutput);
 
     /** 加载器 */
     public static final RecordLoadable<ElectroplatingRecipe> LOADER = RecordLoadable.create(

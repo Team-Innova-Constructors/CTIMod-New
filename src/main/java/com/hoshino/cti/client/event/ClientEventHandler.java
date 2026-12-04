@@ -295,35 +295,27 @@ public class ClientEventHandler {
         @SubscribeEvent
         public static void onStarHitPressed(InputEvent.Key event) {
             Player player = Minecraft.getInstance().player;
-            if (player != null) {
-                if (player.level.isClientSide()) {
-                    if (CtiKeyBinding.STAR_HIT.consumeClick()) {
-                        var mob= Vec3Helper.getPointedEntity(player,player.getLevel(),50, Mob.class, Mob::isAlive, Mob -> false);
-                        if (mob != null) {
-                            CtiPacketHandler.sendToServer(new StarHitPacket(mob.getUUID()));
-                        }
-                    }
+            if (player != null && player.level.isClientSide() && CtiKeyBinding.STAR_HIT.consumeClick()) {
+                var mainHand = player.getMainHandItem();
+                if (!(mainHand.getItem() instanceof IModifiable)) return;
+                if (ToolStack.from(mainHand).getModifierLevel(CtiModifiers.STAR_DARGON_HIT_STATIC_MODIFIER.getId()) <= 0) return;
+                var mob = Vec3Helper.getPointedEntity(player, player.getLevel(), 50, Mob.class, Mob::isAlive, Mob -> false);
+                if (mob != null) {
+                    CtiPacketHandler.sendToServer(new StarHitPacket(mob.getUUID()));
                 }
             }
         }
         @SubscribeEvent
         public static void onNKSSZSPressed(InputEvent.Key event) {
             Player player = Minecraft.getInstance().player;
-            if (player != null) {
-                if (player.level.isClientSide()) {
-                    if (CtiKeyBinding.NKSSZS.consumeClick()) {
-                        var mob= Vec3Helper.getPointedEntity(player,player.getLevel(),7, Mob.class, Mob::isAlive, Mob -> false);
-                        if (mob != null) {
-                            CtiPacketHandler.sendToServer(new NksszsPacket(mob.getUUID()));
-                            var view=ToolStack.from(player.getMainHandItem());
-                            int waitSecond=view.getPersistentData().getInt(Nkssdtt.NKSSTK_COOLDOWN);
-                            if(waitSecond>0)return;
-                            view.getPersistentData().putString(Nkssdtt.NKSSTK, mob.getStringUUID());
-                            player.getPersistentData().putInt("nksswait", 6);
-                            mob.getPersistentData().putInt("nksszs_reload",8);
-                            view.getPersistentData().putInt(Nkssdtt.NKSSTK_COOLDOWN,60);
-                        }
-                    }
+            if (player != null && player.level.isClientSide() && CtiKeyBinding.NKSSZS.consumeClick()) {
+                var mainHand = player.getMainHandItem();
+                if (!(mainHand.getItem() instanceof IModifiable)) return;
+                var view = ToolStack.from(mainHand);
+                if (view.getModifierLevel(CtiModifiers.NKSSZS_STATIC_MODIFIER.getId()) <= 0) return;
+                var mob = Vec3Helper.getPointedEntity(player, player.getLevel(), 7, Mob.class, Mob::isAlive, Mob -> false);
+                if (mob != null) {
+                    CtiPacketHandler.sendToServer(new NksszsPacket(mob.getUUID()));
                 }
             }
         }

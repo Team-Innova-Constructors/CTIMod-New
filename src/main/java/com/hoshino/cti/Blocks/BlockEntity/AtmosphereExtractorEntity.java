@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -243,10 +244,10 @@ public class AtmosphereExtractorEntity extends GeneralMachineEntity implements M
 
 
     public static void tick(Level level, BlockPos blockPos, BlockState state, AtmosphereExtractorEntity entity) {
-        if (level.isClientSide) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(entity.ENERGY_STORAGE.getEnergyStored(), entity.getBlockPos()));
+        entity.syncEnergyIfNeeded(serverLevel, entity.ENERGY_STORAGE.getEnergyStored());
         ResourceKey<Biome> biomekey = getBiomeKey(level.getBiome(blockPos));
 
         if (biomekey == null) {
@@ -309,7 +310,9 @@ public class AtmosphereExtractorEntity extends GeneralMachineEntity implements M
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos()));
+        if (player instanceof ServerPlayer serverPlayer && this.level != null) {
+            CtiPacketHandler.sendToPlayer(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos(), this.level.dimension()), serverPlayer);
+        }
         return new AtmosphereExtractorMenu(i, inventory, this, this.DATA);
     }
 

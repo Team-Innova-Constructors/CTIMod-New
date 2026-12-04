@@ -1,6 +1,7 @@
 package com.hoshino.cti.client;
 
 import com.hoshino.cti.Blocks.BlockEntity.GeneralMachineEntity;
+import com.hoshino.cti.Entity.Projectiles.TinkerRailgunProjectile;
 import com.hoshino.cti.client.cache.ExposedDelay;
 import com.hoshino.cti.client.cache.SevenCurse;
 import com.hoshino.cti.client.hud.CurseInfoHud;
@@ -8,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.common.ForgeHooks;
@@ -66,6 +68,13 @@ public class ClientPacketHandler {
             if (level.getBlockEntity(blockPos) instanceof GeneralMachineEntity entity) {
                 entity.setFluidDis(stack);
             }
+        }
+    }
+
+    public static void handleRailgunItem(int entityId, ItemStack stack) {
+        Level level = Minecraft.getInstance().level;
+        if (level != null && level.getEntity(entityId) instanceof TinkerRailgunProjectile projectile) {
+            projectile.setStack(stack);
         }
     }
 }

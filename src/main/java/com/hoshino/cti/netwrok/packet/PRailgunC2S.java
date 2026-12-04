@@ -32,7 +32,7 @@ public class PRailgunC2S {
                 ServerLevel serverLevel = player.getLevel();
                 Entity entity = serverLevel.getEntity(this.projectileID);
                 if (entity instanceof TinkerRailgunProjectile projectile) {
-                    projectile.sendItemS2CPacket();
+                    projectile.sendItemS2CPacket(player);
                 }
             }
         });

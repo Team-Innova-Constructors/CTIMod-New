@@ -240,10 +240,10 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
 
 
     public static void tick(Level level, BlockPos blockPos, BlockState state, ReactorNeutronCollectorEntity entity) {
-        if (level.isClientSide) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
             return;
         }
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(entity.ENERGY_STORAGE.getEnergyStored(), entity.getBlockPos()));
+        entity.syncEnergyIfNeeded(serverLevel, entity.ENERGY_STORAGE.getEnergyStored());
         if (!state.is(CtiBlock.reactor_neutron_collector.get())) {
             return;
         }
@@ -384,7 +384,9 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos()));
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && this.level != null) {
+            CtiPacketHandler.sendToPlayer(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos(), this.level.dimension()), serverPlayer);
+        }
         return new ReactorNeutronCollectorMenu(i, inventory, this, this.DATA);
     }
 

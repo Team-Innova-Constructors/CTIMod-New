@@ -6,7 +6,12 @@ import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.PRailgunItemS2C;
 import com.mojang.authlib.GameProfile;
 import com.xiaoyue.tinkers_ingenuity.content.tools.definition.ToolDefinitions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -17,7 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
 import slimeknights.tconstruct.library.tools.helper.ToolAttackUtil;
 import slimeknights.tconstruct.library.tools.item.ModifiableItem;
@@ -32,20 +36,70 @@ import java.util.List;
 import java.util.UUID;
 
 public class TinkerRailgunProjectile extends AbstractArrow {
-    public final MaterialNBT materialNBT;
-    public final ToolStack tool;
+    private static final EntityDataAccessor<ItemStack> DATA_STACK = SynchedEntityData.defineId(TinkerRailgunProjectile.class, EntityDataSerializers.ITEM_STACK);
+    public MaterialNBT materialNBT;
+    public ToolStack tool;
     public ItemStack stack;
     public float damageMul = 40;
 
     public TinkerRailgunProjectile(EntityType<? extends AbstractArrow> p_36721_, Level p_36722_, ItemStack itemStack, ModifiableItem item) {
         super(p_36721_, p_36722_);
-        stack = itemStack;
-        ToolPartItem toolPartItem = (ToolPartItem) itemStack.getItem();
-        if (item == TinkerTools.cleaver.get()) {
-            materialNBT = new MaterialNBT(List.of(MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack))));
-        } else
-            materialNBT = new MaterialNBT(List.of(MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack))));
-        tool = ToolStack.createTool(item, ToolDefinitions.RAPIER, materialNBT);
+        setStack(itemStack);
+        rebuildToolFromStack(itemStack, item);
+    }
+
+    private void rebuildToolFromStack(ItemStack itemStack, ModifiableItem item) {
+        if (itemStack.getItem() instanceof ToolPartItem toolPartItem) {
+            if (item == TinkerTools.cleaver.get()) {
+                materialNBT = new MaterialNBT(List.of(MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack))));
+            } else {
+                materialNBT = new MaterialNBT(List.of(MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack)), MaterialVariant.of(toolPartItem.getMaterial(itemStack))));
+            }
+            tool = ToolStack.createTool(item, ToolDefinitions.RAPIER, materialNBT);
+            if (item == TinkerTools.cleaver.get()) {
+                tool.addModifier(TinkerModifiers.severing.getId(), 18);
+            }
+            tool.rebuildStats();
+        }
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_STACK, ItemStack.EMPTY);
+    }
+
+    public ItemStack getStack() {
+        ItemStack synced = this.entityData.get(DATA_STACK);
+        return synced.isEmpty() && this.stack != null ? this.stack : synced;
+    }
+
+    public void setStack(ItemStack newStack) {
+        this.stack = newStack == null ? ItemStack.EMPTY : newStack.copy();
+        this.entityData.set(DATA_STACK, this.stack);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        ItemStack current = getStack();
+        if (!current.isEmpty()) {
+            compound.put("RailgunStack", current.save(new CompoundTag()));
+        }
+        compound.putFloat("DamageMul", this.damageMul);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        if (compound.contains("RailgunStack", CompoundTag.TAG_COMPOUND)) {
+            ItemStack loaded = ItemStack.of(compound.getCompound("RailgunStack"));
+            setStack(loaded);
+            rebuildToolFromStack(loaded, TinkerTools.cleaver.get());
+        }
+        if (compound.contains("DamageMul")) {
+            this.damageMul = compound.getFloat("DamageMul");
+        }
     }
 
     @Override
@@ -61,10 +115,8 @@ public class TinkerRailgunProjectile extends AbstractArrow {
         }
     }
 
-    public void sendItemS2CPacket() {
-        if (ServerLifecycleHooks.getCurrentServer() != null) {
-            CtiPacketHandler.sendToClient(new PRailgunItemS2C(this, stack));
-        }
+    public void sendItemS2CPacket(ServerPlayer targetPlayer) {
+        CtiPacketHandler.sendToPlayer(new PRailgunItemS2C(this, getStack()), targetPlayer);
     }
 
     @Override
@@ -73,33 +125,34 @@ public class TinkerRailgunProjectile extends AbstractArrow {
         Entity at = this.getOwner();
         if (at instanceof Player player && this.tool != null && player.level instanceof ServerLevel serverLevel) {
             entity.invulnerableTime = 0;
-            if (tool.getItem() == TinkerTools.cleaver.get()) {
-                tool.addModifier(TinkerModifiers.severing.getId(), 18);
-            }
-            tool.rebuildStats();
             FakePlayer fakePlayer = new DisposibleFakePlayer(serverLevel, new GameProfile(UUID.randomUUID(), player.getName().getString()));
-            fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, tool.createStack());
-            fakePlayer.setPos(player.getX(), player.getY(), player.getZ());
-            fakePlayer.setDeltaMovement(player.getDeltaMovement());
-            fakePlayer.setHealth(player.getHealth());
-            fakePlayer.setExperienceLevels(player.experienceLevel);
-            fakePlayer.setItemSlot(EquipmentSlot.CHEST, player.getItemBySlot(EquipmentSlot.CHEST));
-            fakePlayer.setItemSlot(EquipmentSlot.HEAD, player.getItemBySlot(EquipmentSlot.HEAD));
-            fakePlayer.setItemSlot(EquipmentSlot.LEGS, player.getItemBySlot(EquipmentSlot.LEGS));
-            fakePlayer.setItemSlot(EquipmentSlot.FEET, player.getItemBySlot(EquipmentSlot.FEET));
-            fakePlayer.setXRot(player.getXRot());
-            fakePlayer.setYRot(player.getYRot());
-            fakePlayer.setYHeadRot(player.getYHeadRot());
-            ToolAttackUtil.attackEntity(tool, player, InteractionHand.MAIN_HAND, entity, () -> 1, true);
-            entity.invulnerableTime = 0;
-            attackUtil.attackEntity(tool, fakePlayer, InteractionHand.MAIN_HAND, entity, () -> 1, false, EquipmentSlot.MAINHAND, tool.getStats().get(ToolStats.ATTACK_DAMAGE) * damageMul, true, true, true, true, 0);
-            entity.invulnerableTime = 0;
+            try {
+                fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, tool.createStack());
+                fakePlayer.setPos(player.getX(), player.getY(), player.getZ());
+                fakePlayer.setDeltaMovement(player.getDeltaMovement());
+                fakePlayer.setHealth(player.getHealth());
+                fakePlayer.setExperienceLevels(player.experienceLevel);
+                fakePlayer.setItemSlot(EquipmentSlot.CHEST, player.getItemBySlot(EquipmentSlot.CHEST));
+                fakePlayer.setItemSlot(EquipmentSlot.HEAD, player.getItemBySlot(EquipmentSlot.HEAD));
+                fakePlayer.setItemSlot(EquipmentSlot.LEGS, player.getItemBySlot(EquipmentSlot.LEGS));
+                fakePlayer.setItemSlot(EquipmentSlot.FEET, player.getItemBySlot(EquipmentSlot.FEET));
+                fakePlayer.setXRot(player.getXRot());
+                fakePlayer.setYRot(player.getYRot());
+                fakePlayer.setYHeadRot(player.getYHeadRot());
+                ToolAttackUtil.attackEntity(tool, player, InteractionHand.MAIN_HAND, entity, () -> 1, true);
+                entity.invulnerableTime = 0;
+                attackUtil.attackEntity(tool, fakePlayer, InteractionHand.MAIN_HAND, entity, () -> 1, false, EquipmentSlot.MAINHAND, tool.getStats().get(ToolStats.ATTACK_DAMAGE) * damageMul, true, true, true, true, 0);
+                entity.invulnerableTime = 0;
+            } finally {
+                fakePlayer.invalidateCaps();
+                fakePlayer.discard();
+            }
         }
         super.onHitEntity(result);
     }
 
     @Override
     protected ItemStack getPickupItem() {
-        return stack;
+        return getStack();
     }
 }

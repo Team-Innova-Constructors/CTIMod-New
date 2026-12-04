@@ -1,11 +1,9 @@
 package com.hoshino.cti.Items;
 
 import com.hoshino.cti.client.CtiClientHooks;
-import com.hoshino.cti.client.Screen.MorseCodeScreen;
 import com.hoshino.cti.register.CtiBlock;
 import com.hoshino.cti.register.CtiTab;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;

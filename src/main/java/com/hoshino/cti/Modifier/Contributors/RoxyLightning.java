@@ -33,7 +33,7 @@ public class RoxyLightning extends BattleModifier {
         LivingEntity player = context.getPlayerAttacker();
         ModDataNBT ToolData = tool.getPersistentData();
         int cert = ToolData.getInt(KEY);
-        if (player != null && target != null) {
+        if (player != null && target != null && !player.level.isClientSide) {
             if (cert > 0) {
                 target.hurt(DamageSource.LIGHTNING_BOLT, player.getMaxHealth() * 10);
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, modifier.getLevel(), true, true));
@@ -46,10 +46,12 @@ public class RoxyLightning extends BattleModifier {
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
+        if (world.isClientSide || entity.tickCount % 100 != 0) return;
         ModDataNBT ToolData = tool.getPersistentData();
         int cert = ToolData.getInt(KEY);
-        if (entity.tickCount % 100 == 0) {
-            ToolData.putInt(KEY, Math.min(cert + 1, modifier.getLevel() + 2));
+        int max = modifier.getLevel() + 2;
+        if (cert < max) {
+            ToolData.putInt(KEY, cert + 1);
         }
     }
 }

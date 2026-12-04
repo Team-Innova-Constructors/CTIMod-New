@@ -892,7 +892,6 @@
   "modifier.cti.anti_stun_goggles.flavor": "指防止屏幕前的你晕眩",
   "modifier.cti.anti_stun_goggles.description": "取消受伤时的屏幕抖动，免疫反胃和失明效果，移除移速造成的视角场效果。",
 
-
   "modifier.cti.clean_and_remove": "净除",
   "modifier.cti.clean_and_remove.flavor": "你,已被剥夺力量",
   "modifier.cti.clean_and_remove.description": "[当和奇迹锭一起使用时]完整攻击时有10% * 词条等级概率随机移除目标的一个词条并将它掉落出来。掉落数量取决于原词条等级,至多移除2个词条",
@@ -1253,7 +1252,7 @@
 
   "modifier.cti.actually_mutation": "异变",
   "modifier.cti.actually_mutation.flavor": "盔甲觉醒了",
-  "modifier.cti.actually_mutation.description":"增加25%基础生命值(包含调味料加成,不包含其他额外百分比生命)的最大生命,2护甲和6盔甲韧性.同时获得6%全伤害减免",
+  "modifier.cti.actually_mutation.description":"穿在盔甲上时增加25%基础生命值(包含调味料加成,不包含其他额外百分比生命)的最大生命,2护甲和6盔甲韧性.同时获得6%全伤害减免",
 
   "modifier.cti.fixcurseblade": "诅咒之刃",
   "modifier.cti.fixcurseblade.flavor": "不准回血！",
@@ -1715,7 +1714,7 @@
   "trait.l2hostility.ember_of_champ.desc": "不会锁定非玩家单位，无法被其它生物锁定，无法被非玩家生物伤害。",
 
   "trait.l2hostility.ejian": "厄茧",
-  "trait.l2hostility.ejian.desc": "当生物生命值降至50%时，会尝试为仇恨自己的玩家施加厄茧效果。厄茧施加时立即扣除玩家40%最大生命(不致死)。\n厄茧持续期间，玩家造成的所有伤害降低95%,对boss则限单段50伤害,受到的治疗量降低50%。\n玩家生命值恢复至95%或以上时，厄茧会破碎，并获得15秒高额伤害加成\n若120秒内仍未破除，厄茧自动消散。\n每只生物施放一次厄茧后，60秒内无法再次为任何玩家施加厄茧。\n击杀带有 厄茧 词条的怪也可立即挣脱，但是不会提供伤害加成 ",
+  "trait.l2hostility.ejian.desc": "当生物生命值降至90%时,会尝试为仇恨自己的玩家施加厄茧效果。厄茧施加时立即扣除玩家40%最大生命(不致死)。\n厄茧持续期间，玩家造成的所有伤害降低95%,对boss则限单段50伤害,受到的治疗量降低50%。\n玩家生命值恢复至95%或以上时，厄茧会破碎，并获得15秒高额伤害加成\n若120秒内仍未破除，厄茧自动消散。\n每只生物施放一次厄茧后，60秒内无法再次为任何玩家施加厄茧。\n击杀带有 厄茧 词条的怪也可立即挣脱，但是不会提供伤害加成 ",
 
   "info.cti.panel_condition.upward": "于世界最高处向上放置",
   "info.cti.panel_condition.downward": "于世界最低处向下放置",

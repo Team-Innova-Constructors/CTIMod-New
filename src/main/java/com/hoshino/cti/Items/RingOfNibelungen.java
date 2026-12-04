@@ -7,6 +7,7 @@ import dev.xkmc.l2hostility.content.item.curio.core.ISimpleCapItem;
 import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
 import dev.xkmc.l2hostility.init.data.LangData;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -36,9 +37,12 @@ public class RingOfNibelungen extends CurseCurioItem {
     @Override
     public void inventoryTick(ItemStack stack, Level levelIn, Entity entityIn, int itemSlot, boolean isSelected) {
         super.inventoryTick(stack, levelIn, entityIn, itemSlot, isSelected);
-        if (entityIn instanceof LivingEntity living&&living.tickCount%20==0) {
+        if (!levelIn.isClientSide && entityIn instanceof LivingEntity living && living.tickCount % 20 == 0) {
             int a = DifficultyLevel.ofAny(living);
-            stack.getOrCreateTag().putInt(NAME, a);
+            CompoundTag tag = stack.getTag();
+            if (tag == null || tag.getInt(NAME) != a) {
+                stack.getOrCreateTag().putInt(NAME, a);
+            }
         }
     }
     public static double getExtraRate(int level) {
@@ -54,7 +58,8 @@ public class RingOfNibelungen extends CurseCurioItem {
     }
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> list, TooltipFlag flag) {
-        int total = stack.getOrCreateTag().getInt(NAME);
+        CompoundTag tag = stack.getTag();
+        int total = tag != null ? tag.getInt(NAME) : 0;
         var totalRate=0.02+getExtraRate(total);
         String rateText = String.format("%.2f%%", totalRate * 100);
         list.add(Component.translatable("cti.tooltip.item.ring_of_nibelungen.desc2").withStyle(ChatFormatting.GOLD).append(rateText).withStyle(style -> style.withColor(0xffaaff)));

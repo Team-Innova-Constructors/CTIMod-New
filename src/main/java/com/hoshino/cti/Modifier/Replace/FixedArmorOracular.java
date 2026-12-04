@@ -13,7 +13,7 @@ import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickM
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-import java.util.Collection;
+import java.util.List;
 
 public class FixedArmorOracular extends Modifier implements InventoryTickModifierHook {
     @Override
@@ -24,10 +24,8 @@ public class FixedArmorOracular extends Modifier implements InventoryTickModifie
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifierEntry, Level level, LivingEntity holder, int slot, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-        if (isCorrectSlot) {
-            Collection<MobEffectInstance> harmeffect = holder.getActiveEffects();
-            for (int i = 0; i < harmeffect.size(); i++) {
-                MobEffectInstance effect = harmeffect.stream().toList().get(i);
+        if (!level.isClientSide && isCorrectSlot) {
+            for (MobEffectInstance effect : List.copyOf(holder.getActiveEffects())) {
                 MobEffect harm = effect.getEffect();
                 if (harm.getCategory() == MobEffectCategory.HARMFUL) {
                     holder.removeEffect(harm);

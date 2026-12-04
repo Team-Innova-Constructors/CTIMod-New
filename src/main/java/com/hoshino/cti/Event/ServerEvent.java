@@ -6,10 +6,12 @@ import com.hoshino.cti.Event.ModEvents.MeteorSpawnEvent;
 import com.hoshino.cti.Modifier.StarDragonHit;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.content.entityTicker.tickers.Ejian;
+import com.hoshino.cti.content.entityTicker.tickers.ReflectTicker;
 import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
 import com.hoshino.cti.library.modifier.OxygenS;
 import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiModifiers;
+import com.hoshino.cti.util.CurseUtil;
 import com.hoshino.cti.util.DimensionConstants;
 import com.xiaoyue.tinkers_ingenuity.content.basic.entity.projectile.ShurikenEntity;
 import net.minecraft.core.BlockPos;
@@ -94,6 +96,7 @@ public class ServerEvent {
             }
             EntityTickerManager.TICKER_MAP.remove(uuid);
             EntityTickerManager.PLAYER_SPECIFIC_TICKER_MAP.remove(uuid);
+            ReflectTicker.DAMAGE_MAP.remove(uuid);
         }
     }
 
@@ -104,6 +107,7 @@ public class ServerEvent {
         UUID uuid = newPlayer.getUUID();
         EnvironmentalHandler.clearSyncCache(uuid);
         L2LivingEvents.clearCurseSyncCache(uuid);
+        CurseUtil.clearRingSyncCache(uuid);
         if (event.isWasDeath()) {
             OxygenS.OXYGEN_TICK_MAP.remove(uuid);
             StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
@@ -125,6 +129,7 @@ public class ServerEvent {
         UUID uuid = event.getEntity().getUUID();
         EnvironmentalHandler.clearSyncCache(uuid);
         L2LivingEvents.clearCurseSyncCache(uuid);
+        CurseUtil.clearRingSyncCache(uuid);
     }
 
     @SubscribeEvent
@@ -134,11 +139,13 @@ public class ServerEvent {
         StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
         EnvironmentalHandler.clearSyncCache(uuid);
         L2LivingEvents.clearCurseSyncCache(uuid);
+        CurseUtil.clearRingSyncCache(uuid);
     }
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         EntityTickerManager.saveAll(event.getServer());
+        CurseUtil.clearAllRingSyncCache();
     }
     @SubscribeEvent
     public static void onEntityTravelDimension(EntityTravelToDimensionEvent event) {

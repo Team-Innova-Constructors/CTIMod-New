@@ -22,9 +22,9 @@ public class GravityNormalize extends NoLevelsModifier implements InventoryTickM
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        if(!isCorrectSlot) return;
+        if (level.isClientSide || !isCorrectSlot) return;
         AttributeInstance gravity = livingEntity.getAttribute(ForgeMod.ENTITY_GRAVITY.get());
-        if (gravity != null) {
+        if (gravity != null && !gravity.getModifiers().isEmpty()) {
             gravity.removeModifiers();
         }
         if (livingEntity.getEffect(MobEffects.SLOW_FALLING) != null) {

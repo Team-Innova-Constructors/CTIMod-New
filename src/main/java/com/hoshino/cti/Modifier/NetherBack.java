@@ -32,14 +32,16 @@ public class NetherBack extends Modifier implements InventoryTickModifierHook , 
 
     @Override
     public float getMeleeDamage(IToolStackView iToolStackView, ModifierEntry modifierEntry, ToolAttackContext toolAttackContext, float v, float v1) {
-        if(getNE(iToolStackView)<4444)return v1;
-        setNE(iToolStackView,0);
+        if (getNE(iToolStackView) < 4444) return v1;
+        if (!toolAttackContext.getAttacker().level.isClientSide) {
+            setNE(iToolStackView, 0);
+        }
         return v1 * 88.888f;
     }
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if(!(livingEntity instanceof Player player))return;
+        if (level.isClientSide || !(livingEntity instanceof Player player)) return;
         if(player.tickCount%20!=0)return;
         var currentNE=getNE(iToolStackView);
         if(currentNE<4444){

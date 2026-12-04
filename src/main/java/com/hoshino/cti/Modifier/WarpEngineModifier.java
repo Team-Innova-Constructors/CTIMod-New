@@ -5,7 +5,6 @@ import com.c2h6s.etshtinker.init.etshtinkerHook;
 import com.c2h6s.etshtinker.init.etshtinkerToolStats;
 import com.c2h6s.etshtinker.tools.item.tinker.ConstrainedPlasmaSaber;
 import com.hoshino.cti.Entity.Projectiles.PlasmaCircleSlashEntity;
-import com.hoshino.cti.client.renderer.projectile.PlasmaCircleSlashRenderer;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.netwrok.CtiPacketHandler;

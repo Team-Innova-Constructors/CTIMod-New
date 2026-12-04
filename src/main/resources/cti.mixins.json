@@ -137,7 +137,6 @@
     "TconMixin.OverslimeModifierRecipeAccessor",
     "TconMixin.TankItemFluidHandlerMixin",
     "TconMixin.TinkerStationMixin",
-    "TconMixin.ToolPartItemMixin",
     "TconMixin.ToolStatsMixin",
     "ThermalMixin.FluidReservoirItemMixin",
     "TIMixin.ArmorRedHeartMixin",
@@ -178,7 +177,8 @@
     "TconJEIMixin.ArmorStatsCategoryMixin",
     "TconJEIMixin.HarvestStatsCategoryMixin",
     "TconJEIMixin.RangedStatsCategoryMixin",
-    "TconMixin.ModifierRecipeCategoryMixin"
+    "TconMixin.ModifierRecipeCategoryMixin",
+    "TconMixin.ToolPartItemMixin"
   ],
   "server": [
   ],

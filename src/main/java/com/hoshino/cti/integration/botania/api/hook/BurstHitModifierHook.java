@@ -57,8 +57,10 @@ public interface BurstHitModifierHook {
 
                 var modifierList = tool.getModifierList();
 
-                for (var entry:tool.getModifierList()){
-                    entry.getHook(CtiBotModifierHooks.BURST_HIT).burstHitBlock(actualTool,entry,modifierList, burst.entity().getOwner(),level,pos,direction, false,shouldKill,burst,(IManaBurstExtra) burst);
+                if (!level.isClientSide) {
+                    for (var entry:modifierList){
+                        entry.getHook(CtiBotModifierHooks.BURST_HIT).burstHitBlock(actualTool,entry,modifierList, burst.entity().getOwner(),level,pos,direction, false,shouldKill,burst,(IManaBurstExtra) burst);
+                    }
                 }
                 didHitBlock = true;
                 yield false;
@@ -72,6 +74,7 @@ public interface BurstHitModifierHook {
                 if (!(owner instanceof LivingEntity living)) yield false;
                 var modifierList = tool.getModifierList();
                 var burstEntity = burst.entity();
+                if (burstEntity.level.isClientSide) yield false;
                 float baseDamage = burstExtra.cti$getBaseDamage();
                 if (baseDamage<=0||burst.getMana()<burstExtra.cti$getPerConsumption()) yield false;
                 float damage = baseDamage;

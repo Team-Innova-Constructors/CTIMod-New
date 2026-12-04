@@ -37,28 +37,31 @@ public class SupplementaryFormula extends BattleModifier {
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity entity, int index, boolean b, boolean b1, ItemStack itemStack) {
+        if (level.isClientSide || !b1) return;
         if (entity instanceof ServerPlayer player) {
             ModDataNBT data = iToolStackView.getPersistentData();
-            if (data.getInt(supplementary_formula_time) > 0 && player.tickCount % 20 == 0) {
-                data.putInt(supplementary_formula_time, data.getInt(supplementary_formula_time) - 1);
+            int cd = data.getInt(supplementary_formula_time);
+            if (cd > 0) {
+                if (player.tickCount % 20 == 0) {
+                    data.putInt(supplementary_formula_time, cd - 1);
+                }
+                return;
             }
-            if (data.getInt(supplementary_formula_time) == 0) {
-                int i = 0;
-                for (ItemStack stack : player.getInventory().armor) {
-                    if (stack.getItem() instanceof ModifiableArmorItem) {
-                        ToolStack tool = ToolStack.from(stack);
-                        ModDataNBT a = tool.getPersistentData();
-                        int c = tool.getModifierLevel(this);
-                        if (c > 0) {
-                            i += c;
-                            a.putInt(supplementary_formula_time, 37);
-                        }
+            int i = 0;
+            for (ItemStack stack : player.getInventory().armor) {
+                if (stack.getItem() instanceof ModifiableArmorItem) {
+                    ToolStack tool = ToolStack.from(stack);
+                    ModDataNBT a = tool.getPersistentData();
+                    int c = tool.getModifierLevel(this);
+                    if (c > 0) {
+                        i += c;
+                        a.putInt(supplementary_formula_time, 37);
                     }
                 }
-                if (i > 0) {
-                    if (i > 8) i = 8;
-                    player.addEffect(new MobEffectInstance(CtiEffects.solid_armor.get(), 200, i));
-                }
+            }
+            if (i > 0) {
+                if (i > 8) i = 8;
+                player.addEffect(new MobEffectInstance(CtiEffects.solid_armor.get(), 200, i));
             }
         }
     }

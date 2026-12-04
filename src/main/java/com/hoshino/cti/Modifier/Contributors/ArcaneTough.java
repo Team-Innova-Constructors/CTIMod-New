@@ -26,12 +26,15 @@ public class ArcaneTough extends BattleModifier {
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
+        if (world.isClientSide || !isCorrectSlot) return;
         if (entity instanceof ServerPlayer player) {
             if (tool.getDamage() > 0 && ManaItemHandler.instance().requestManaExactForTool(stack, player, this.getManaPerDamage(player) * 2, true)) {
-                tool.setDamage(tool.getDamage() - 10);
+                tool.setDamage(Math.max(0, tool.getDamage() - 10));
                 player.giveExperiencePoints(100);
             }
-            player.giveExperiencePoints(5);
+            if (player.tickCount % 20 == 0) {
+                player.giveExperiencePoints(100);
+            }
             if (player.tickCount % 100 == 0) {
                 player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 4, true, true));
             }

@@ -17,10 +17,11 @@ public class CrystallizingArmor extends EtSTBaseModifier {
     public static final ResourceLocation KEY_REDUCE = Cti.getResource("crystallizing");
     @Override
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        if (level.getGameTime()%20==0){
+        if (!level.isClientSide && level.getGameTime() % 20 == 0) {
             int existing = tool.getPersistentData().getInt(KEY_REDUCE);
-            if (existing<20) existing++;
-            tool.getPersistentData().putInt(KEY_REDUCE,existing);
+            if (existing < 20) {
+                tool.getPersistentData().putInt(KEY_REDUCE, existing + 1);
+            }
         }
     }
 
@@ -30,8 +31,8 @@ public class CrystallizingArmor extends EtSTBaseModifier {
         if (charge>0){
             boolean b = amount>1;
             amount*=1-0.05f*charge;
-            if (b) {
-                tool.getPersistentData().putInt(KEY_REDUCE,charge-1);
+            if (!context.getEntity().level.isClientSide && b) {
+                tool.getPersistentData().putInt(KEY_REDUCE, charge - 1);
             }
         }
         return amount;

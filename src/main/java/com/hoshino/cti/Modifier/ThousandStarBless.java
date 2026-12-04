@@ -17,6 +17,20 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import java.util.List;
 
 public class ThousandStarBless extends Modifier implements TooltipModifierHook  {
+    private static volatile long cachedModifierCount = -1L;
+
+    public static long getCachedModifierCount() {
+        long cached = cachedModifierCount;
+        if (cached > 0) {
+            return cached;
+        }
+        long count = ModifierManager.INSTANCE.getAllValues().count();
+        if (count > 0) {
+            cachedModifierCount = count;
+        }
+        return count;
+    }
+
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         hookBuilder.addHook(this, ModifierHooks.TOOLTIP);
@@ -44,7 +58,7 @@ public class ThousandStarBless extends Modifier implements TooltipModifierHook  
         if(player==null)return;
         int[] originColor=new int[]{0xfd0004,0x0202fd,0x00fd26,0xfdfd00};
         String origin="漫长的旅途...终于迎来一个句号，手握此工具，无限之力贯彻天地古今，获得伤害增幅";
-        long count= ModifierManager.INSTANCE.getAllValues().count();
+        long count = getCachedModifierCount();
         var one= DynamicComponentUtil.scrollColorfulText.getColorfulText(origin,":"+count * 100f+"%",originColor,20,20,false);
 
         int[] for_member_color=new int[]{0xffaaff,0x97ecff};

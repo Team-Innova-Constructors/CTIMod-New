@@ -46,8 +46,8 @@ public class FixVoidTouch extends EtSTBaseModifier {
                 return;
             }
 
-            state.getBlock().playerWillDestroy(world, pos, state, player);
             if (world instanceof ServerLevel serverLevel) {
+                state.getBlock().playerWillDestroy(world, pos, state, player);
                 ItemStack toolStack = player.getMainHandItem();
                 Direction sideHit = BlockSideHitListener.getSideHit(player);
                 ToolHarvestContext context = new ToolHarvestContext(serverLevel, player, state, pos, sideHit, true, true);
@@ -78,9 +78,9 @@ public class FixVoidTouch extends EtSTBaseModifier {
 
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
-        if (damage>0){
+        if (damage > 0 && !context.getTarget().level.isClientSide) {
             DamageSource source = new EntityDamageSource(DamageSource.OUT_OF_WORLD.msgId, context.getAttacker());
-            context.getTarget().hurt(source,damage*0.25f);
+            context.getTarget().hurt(source, damage * 0.25f);
         }
     }
 

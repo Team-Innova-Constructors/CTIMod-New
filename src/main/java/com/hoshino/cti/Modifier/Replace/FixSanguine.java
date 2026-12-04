@@ -48,6 +48,7 @@ public class FixSanguine extends XIRModifier {
     }
 
     public void onTakeDamage(IToolStackView tool, LivingDamageEvent event, DamageSource source, LivingEntity entity, int level) {
+        if (entity.level.isClientSide) return;
         if (event.getAmount() > 5.0F && RANDOM.nextBoolean() && this.getData(tool).getInt(this.KEY) < 50 * level) {
             this.getData(tool).putInt(this.KEY, this.getData(tool).getInt(this.KEY) + 1);
         }
@@ -78,7 +79,7 @@ public class FixSanguine extends XIRModifier {
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-        if (world.getGameTime()%400==0&&this.getData(tool).getInt(this.KEY)>0)
+        if (!world.isClientSide && world.getGameTime() % 400 == 0 && this.getData(tool).getInt(this.KEY) > 0)
             this.getData(tool).putInt(this.KEY, this.getData(tool).getInt(this.KEY) - 1);
     }
 }

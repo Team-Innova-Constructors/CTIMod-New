@@ -24,7 +24,7 @@ public class MessengerOfDawn extends Modifier implements InventoryTickModifierHo
     private static final ResourceLocation LIMING_COOL_DOWN= Cti.getResource("liming_cooldown_time");
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
-        hookBuilder.addHook(this, ModifierHooks.ON_ATTACKED);
+        hookBuilder.addHook(this, ModifierHooks.INVENTORY_TICK, ModifierHooks.ON_ATTACKED);
     }
 
     @Override
@@ -37,6 +37,7 @@ public class MessengerOfDawn extends Modifier implements InventoryTickModifierHo
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
+        if (level.isClientSide) return;
         if(livingEntity.tickCount%20==0){
             if(getCooldown(tool)>0){
                 setCooldown(tool,getCooldown(tool)-1);
@@ -45,8 +46,8 @@ public class MessengerOfDawn extends Modifier implements InventoryTickModifierHo
     }
     @Override
     public void onAttacked(IToolStackView tool, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float v, boolean b) {
-        if(getCooldown(tool)>0)return;
         var entity=equipmentContext.getEntity();
+        if(entity.level.isClientSide || getCooldown(tool)>0)return;
         if(entity.getHealth()<entity.getMaxHealth() * 0.5f&&!EntityTickerManager.getInstance(entity).hasTicker(CtiEntityTickers.DAWN.get())){
             EntityTickerManager.getInstance(entity).addTicker(new EntityTickerInstance(CtiEntityTickers.DAWN.get(),1,60),Integer::max,Integer::max);
             EntityTickerManager.getInstance(entity).addTicker(new EntityTickerInstance(CtiEntityTickers.DAWN_EXTRA_DAMAGE.get(),modifierEntry.getLevel(),600),Integer::max,Integer::max);

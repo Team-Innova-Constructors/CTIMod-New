@@ -32,6 +32,10 @@ import static me.paypur.tconjei.ColorManager.*;
 @Mixin(value = ArmorStatsCategory.class, remap = false)
 public abstract class ArmorStatsCategoryMixin {
 
+    /**
+     * @author cti
+     * @reason Group traits per armor part type
+     */
     @Overwrite
     public void draw(MaterialStatsWrapper wrapper, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX, double mouseY) {
         TConJEITraitHelper.drawMaterialHeader(wrapper, stack);
@@ -133,6 +137,10 @@ public abstract class ArmorStatsCategoryMixin {
         }
     }
 
+    /**
+     * @author cti
+     * @reason Match tooltips to grouped armor part traits
+     */
     @Nonnull
     @Overwrite
     public List<Component> getTooltipStrings(MaterialStatsWrapper wrapper, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {

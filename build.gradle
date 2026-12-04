@@ -1,6 +1,7 @@
 buildscript {
     repositories {
         // These repositories are only for Gradle plugins, put any other repositories in the repository block further below
+        maven { url = 'https://maven.aliyun.com/repository/public' }
         maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
         mavenCentral()
     }
@@ -14,7 +15,7 @@ plugins {
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
     id 'org.parchmentmc.librarian.forgegradle' version '1.+'
-    id 'io.freefair.lombok' version '8.6'
+    id 'io.freefair.lombok' version '8.14.4'
 }
 
 apply plugin: 'org.spongepowered.mixin'
@@ -134,44 +135,68 @@ mixin {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
-    maven {
-        // location of the maven that hosts JEI files before January 2023
-        name = "Progwml6's maven"
-        url = "https://dvs1.progwml6.com/files/maven/"
-    }
-    maven {
-        // location of the maven that hosts JEI files since January 2023
-        name = "Jared's maven"
-        url = "https://maven.blamejared.com/"
-    }
-    maven {
-        // location of a maven mirror for JEI files, as a fallback
-        name = "ModMaven"
-        url = "https://modmaven.dev"
-    }
     mavenLocal()
-    maven { // SlimeKnights and JEI
-        name 'DVS1 Maven FS'
-        url 'https://dvs1.progwml6.com/files/maven'
-    }
     flatDir {
-        dir 'libs'
+        dir 'lib'
+    }
+    maven {
+        url = "https://maven.aliyun.com/repository/public"
     }
     maven {
         url "https://www.cursemaven.com"
+        content {
+            // Only resolve CurseForge artifacts here. Without this filter Gradle
+            // queries cursemaven for every dependency (including Forge core such as
+            // cpw.mods:bootstraplauncher), and a cursemaven 5xx aborts the whole
+            // resolution instead of falling through to the correct maven.
+            includeGroup "curse.maven"
+        }
     }
     maven {
-        name "Progwml6 maven"
-        url "https://dvs1.progwml6.com/files/maven/"
+        // SlimeKnights and legacy JEI
+        name = "Progwml6's maven"
+        url = "https://dvs1.progwml6.com/files/maven/"
+        content {
+            includeGroup "slimeknights.tconstruct"
+            includeGroup "slimeknights.mantle"
+            includeGroup "mezz.jei"
+        }
     }
-    maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
-//    maven {
-//        name "ModMaven"
-//        url "https://modmaven.k-4u.nl"
-//    }
+    maven {
+        // JEI files since January 2023 & CraftTweaker/Botania/Patchouli
+        name = "Jared's maven"
+        url = "https://maven.blamejared.com/"
+        content {
+            includeGroup "mezz.jei"
+            includeGroup "vazkii.botania"
+            includeGroup "vazkii.patchouli"
+            includeGroupByRegex "com\\.blamejared.*"
+        }
+    }
+    maven {
+        // Mirror fallback for mod artifacts
+        name = "ModMaven"
+        url = "https://modmaven.dev"
+        content {
+            includeGroup "mezz.jei"
+            includeGroup "slimeknights.tconstruct"
+            includeGroup "slimeknights.mantle"
+            includeGroup "mekanism"
+            includeGroup "appeng"
+        }
+    }
+    maven {
+        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup "software.bernie.geckolib"
+        }
+    }
     maven {
         name = "Curios API"
         url = "https://maven.theillusivec4.top/"
+        content {
+            includeGroup "top.theillusivec4.curios"
+        }
     }
     maven {
         url = "https://maven.architectury.dev"
@@ -179,7 +204,13 @@ repositories {
             includeGroup "dev.architectury"
         }
     }
-    maven { url = "https://packages.aether-mod.net/Nitrogen" }
+    maven {
+        url = "https://packages.aether-mod.net/Nitrogen"
+        content {
+            includeGroup "com.aetherteam.nitrogen"
+            includeGroup "com.aetherteam.aether"
+        }
+    }
 
 }
 
@@ -191,7 +222,7 @@ dependencies {
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    implementation fileTree(dir: 'lib', includes: ['*.jar'], excludes: ['appliedenergistics2-forge-12.9.9.jar'])
+    implementation fileTree(dir: 'lib', includes: ['*.jar'], excludes: ['appliedenergistics2-forge-12.9.9.jar', 'tconjei-1.19.2-1.4.2.jar'])
     // AE2 必须走 fg.deobf 引入(SRG->官方名重映射), 否则继承其含原版覆写方法的类(如 AEBaseScreen.renderBg)会因混淆名而无法编译
     implementation fg.deobf("curse.maven:applied-energistics-2-223794:5014801")
     implementation fg.deobf('curse.maven:framework-549225:3873800')
@@ -200,11 +231,12 @@ dependencies {
     implementation fg.deobf('curse.maven:mrcrayfishs-gun-mod-289479:3874034')
     implementation fg.deobf('curse.maven:the-twilight-forest-227639:4389567')
     implementation fg.deobf('curse.maven:mmmmmmmmmmmm-225738:4410143')
-    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.19:3.1.36')
+    implementation fg.deobf("curse.maven:geckolib-388172:4407241")
     compileOnly fg.deobf("mezz.jei:jei-1.19-common-api:11.0.0.211")
     compileOnly fg.deobf("mezz.jei:jei-1.19-forge-api:11.0.0.211")
     implementation fg.deobf("slimeknights.tconstruct:TConstruct:1.19.2-${tcon_version}")
     implementation fg.deobf("slimeknights.mantle:Mantle:1.19.2-${mantle_version}")
+    implementation fg.deobf("curse.maven:curios-309927:5843737")
     runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:1.19.2-5.1.1.0")
     compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:1.19.2-5.1.1.0:api")
     implementation fg.deobf("curse.maven:jade-324717:4914105")
@@ -228,6 +260,11 @@ dependencies {
 
     implementation fg.deobf("curse.maven:kubejs-238086:5408722")
     implementation fg.deobf("curse.maven:rhino-416294:4953345")
+    implementation fg.deobf("curse.maven:titanium-287342:4484497")
+    if (file('lib/tconjei-1.19.2-1.4.2.jar').exists()) {
+        implementation fg.deobf("blank:tconjei-1.19.2:1.4.2")
+    }
+    implementation fg.deobf("curse.maven:modular-routers-250294:4695682")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 

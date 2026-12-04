@@ -31,6 +31,10 @@ import static me.paypur.tconjei.ColorManager.TEXT_COLOR;
 @Mixin(value = RangedStatsCategory.class, remap = false)
 public abstract class RangedStatsCategoryMixin {
 
+    /**
+     * @author cti
+     * @reason Group traits per ranged part type
+     */
     @Overwrite
     public void draw(MaterialStatsWrapper wrapper, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX, double mouseY) {
         TConJEITraitHelper.drawMaterialHeader(wrapper, stack);
@@ -79,6 +83,10 @@ public abstract class RangedStatsCategoryMixin {
         }
     }
 
+    /**
+     * @author cti
+     * @reason Match tooltips to grouped ranged part traits
+     */
     @Nonnull
     @Overwrite
     public List<Component> getTooltipStrings(MaterialStatsWrapper wrapper, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {

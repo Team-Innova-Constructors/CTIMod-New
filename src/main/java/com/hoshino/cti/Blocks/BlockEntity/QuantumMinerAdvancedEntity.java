@@ -4,6 +4,7 @@ import com.hoshino.cti.recipe.QuantumMinerRecipe;
 import com.hoshino.cti.recipe.RecipeMap;
 import com.hoshino.cti.register.CtiBlockEntityType;
 import com.hoshino.cti.register.CtiItem;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import com.hoshino.cti.util.ctiEnergyStore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -224,12 +225,16 @@ public class QuantumMinerAdvancedEntity extends BlockEntity {
     }
 
     public static ItemStack getOutPut(Level level) {
-        List<QuantumMinerRecipe> list = RecipeMap.AdvancedMinerRecipeList;
-        if (list.isEmpty()) {
+        List<QuantumMinerRecipe> base = RecipeMap.AdvancedMinerRecipeList;
+        List<QuantumMinerRecipe> extra = level != null
+                ? level.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.QUANTUM_MINING_ADVANCED.get())
+                : List.of();
+        int total = base.size() + extra.size();
+        if (total == 0) {
             return ItemStack.EMPTY;
         }
-        int length = list.size();
-        QuantumMinerRecipe recipe = list.get(EtSHrnd().nextInt(length));
+        int idx = EtSHrnd().nextInt(total);
+        QuantumMinerRecipe recipe = idx < base.size() ? base.get(idx) : extra.get(idx - base.size());
         ItemStack stack = recipe.getResultItem().copy();
         int count = (int) recipe.getChance();
         if (count == 0 && EtSHrnd().nextFloat() > recipe.getChance()) {

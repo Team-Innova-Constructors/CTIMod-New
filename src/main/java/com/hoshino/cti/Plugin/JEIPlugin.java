@@ -124,16 +124,27 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipes(CIRCUIT_CUTTING,List.copyOf(RecipeMap.getCircuitCuttingRecipes().values()));
 
         if (Minecraft.getInstance().level != null) {
-            List<MineralMix> mineralMixes = Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(IERecipeTypes.MINERAL_MIX.get());
-            List<MeltingFuel> meltingFuels = Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.FUEL.get());
+            var recipeManager = Minecraft.getInstance().level.getRecipeManager();
+            List<MineralMix> mineralMixes = recipeManager.getAllRecipesFor(IERecipeTypes.MINERAL_MIX.get());
+            List<MeltingFuel> meltingFuels = recipeManager.getAllRecipesFor(TinkerRecipeTypes.FUEL.get());
 
             registration.addRecipes(MINERAL_MIX, mineralMixes);
             registration.addRecipes(MELTING_FUEL, meltingFuels);
+            // 数据包/KJS注册的机器与工具配方
+            registration.addRecipes(ATMOSPHERE_EXTRACT, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ATMOSPHERE_EXTRACT.get()));
+            registration.addRecipes(ATMOSPHERE_CONDENSE, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ATMOSPHERE_CONDENSE.get()));
+            registration.addRecipes(QUANTUM_MINING, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.QUANTUM_MINING.get()));
+            registration.addRecipes(QUANTUM_MINING_ADVANCED, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.QUANTUM_MINING_ADVANCED.get()));
+            registration.addRecipes(NEUTRON_COLLECTING, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.REACTOR_NEUTRON_COLLECT.get()));
+            registration.addRecipes(PANEL_RECIPE, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.PANEL_RECIPE.get()));
+            registration.addRecipes(REACTIVE_FLOWER, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.REACTIVE_FLOWER.get()));
+            registration.addRecipes(PLATE_SMASH, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.PLATE_SMASH.get()));
+            registration.addRecipes(CIRCUIT_CUTTING, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.CIRCUIT_CUTTING.get()));
             // 电解炉配方
-            registration.addRecipes(ELECTROLYSER_CATHODE, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROLYSER_CATHODE.get()));
-            registration.addRecipes(ELECTROLYSER_ANODE, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROLYSER_ANODE.get()));
-            registration.addRecipes(ELECTRODE_WEAR, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTRODE_WEAR.get()));
-            registration.addRecipes(ELECTROPLATING, Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROPLATING.get()));
+            registration.addRecipes(ELECTROLYSER_CATHODE, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROLYSER_CATHODE.get()));
+            registration.addRecipes(ELECTROLYSER_ANODE, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROLYSER_ANODE.get()));
+            registration.addRecipes(ELECTRODE_WEAR, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTRODE_WEAR.get()));
+            registration.addRecipes(ELECTROPLATING, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROPLATING.get()));
         }
 
         BiomeUtil.INFO_LIST.forEach(string -> {

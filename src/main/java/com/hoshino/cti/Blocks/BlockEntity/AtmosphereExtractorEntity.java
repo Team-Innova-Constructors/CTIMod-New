@@ -8,6 +8,7 @@ import com.hoshino.cti.netwrok.packet.PMachineEnergySync;
 import com.hoshino.cti.recipe.AtmosphereExtractorRecipe;
 import com.hoshino.cti.recipe.RecipeMap;
 import com.hoshino.cti.register.CtiBlockEntityType;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import com.hoshino.cti.util.ctiEnergyStore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -286,8 +287,15 @@ public class AtmosphereExtractorEntity extends GeneralMachineEntity implements M
     }
 
     public static ItemStack getOutPut(ResourceKey<Biome> biomekey, Level level) {
-        List<AtmosphereExtractorRecipe> recipeList = List.copyOf(RecipeMap.ExtractorRecipeList);
-        for (AtmosphereExtractorRecipe recipe : recipeList) {
+        if (level != null) {
+            for (AtmosphereExtractorRecipe recipe : level.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.ATMOSPHERE_EXTRACT.get())) {
+                ResourceKey<Biome> key = ResourceKey.create(Registry.BIOME_REGISTRY, new ResourceLocation(recipe.getBiome()));
+                if (key.equals(biomekey)) {
+                    return recipe.getResultItem();
+                }
+            }
+        }
+        for (AtmosphereExtractorRecipe recipe : RecipeMap.ExtractorRecipeList) {
             ResourceKey<Biome> key = ResourceKey.create(Registry.BIOME_REGISTRY, new ResourceLocation(recipe.getBiome()));
             if (key.equals(biomekey)) {
                 return recipe.getResultItem();

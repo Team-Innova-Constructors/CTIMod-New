@@ -2,6 +2,7 @@ package com.hoshino.cti.recipe;
 
 import com.google.gson.JsonObject;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import committee.nova.mods.avaritia.init.registry.ModItems;
 import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,8 +10,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
 
 import javax.annotation.Nullable;
 
@@ -21,7 +25,6 @@ public class ReactorNeutronCollectorRecipe implements Recipe<SimpleContainer> {
     private final float consumption_rate;
     @Getter
     private final float efficiency;
-    private final Ingredient ingredient = Ingredient.EMPTY;
 
     public ReactorNeutronCollectorRecipe(ResourceLocation id, ItemStack output, float efficiency, float consumption, ItemStack catalyst) {
         this.id = id;
@@ -33,7 +36,7 @@ public class ReactorNeutronCollectorRecipe implements Recipe<SimpleContainer> {
 
     @Override
     public boolean matches(SimpleContainer pContainer, Level pLevel) {
-        return !pLevel.isClientSide();
+        return false;
     }
 
     public float getConsumptionRate() {
@@ -42,17 +45,22 @@ public class ReactorNeutronCollectorRecipe implements Recipe<SimpleContainer> {
 
     @Override
     public ItemStack assemble(SimpleContainer pContainer) {
-        return output;
+        return output.copy();
     }
 
     @Override
     public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return true;
+        return false;
     }
 
     @Override
     public ItemStack getResultItem() {
         return output.copy();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 
     public ItemStack getCatalyst() {
@@ -66,12 +74,12 @@ public class ReactorNeutronCollectorRecipe implements Recipe<SimpleContainer> {
 
     @Override
     public RecipeSerializer<?> getSerializer() {
-        return Serializer.INSTANCE;
+        return ctiRecipes.REACTOR_NEUTRON_COLLECT_SERIALIZER.get();
     }
 
     @Override
     public RecipeType<?> getType() {
-        return Type.INSTANCE;
+        return CtiRecipeTypes.REACTOR_NEUTRON_COLLECT.get();
     }
 
     public static class Type implements RecipeType<ReactorNeutronCollectorRecipe> {
@@ -82,8 +90,6 @@ public class ReactorNeutronCollectorRecipe implements Recipe<SimpleContainer> {
         public static final String ID = "reactor_neutron_collect";
     }
 
-    // 别用json添加配方！
-    @Deprecated
     public static class Serializer implements RecipeSerializer<ReactorNeutronCollectorRecipe> {
         public static final Serializer INSTANCE = new Serializer();
         public static final ResourceLocation ID =
@@ -91,30 +97,30 @@ public class ReactorNeutronCollectorRecipe implements Recipe<SimpleContainer> {
 
         @Override
         public ReactorNeutronCollectorRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            ItemStack output = new ItemStack(ModItems.neutron_pile.get());
+            ItemStack output = pSerializedRecipe.has("output")
+                    ? ItemStackLoadable.REQUIRED_STACK_NBT.getIfPresent(pSerializedRecipe, "output")
+                    : new ItemStack(ModItems.neutron_pile.get());
             float efficiency = GsonHelper.getAsFloat(pSerializedRecipe, "efficiency");
             float consumption = GsonHelper.getAsFloat(pSerializedRecipe, "consumption_rate");
-            ItemStack catalyst = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "catalyst"));
+            ItemStack catalyst = ItemStackLoadable.REQUIRED_STACK_NBT.getIfPresent(pSerializedRecipe, "catalyst");
             return new ReactorNeutronCollectorRecipe(pRecipeId, output, efficiency, consumption, catalyst);
         }
 
         @Override
         public @Nullable ReactorNeutronCollectorRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            ItemStack output = new ItemStack(ModItems.neutron_pile.get());
+            ItemStack output = pBuffer.readItem();
             float efficiency = pBuffer.readFloat();
-            float consumption_rate = (float) pBuffer.readDouble();
+            float consumptionRate = pBuffer.readFloat();
             ItemStack catalyst = pBuffer.readItem();
-            return new ReactorNeutronCollectorRecipe(pRecipeId, output, efficiency, consumption_rate, catalyst);
+            return new ReactorNeutronCollectorRecipe(pRecipeId, output, efficiency, consumptionRate, catalyst);
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf pBuffer, ReactorNeutronCollectorRecipe pRecipe) {
-            pBuffer.writeResourceLocation(pRecipe.id);
-            pBuffer.writeInt(pRecipe.getIngredients().size());
-            pRecipe.ingredient.toNetwork(pBuffer);
+            pBuffer.writeItem(pRecipe.getResultItem());
             pBuffer.writeFloat(pRecipe.efficiency);
-            pBuffer.writeDouble(pRecipe.consumption_rate);
-            pBuffer.writeItemStack(pRecipe.getCatalyst(), false);
+            pBuffer.writeFloat(pRecipe.consumption_rate);
+            pBuffer.writeItem(pRecipe.getCatalyst());
         }
     }
 }

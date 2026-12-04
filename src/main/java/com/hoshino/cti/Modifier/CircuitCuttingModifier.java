@@ -5,7 +5,9 @@ import com.c2h6s.etshtinker.Entities.PlasmaSlashEntity;
 import com.c2h6s.etshtinker.hooks.PlasmaSlashCreateModifierHook;
 import com.c2h6s.etshtinker.hooks.SlashProcessBlockModifierHook;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
+import com.hoshino.cti.recipe.PlateSmashRecipe;
 import com.hoshino.cti.recipe.RecipeMap;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -48,7 +50,17 @@ public class CircuitCuttingModifier extends NoLevelsModifier implements SlashPro
             var stack = depotb.getHeldItemStack();
             if (!stack.isEmpty()){
                 int count = Math.min(stack.getCount(),processMul);
-                Optional.ofNullable(RecipeMap.getCircuitCuttingRecipes().get(stack.getItem())).ifPresent(recipe->{
+                PlateSmashRecipe matched = null;
+                for (PlateSmashRecipe r : serverLevel.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.CIRCUIT_CUTTING.get())) {
+                    if (r.input == stack.getItem()) {
+                        matched = r;
+                        break;
+                    }
+                }
+                if (matched == null) {
+                    matched = RecipeMap.getCircuitCuttingRecipes().get(stack.getItem());
+                }
+                Optional.ofNullable(matched).ifPresent(recipe->{
                     var output = new ItemStack(recipe.outputPlate,count);
                     var outputPos = Vec3.atBottomCenterOf(pos).add(0,1,0);
                     stack.shrink(count);

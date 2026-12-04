@@ -3,8 +3,10 @@ package com.hoshino.cti.Blocks.BlockEntity.botania;
 import com.c2h6s.etshtinker.init.etshtinkerParticleType;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.PParticleRingS2C;
+import com.hoshino.cti.recipe.ReactiveFlowerRecipe;
 import com.hoshino.cti.recipe.RecipeMap;
 import com.hoshino.cti.register.CtiBlockEntityType;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import com.hoshino.cti.util.ParticleContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -85,10 +88,11 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
                     if (tickCollecting % 5 == 0) {
                         for (ItemEntity item : getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(getEffectivePos().offset(-RANGE, -RANGE, -RANGE), getEffectivePos().offset(RANGE + 1, RANGE + 1, RANGE + 1)))) {
                             ItemStack stack = item.getItem();
-                            var type = getElementalType(stack);
-                            if (type != null) {
+                            ReactiveFlowerRecipe flowerRecipe = findRecipe(getLevel(), stack);
+                            if (flowerRecipe != null) {
+                                var type = flowerRecipe.elementalType;
                                 if (usedTypes.contains(type)) continue;
-                                int i = getElementalValue(stack);
+                                int i = flowerRecipe.elementalValue;
                                 switch (type) {
                                     case ICE -> ice += i;
                                     case BLAZE -> blaze += i;
@@ -178,6 +182,22 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
                 usedTypes.add(type);
             }
         }
+    }
+
+    @Nullable
+    public static ReactiveFlowerRecipe findRecipe(@Nullable Level level, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        var item = stack.getItem();
+        if (level != null) {
+            for (ReactiveFlowerRecipe recipe : level.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.REACTIVE_FLOWER.get())) {
+                if (recipe.itemInput == item) {
+                    return recipe;
+                }
+            }
+        }
+        return getReactiveFlowerRecipes().get(item);
     }
 
     public static int getElementalValue(ItemStack stack) {

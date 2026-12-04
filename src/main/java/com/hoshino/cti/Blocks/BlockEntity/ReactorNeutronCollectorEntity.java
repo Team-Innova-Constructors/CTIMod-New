@@ -8,6 +8,7 @@ import com.hoshino.cti.recipe.ReactorNeutronCollectorRecipe;
 import com.hoshino.cti.recipe.RecipeMap;
 import com.hoshino.cti.register.CtiBlock;
 import com.hoshino.cti.register.CtiBlockEntityType;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import com.hoshino.cti.util.DimensionConstants;
 import com.hoshino.cti.util.EmptyHandlers;
 import com.hoshino.cti.util.ctiEnergyStore;
@@ -431,6 +432,14 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
     public static ReactorNeutronCollectorRecipe getRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
+        }
+        if (level != null) {
+            for (ReactorNeutronCollectorRecipe recipe : level.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.REACTOR_NEUTRON_COLLECT.get())) {
+                ItemStack catalyst = recipe.getCatalyst();
+                if (catalyst.is(stack.getItem()) && stack.getCount() >= catalyst.getCount()) {
+                    return recipe;
+                }
+            }
         }
         for (ReactorNeutronCollectorRecipe recipe : RecipeMap.NeutronRecipeList) {
             ItemStack catalyst = recipe.getCatalyst();

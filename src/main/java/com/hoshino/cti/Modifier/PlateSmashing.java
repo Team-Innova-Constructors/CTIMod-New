@@ -1,6 +1,8 @@
 package com.hoshino.cti.Modifier;
 
+import com.hoshino.cti.recipe.PlateSmashRecipe;
 import com.hoshino.cti.recipe.RecipeMap;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -27,12 +29,26 @@ public class PlateSmashing extends NoLevelsModifier implements ProcessLootModifi
     public void processLoot(IToolStackView tool, ModifierEntry modifier, List<ItemStack> generatedLoot, LootContext context) {
         var playerParam = context.getParamOrNull(LootContextParams.THIS_ENTITY);
         if (playerParam instanceof Player&&!(playerParam instanceof FakePlayer)){
+            var level = context.getLevel();
+            var dynamicRecipes = level != null
+                    ? level.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.PLATE_SMASH.get())
+                    : List.<PlateSmashRecipe>of();
             List.copyOf(generatedLoot).forEach(stack -> {
                 var item = stack.getItem();
-                Optional.ofNullable(RecipeMap.getPlateSmashRecipes().get(item)).ifPresent(plateSmashRecipe -> {
+                PlateSmashRecipe matched = null;
+                for (PlateSmashRecipe recipe : dynamicRecipes) {
+                    if (recipe.input == item) {
+                        matched = recipe;
+                        break;
+                    }
+                }
+                if (matched == null) {
+                    matched = RecipeMap.getPlateSmashRecipes().get(item);
+                }
+                if (matched != null) {
                     generatedLoot.remove(stack);
-                    generatedLoot.add(plateSmashRecipe.getResultItem());
-                });
+                    generatedLoot.add(matched.getResultItem());
+                }
             });
         }
     }

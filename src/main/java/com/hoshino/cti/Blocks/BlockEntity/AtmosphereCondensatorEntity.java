@@ -8,6 +8,7 @@ import com.hoshino.cti.netwrok.packet.PMachineFluidSync;
 import com.hoshino.cti.recipe.AtmosphereCondensorRecipe;
 import com.hoshino.cti.recipe.RecipeMap;
 import com.hoshino.cti.register.CtiBlockEntityType;
+import com.hoshino.cti.register.CtiRecipeTypes;
 import com.hoshino.cti.util.ctiEnergyStore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -302,11 +303,18 @@ public class AtmosphereCondensatorEntity extends GeneralMachineEntity implements
     }
 
     public static FluidStack getOutPut(ResourceKey<Biome> biomekey, Level level) {
-        List<AtmosphereCondensorRecipe> recipeList = List.copyOf(RecipeMap.CondensorRecipeList);
-        for (AtmosphereCondensorRecipe recipe : recipeList) {
+        if (level != null) {
+            for (AtmosphereCondensorRecipe recipe : level.getRecipeManager().getAllRecipesFor(CtiRecipeTypes.ATMOSPHERE_CONDENSE.get())) {
+                ResourceKey<Biome> key = ResourceKey.create(Registry.BIOME_REGISTRY, new ResourceLocation(recipe.getBiome()));
+                if (key.equals(biomekey)) {
+                    return recipe.getFluid().copy();
+                }
+            }
+        }
+        for (AtmosphereCondensorRecipe recipe : RecipeMap.CondensorRecipeList) {
             ResourceKey<Biome> key = ResourceKey.create(Registry.BIOME_REGISTRY, new ResourceLocation(recipe.getBiome()));
             if (key.equals(biomekey)) {
-                return recipe.getFluid();
+                return recipe.getFluid().copy();
             }
         }
         return FluidStack.EMPTY;

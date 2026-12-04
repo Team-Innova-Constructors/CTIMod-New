@@ -50,7 +50,7 @@ public class QuantumMinerBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CtiBlockEntityType.QUANTUM_MINER_ENTITY.get(), QuantumMinerEntity::tick);
+        return level.isClientSide ? null : createTickerHelper(type, CtiBlockEntityType.QUANTUM_MINER_ENTITY.get(), QuantumMinerEntity::tick);
     }
 
 }

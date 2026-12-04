@@ -22,9 +22,9 @@ public class KillPhantom extends BattleModifier {
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-        if(entity instanceof Player player&&isCorrectSlot){
-            List<Phantom> phantoms = entity.level.getEntitiesOfClass(Phantom.class, new AABB(entity.getX() + 30, entity.getY() + 30, entity.getZ() + 30, entity.getX() -30, entity.getY() - 30, entity.getZ() - 30));
-            for(Phantom phantom:phantoms){
+        if (!world.isClientSide && entity instanceof Player player && isCorrectSlot && entity.tickCount % 10 == 0) {
+            List<Phantom> phantoms = entity.level.getEntitiesOfClass(Phantom.class, new AABB(entity.getX() + 30, entity.getY() + 30, entity.getZ() + 30, entity.getX() - 30, entity.getY() - 30, entity.getZ() - 30));
+            for (Phantom phantom : phantoms) {
                 phantom.die(DamageSource.playerAttack(player));
                 phantom.remove(Entity.RemovalReason.KILLED);
             }

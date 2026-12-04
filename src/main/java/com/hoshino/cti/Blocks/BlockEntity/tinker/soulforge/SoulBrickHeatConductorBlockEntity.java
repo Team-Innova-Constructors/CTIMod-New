@@ -53,26 +53,33 @@ public class SoulBrickHeatConductorBlockEntity extends SmelteryInputOutputBlockE
     public static BlockEntityTicker<SoulBrickHeatConductorBlockEntity> SERVER_TICKER = (level, pos, state, blockEntity)->blockEntity.serverTick(level,pos,state,blockEntity);
 
     private void serverTick(Level level, BlockPos pos, BlockState state, SoulBrickHeatConductorBlockEntity blockEntity) {
-        if (!this.initialized){
-            initializeHeatExchangers(level,pos);
+        if (!this.initialized) {
+            initializeHeatExchangers(level, pos);
             this.initialized = true;
         }
+        if (this.heatExchangers.isEmpty()) {
+            return;
+        }
         var masterPos = blockEntity.getMasterPos();
-        if (masterPos!=null&&level.getBlockEntity(masterPos)!=null){
-            var controller = level.getBlockEntity(masterPos);
-            if (controller instanceof SoulForgeControllerBlockEntity entity){
-                var heatExchanger = entity.getHeatExchanger();
-                this.heatExchangers.forEach(logic->
-                        HeatExchangerLogicTicking.exchange(heatExchanger,logic));
+        if (masterPos != null && level.isLoaded(masterPos) && level.getBlockEntity(masterPos) instanceof SoulForgeControllerBlockEntity entity) {
+            var heatExchanger = entity.getHeatExchanger();
+            for (IHeatExchangerLogic logic : this.heatExchangers) {
+                HeatExchangerLogicTicking.exchange(heatExchanger, logic);
             }
         }
     }
 
-    public void initializeHeatExchangers(Level level,BlockPos pos){
+    public void initializeHeatExchangers(Level level, BlockPos pos) {
         this.heatExchangers.clear();
-        for (var direction:Direction.values()){
+        for (var direction : Direction.values()) {
             var posToCheck = pos.relative(direction);
-            HeatExchangerManager.getInstance().getLogic(level,posToCheck,direction.getOpposite()).ifPresent(this.heatExchangers::add);
+            if (!level.isLoaded(posToCheck)) {
+                continue;
+            }
+            if (level.getBlockEntity(posToCheck) instanceof SoulBrickHeatConductorBlockEntity) {
+                continue;
+            }
+            HeatExchangerManager.getInstance().getLogic(level, posToCheck, direction.getOpposite()).ifPresent(this.heatExchangers::add);
         }
     }
 

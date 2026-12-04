@@ -62,8 +62,8 @@ public class StarFury extends EtSTBaseModifier implements LeftClickModifierHook 
 
     @Override
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback) {
-        if (context.isFullyCharged() && context.getAttacker() instanceof Player player&&context.getTarget() instanceof LivingEntity target) {
-            summonMeteor(player,modifier.getLevel(),target,damage/4);
+        if (context.isFullyCharged() && context.getAttacker() instanceof Player player && !player.level.isClientSide && context.getTarget() instanceof LivingEntity target) {
+            summonMeteor(player, modifier.getLevel(), target, damage / 4);
         }
         return knockback;
     }

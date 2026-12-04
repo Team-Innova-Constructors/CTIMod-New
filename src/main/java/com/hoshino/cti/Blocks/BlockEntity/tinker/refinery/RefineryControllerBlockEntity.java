@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.desht.pneumaticcraft.api.PNCCapabilities;
 import me.desht.pneumaticcraft.api.pressure.PressureTier;
+import me.desht.pneumaticcraft.api.tileentity.IAirHandlerMachine;
 import me.desht.pneumaticcraft.common.capabilities.MachineAirHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -81,6 +82,7 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
             return super.getConnectedAirHandlers(ownerTE);
         }
     };
+    private final LazyOptional<IAirHandlerMachine> airCap = LazyOptional.of(() -> this.machineAirHandler);
     public ConditionalOreRate refineryRate;
 
     @Override
@@ -158,7 +160,7 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
             PAirHandlerSyncS2C.syncAirToClient(this);
             List.copyOf(this.cacheMap.keySet()).forEach(item ->{
                 Optional.ofNullable(this.cacheMap.get(item)).ifPresent(refineryRecipeCache ->{
-                    if (refineryRecipeCache.timeStamp()-level.getGameTime()>100)
+                    if (level.getGameTime() - refineryRecipeCache.timeStamp() > 100)
                         this.cacheMap.remove(item);
                 });
             });
@@ -241,7 +243,13 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
 
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(Capability<T> capability, @org.jetbrains.annotations.Nullable Direction facing) {
-        if (capability== PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY) return LazyOptional.of(()->this.machineAirHandler).cast();
+        if (capability == PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY) return airCap.cast();
         return super.getCapability(capability, facing);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        airCap.invalidate();
     }
 }

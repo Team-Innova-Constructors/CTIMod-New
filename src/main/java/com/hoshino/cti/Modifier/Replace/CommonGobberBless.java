@@ -43,9 +43,9 @@ public class CommonGobberBless extends Modifier implements MeleeDamageModifierHo
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-        if (entity instanceof Player player&&isCorrectSlot) {
+        if (!world.isClientSide && entity instanceof Player player && isCorrectSlot && player.tickCount % 100 == 0) {
             for (ItemStack itemStack1 : player.getAllSlots()) {
-                if (ModifierUtil.getModifierLevel(itemStack1, this.getId()) > 0 && player.tickCount % 100 == 0) {
+                if (ModifierUtil.getModifierLevel(itemStack1, this.getId()) > 0) {
                     float saturationLevel = player.getFoodData().getSaturationLevel();
                     int foodlevel = player.getFoodData().getFoodLevel();
                     player.getFoodData().setFoodLevel(Math.min(20, foodlevel + 1));
@@ -57,7 +57,7 @@ public class CommonGobberBless extends Modifier implements MeleeDamageModifierHo
 
     @Override
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
-        if (context.getLivingTarget() instanceof WitherBoss wither && context.getAttacker() instanceof Player player) {
+        if (context.getLivingTarget() instanceof WitherBoss wither && context.getAttacker() instanceof Player player && !player.level.isClientSide) {
             wither.hurt(DamageSource.playerAttack(player).bypassArmor().bypassMagic(), wither.getMaxHealth() * 0.06F);
         }
     }

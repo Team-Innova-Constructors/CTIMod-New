@@ -261,9 +261,11 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
         if (!state.is(CtiBlock.reactor_neutron_collector.get())) {
             return;
         }
-        for (Direction direction : List.of(Direction.DOWN, Direction.UP, Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH)) {
+        for (Direction direction : Direction.values()) {
             if (entity.ENERGY_STORAGE.getEnergyStored() > 0) {
-                BlockEntity energyContainer = level.getBlockEntity(entity.getBlockPos().relative(direction));
+                BlockPos neighborPos = entity.getBlockPos().relative(direction);
+                if (!level.isLoaded(neighborPos)) continue;
+                BlockEntity energyContainer = level.getBlockEntity(neighborPos);
                 if (energyContainer != null && energyContainer.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).isPresent()) {
                     IEnergyStorage storage = energyContainer.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).orElse(null);
                     int amount = Math.min(storage.receiveEnergy(entity.ENERGY_STORAGE.getEnergyStored(), true), entity.ENERGY_STORAGE.extractEnergy(entity.ENERGY_STORAGE.getEnergyStored(), true));
@@ -278,8 +280,13 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
         boolean good = level.dimension().equals(DimensionConstants.IONIZED_GLACIO);
 
         Direction direction = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        BlockEntity inputContainer = level.getBlockEntity(blockPos.relative(direction.getClockWise()));
-        BlockEntity outputContainer = level.getBlockEntity(blockPos.relative(direction.getCounterClockWise()));
+        BlockPos inputPos = blockPos.relative(direction.getClockWise());
+        BlockPos outputPos = blockPos.relative(direction.getCounterClockWise());
+        if (!level.isLoaded(inputPos) || !level.isLoaded(outputPos)) {
+            return;
+        }
+        BlockEntity inputContainer = level.getBlockEntity(inputPos);
+        BlockEntity outputContainer = level.getBlockEntity(outputPos);
         BlockEntity itemContainer = level.getBlockEntity(blockPos.above());
         if (itemContainer == null || outputContainer == null || inputContainer == null) {
             return;

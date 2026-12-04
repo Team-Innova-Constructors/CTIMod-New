@@ -56,7 +56,7 @@ public class SodiumCooler extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CtiBlockEntityType.SODIUM_COOLER.get(), SodiumCoolerEntity::tick);
+        return level.isClientSide ? null : createTickerHelper(type, CtiBlockEntityType.SODIUM_COOLER.get(), SodiumCoolerEntity::tick);
     }
 
 }

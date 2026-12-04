@@ -47,12 +47,11 @@ public class NetherGobberBless extends Modifier implements MeleeDamageModifierHo
 
     @Override
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
-        if (context.getAttacker() instanceof Player player && context.getLivingTarget() instanceof WitherSkeleton WS) {
+        if (context.getAttacker() instanceof Player player && !player.level.isClientSide && context.getLivingTarget() instanceof WitherSkeleton WS) {
             WS.die(DamageSource.playerAttack(player));
             WS.remove(Entity.RemovalReason.KILLED);
-            ItemStack skull = new ItemStack(Items.WITHER_SKELETON_SKULL);
             if (tool.getItem() != TinkerTools.cleaver.get()) {
-                context.getLivingTarget().spawnAtLocation(skull);
+                WS.spawnAtLocation(new ItemStack(Items.WITHER_SKELETON_SKULL));
             }
         }
     }
@@ -67,8 +66,8 @@ public class NetherGobberBless extends Modifier implements MeleeDamageModifierHo
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
+        if (world.isClientSide) return;
         if (entity instanceof Player player && isCorrectSlot && player.tickCount % 60 == 0) {
-
             for (ItemStack itemStack1 : player.getAllSlots()) {
                 if (ModifierUtil.getModifierLevel(itemStack1, this.getId()) > 0) {
                     float saturationLevel = player.getFoodData().getSaturationLevel();
@@ -78,7 +77,7 @@ public class NetherGobberBless extends Modifier implements MeleeDamageModifierHo
                 }
             }
         }
-        if (entity.tickCount % 200 == 0) {
+        if (isCorrectSlot && entity.tickCount % 200 == 0) {
             entity.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 280, 0, false, false, true));
         }
     }
@@ -87,12 +86,13 @@ public class NetherGobberBless extends Modifier implements MeleeDamageModifierHo
     public void processLoot(IToolStackView iToolStackView, ModifierEntry modifierEntry, List<ItemStack> list, LootContext lootContext) {
         Player player = lootContext.getParamOrNull(LootContextParams.LAST_DAMAGE_PLAYER);
         Entity target = lootContext.getParamOrNull(LootContextParams.THIS_ENTITY);
-        ItemStack skull = new ItemStack(Items.WITHER_SKELETON_SKULL);
-        if (player != null && target instanceof WitherSkeleton && player.getMainHandItem().getItem() == TinkerTools.cleaver.get()) {
-            int SeveringLevel = GetModifierLevel.getSlotModifierLevel(player, TinkerModifiers.severing.getId(),EquipmentSlot.MAINHAND);
+        if (player != null && !player.level.isClientSide && target instanceof WitherSkeleton && player.getMainHandItem().getItem() == TinkerTools.cleaver.get()) {
+            int SeveringLevel = GetModifierLevel.getSlotModifierLevel(player, TinkerModifiers.severing.getId(), EquipmentSlot.MAINHAND);
             int LootLevel = lootContext.getLootingModifier();
-            skull.setCount(SeveringLevel * LootLevel);
-            target.spawnAtLocation(skull);
+            int count = SeveringLevel * LootLevel;
+            if (count > 0) {
+                target.spawnAtLocation(new ItemStack(Items.WITHER_SKELETON_SKULL, count));
+            }
         }
     }
 

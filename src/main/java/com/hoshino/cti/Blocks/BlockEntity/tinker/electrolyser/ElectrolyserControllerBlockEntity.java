@@ -71,6 +71,15 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     /** 执行电解后的点亮倒计时 */
     private int activeTicks = 0;
 
+    /** 结构内电子传导孔坐标缓存（结构更新或首次加载时惰性构建，避免每4tick全三维立方体遍历） */
+    private List<BlockPos> cachedElectronPorts = List.of();
+    private boolean electronPortsDirty = true;
+
+    /** 阳极炉同tick内 simulate -> execute 周期缓存，避免同一tick重复 prepareCycle */
+    @Nullable
+    private ElectrolysisCycle cachedAnodeCycle = null;
+    private long cachedAnodeTick = -1L;
+
     public ElectrolyserControllerBlockEntity(BlockPos pos, BlockState state, ElectrodeSide side) {
         this(side.isCathode() ? CtiBlockEntityType.ELECTROLYSER_CATHODE.get() : CtiBlockEntityType.ELECTROLYSER_ANODE.get(), pos, state, side);
     }
@@ -190,14 +199,43 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (side != ElectrodeSide.ANODE || level == null || level.isClientSide || structure == null || count <= 0) {
             return 0;
         }
-        ElectrolysisCycle cycle = prepareCycle();
+        long now = level.getGameTime();
+        ElectrolysisCycle cycle;
+        if (!simulate && cachedAnodeCycle != null && cachedAnodeTick == now) {
+            cycle = cachedAnodeCycle;
+        } else {
+            cycle = prepareCycle();
+            if (simulate) {
+                cachedAnodeCycle = cycle;
+                cachedAnodeTick = now;
+            }
+        }
         if (cycle == null || cycle.electrons() > count) {
             return 0;
         }
         if (!simulate) {
+            cachedAnodeCycle = null;
+            cachedAnodeTick = -1L;
             executeCycle(cycle);
         }
         return cycle.electrons();
+    }
+
+    private List<BlockPos> getElectronPortPositions() {
+        if (structure == null || level == null) {
+            return List.of();
+        }
+        if (electronPortsDirty) {
+            List<BlockPos> ports = new ArrayList<>();
+            structure.forEachContained(pos -> {
+                if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
+                    ports.add(pos.immutable());
+                }
+            });
+            cachedElectronPorts = ports;
+            electronPortsDirty = false;
+        }
+        return cachedElectronPorts;
     }
 
     /**
@@ -206,18 +244,28 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     private List<ElectronTarget> collectElectronTargets() {
         List<ElectronTarget> targets = new ArrayList<>();
         assert structure != null && level != null;
-        structure.forEachContained(pos -> {
-            if (level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
-                Direction facing = level.getBlockState(pos).getValue(slimeknights.tconstruct.smeltery.block.component.OrientableSmelteryBlock.FACING);
-                var neighbor = level.getBlockEntity(pos.relative(facing));
-                if (neighbor != null) {
-                    var capability = neighbor.getCapability(ctiCapabilities.ELECTRON_ACCEPTOR, facing.getOpposite());
-                    if (capability.isPresent()) {
-                        targets.add(new ElectronTarget(capability.orElse(null)));
-                    }
+        for (BlockPos pos : getElectronPortPositions()) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof ElectronPortBlockEntity)) {
+                electronPortsDirty = true;
+                continue;
+            }
+            BlockState portState = level.getBlockState(pos);
+            if (!portState.hasProperty(slimeknights.tconstruct.smeltery.block.component.OrientableSmelteryBlock.FACING)) {
+                continue;
+            }
+            Direction facing = portState.getValue(slimeknights.tconstruct.smeltery.block.component.OrientableSmelteryBlock.FACING);
+            BlockPos neighborPos = pos.relative(facing);
+            if (!level.isLoaded(neighborPos)) {
+                continue;
+            }
+            var neighbor = level.getBlockEntity(neighborPos);
+            if (neighbor != null) {
+                var capability = neighbor.getCapability(ctiCapabilities.ELECTRON_ACCEPTOR, facing.getOpposite());
+                if (capability.isPresent()) {
+                    targets.add(new ElectronTarget(capability.orElse(null)));
                 }
             }
-        });
+        }
         return targets;
     }
 
@@ -540,6 +588,9 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     @Override
     protected void setStructure(@Nullable StructureData structure) {
         super.setStructure(structure);
+        this.cachedElectronPorts = List.of();
+        this.electronPortsDirty = true;
+        this.cachedAnodeCycle = null;
         if (structure != null) {
             int dx = structure.getInnerX(), dy = structure.getInnerY(), dz = structure.getInnerZ();
             // 流体容量为精炼炉的1/32

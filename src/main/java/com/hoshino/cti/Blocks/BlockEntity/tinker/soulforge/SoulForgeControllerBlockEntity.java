@@ -11,6 +11,7 @@ import me.desht.pneumaticcraft.api.PNCCapabilities;
 import me.desht.pneumaticcraft.api.PneumaticRegistry;
 import me.desht.pneumaticcraft.api.heat.IHeatExchangerLogic;
 import me.desht.pneumaticcraft.api.pressure.PressureTier;
+import me.desht.pneumaticcraft.api.tileentity.IAirHandlerMachine;
 import me.desht.pneumaticcraft.common.capabilities.MachineAirHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,6 +90,7 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
     /** 热交换器：存储温度，随炉子体积增大热容，并向外通过导热件热交换。 */
     protected final IHeatExchangerLogic heatExchanger = PneumaticRegistry.getInstance().getHeatRegistry().makeHeatExchangerLogic();
     private final LazyOptional<IHeatExchangerLogic> heatCap = LazyOptional.of(() -> heatExchanger);
+    private final LazyOptional<IAirHandlerMachine> airCap = LazyOptional.of(() -> machineAirHandler);
 
     public SoulForgeControllerBlockEntity(BlockPos pos, BlockState state) {
         super(CtiBlockEntityType.SOUL_FORGE.get(), pos, state, NAME);
@@ -255,7 +257,7 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
             return LazyOptional.empty();
         }
         if (capability == PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY) {
-            return LazyOptional.of(() -> machineAirHandler).cast();
+            return airCap.cast();
         }
         if (capability == PNCCapabilities.HEAT_EXCHANGER_CAPABILITY) {
             return heatCap.cast();
@@ -266,6 +268,7 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
+        airCap.invalidate();
         heatCap.invalidate();
     }
 }

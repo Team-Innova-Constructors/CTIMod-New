@@ -23,22 +23,23 @@ public class Decoying extends BattleModifier {
     }
     @Override
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
-        if ((context.getAttacker() instanceof Player)) {
+        if (context.getAttacker() instanceof Player player && !player.level.isClientSide) {
             LivingEntity target = context.getLivingTarget();
-            int random = RANDOM.nextInt(Math.min(modifier.getLevel()+1 , 5));
             if (target != null) {
                 Level level = target.getLevel();
-                List<Mob> spawns =level.getEntitiesOfClass(Mob.class,new AABB(target.getOnPos()).inflate(10));
-                if(spawns.size()<20){
-                    Chicken chicken = EntityType.CHICKEN.create(level);
-                    Pig pig = EntityType.PIG.create(level);
-                    Cow cow = EntityType.COW.create(level);
-                    Sheep sheep = EntityType.SHEEP.create(level);
-                    Rabbit rabbit = EntityType.RABBIT.create(level);
-                    LivingEntity[] livingEntities = new LivingEntity[]{
-                            chicken, pig, cow, sheep, rabbit
+                List<Mob> spawns = level.getEntitiesOfClass(Mob.class, new AABB(target.getOnPos()).inflate(10));
+                if (spawns.size() < 20) {
+                    int random = RANDOM.nextInt(Math.min(modifier.getLevel() + 1, 5));
+                    LivingEntity spawned = switch (random) {
+                        case 0 -> EntityType.CHICKEN.create(level);
+                        case 1 -> EntityType.PIG.create(level);
+                        case 2 -> EntityType.COW.create(level);
+                        case 3 -> EntityType.SHEEP.create(level);
+                        default -> EntityType.RABBIT.create(level);
                     };
-                    this.SummonLivingEntity(level, target.getPosition(0), livingEntities[random]);
+                    if (spawned != null) {
+                        this.SummonLivingEntity(level, target.position(), spawned);
+                    }
                 }
             }
         }

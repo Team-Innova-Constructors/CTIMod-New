@@ -75,7 +75,7 @@ public class ReactorNeutronCollectorBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CtiBlockEntityType.REACTOR_NEUTRON_COLLECTOR.get(), ReactorNeutronCollectorEntity::tick);
+        return level.isClientSide ? null : createTickerHelper(type, CtiBlockEntityType.REACTOR_NEUTRON_COLLECTOR.get(), ReactorNeutronCollectorEntity::tick);
     }
 
     @Override

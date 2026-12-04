@@ -113,14 +113,22 @@ public class ValveBlockEntity extends SmelteryInputOutputBlockEntity<IAirHandler
 
     @Override
     protected void setMaster(@Nullable BlockPos master, @Nullable Block block) {
-        super.setMaster(master, block);
-        assert level!=null;
         boolean masterChanged = !Objects.equals(getMasterPos(), master);
-        if (masterChanged) this.airHandler = LazyOptional.empty();
-        if (master!=null) {
+        super.setMaster(master, block);
+        if (masterChanged) {
+            this.airHandler.invalidate();
+            this.airHandler = LazyOptional.empty();
+        }
+        if (master != null && level != null) {
             this.initializeHullAirHandlers();
             level.blockUpdated(worldPosition, getBlockState().getBlock());
         }
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.airHandler.invalidate();
     }
 
     @Override
@@ -143,9 +151,10 @@ public class ValveBlockEntity extends SmelteryInputOutputBlockEntity<IAirHandler
 
     @Override
     protected LazyOptional<IAirHandlerMachine> getCapability(BlockEntity parent) {
-        if (!this.airHandler.isPresent()&&parent instanceof IMachineAirHandlerProvider provider)
-            this.airHandler = LazyOptional.of(()->new VaultWrappedMachineAirHandler(provider));
-        return LazyOptional.of(()->this.airHandler.orElse(emptyInstance));
+        if (!this.airHandler.isPresent() && parent instanceof IMachineAirHandlerProvider provider) {
+            this.airHandler = LazyOptional.of(() -> new VaultWrappedMachineAirHandler(provider));
+        }
+        return this.airHandler;
     }
 
     public void initializeHullAirHandlers() {
@@ -226,7 +235,7 @@ public class ValveBlockEntity extends SmelteryInputOutputBlockEntity<IAirHandler
         }
         @Override
         public float maxPressure() {
-            return airHandler.getAirHandler().getPressure();
+            return airHandler.getAirHandler().maxPressure();
         }
 
         @Override

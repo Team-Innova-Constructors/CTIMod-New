@@ -76,7 +76,7 @@ public class ReplacedHeatSword extends BasicOverHeatModifier implements GeneralI
 
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
-        if (context.getAttacker() instanceof Player player&&context.getTarget() instanceof LivingEntity target&&player.hasEffect(CtiEffects.OVERHEAT.get())){
+        if (context.getAttacker() instanceof Player player && !player.level.isClientSide && context.getTarget() instanceof LivingEntity target && player.hasEffect(CtiEffects.OVERHEAT.get())) {
             AtomicInteger elementalReleaseLv = new AtomicInteger(0);
             player.getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap->elementalReleaseLv.set(cap.get(ElementalRelease.KEY_ELEMENTAL_RELEASE,0)));
             target.invulnerableTime = 0;
@@ -138,10 +138,10 @@ public class ReplacedHeatSword extends BasicOverHeatModifier implements GeneralI
 
     @Override
     public void onStoppedUsing(IToolStackView tool, ModifierEntry modifier, LivingEntity entity, int timeLeft) {
-        if (entity instanceof Player player) {
-            int maxCharge = (int) (60/getOverHeatAttackSpeed(player));
-            if (72000-timeLeft>=maxCharge){
-                fieryCircleSlash(tool,modifier,player);
+        if (entity instanceof Player player && !player.level.isClientSide) {
+            int maxCharge = (int) (60 / getOverHeatAttackSpeed(player));
+            if (72000 - timeLeft >= maxCharge) {
+                fieryCircleSlash(tool, modifier, player);
             }
         }
     }

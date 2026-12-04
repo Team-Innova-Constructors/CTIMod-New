@@ -75,7 +75,7 @@ public class AtmosphereCondensatorBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CtiBlockEntityType.Atmosphere_condensator.get(), AtmosphereCondensatorEntity::tick);
+        return level.isClientSide ? null : createTickerHelper(type, CtiBlockEntityType.Atmosphere_condensator.get(), AtmosphereCondensatorEntity::tick);
     }
 
     @Override

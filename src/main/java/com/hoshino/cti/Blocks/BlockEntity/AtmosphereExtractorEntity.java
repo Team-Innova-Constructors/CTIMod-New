@@ -179,6 +179,7 @@ public class AtmosphereExtractorEntity extends GeneralMachineEntity implements M
         super.invalidateCaps();
         LazyitemStackHandler.invalidate();
         LazyenergyHandler.invalidate();
+        directionWrappedHandlerMap.values().forEach(LazyOptional::invalidate);
     }
 
     @Override

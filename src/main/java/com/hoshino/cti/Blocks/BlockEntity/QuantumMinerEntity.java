@@ -218,6 +218,7 @@ public class QuantumMinerEntity extends BlockEntity {
                     if ((Handler.getStackInSlot(a).isEmpty() || (Handler.getStackInSlot(a).is(output.getItem()) && Handler.getStackInSlot(a).getCount() + output.getCount() <= Handler.getSlotLimit(a))) && Handler.isItemValid(a, output)) {
                         checkoutput = true;
                         effectiveSlot = a;
+                        break;
                     }
                 }
                 if (!checkoutput) {

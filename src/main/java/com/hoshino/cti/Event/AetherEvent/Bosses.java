@@ -20,14 +20,16 @@ public class Bosses {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onHurtStone(LivingDamageEvent event){
         if(event.getSource().getMsgId().equals("special_damage_for_slider"))return;
-        if(event.getEntity() instanceof Slider slider){
+        if(event.getEntity() instanceof Slider slider && !slider.level.isClientSide){
             var source=event.getSource();
             var attacker=source.getEntity();
             if(attacker instanceof Player player){
                 var stack=player.getMainHandItem();
                 if(stack.getItem() instanceof ModifiableItem){
                     int digSpeed= ToolStack.from(stack).getStats().getInt(ToolStats.MINING_SPEED);
-                    slider.hurt(hurt_for_slider,digSpeed * digSpeed / (digSpeed * 0.1f));
+                    if (digSpeed > 0) {
+                        slider.hurt(hurt_for_slider, digSpeed * 10.0f);
+                    }
                 }
             }
         }

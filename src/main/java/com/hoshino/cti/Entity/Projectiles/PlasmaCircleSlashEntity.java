@@ -32,6 +32,7 @@ import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeDamageModifierHook;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.utils.Util;
 
@@ -71,27 +72,32 @@ public class PlasmaCircleSlashEntity extends PlasmaSlashEntity {
             double d0 = rayVec3.horizontalDistance();
             this.setYRot((float)(Mth.atan2(rayVec3.x, rayVec3.z) * (double)(180F / (float)Math.PI)));
             this.setXRot((float)(Mth.atan2(rayVec3.y, d0) * (double)(180F / (float)Math.PI)));
-            if (!this.isSwiftEcho&&!this.isEcho&&this.level instanceof ServerLevel serverLevel)
-                serverLevel.sendParticles(CtiParticleType.NORMAL_SLASH.get(),this.getX(),this.getY(),this.getZ(),1,0,0,0,1);
-            this.isCritical = EtSHrnd().nextFloat(0, 1) <= this.CriticalRate;
-            if (this.isCritical) {
-                this.entityData.set(KEY_IS_CRITICAL, true);
-                this.setScale(this.getScale()*1.5f);
-                this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP,1.25f,1.25f);
-                this.echoTriggerChance += 0.5f;
-            }
-            else this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP,1,1);
-            if (this.isEcho&&this.getEchoCount()==1&&this.level instanceof ServerLevel serverLevel){
-                serverLevel.playSound(null,this, IESounds.spark.get(), SoundSource.PLAYERS,1f,1f);
+            if (!this.level.isClientSide) {
+                if (!this.isSwiftEcho && !this.isEcho && this.level instanceof ServerLevel serverLevel)
+                    serverLevel.sendParticles(CtiParticleType.NORMAL_SLASH.get(), this.getX(), this.getY(), this.getZ(), 1, 0, 0, 0, 1);
+                this.isCritical = EtSHrnd().nextFloat(0, 1) <= this.CriticalRate;
+                if (this.isCritical) {
+                    this.entityData.set(KEY_IS_CRITICAL, true);
+                    this.setScale(this.getScale() * 1.5f);
+                    this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.25f, 1.25f);
+                    this.echoTriggerChance += 0.5f;
+                } else {
+                    this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1);
+                }
+                if (this.isEcho && this.getEchoCount() == 1 && this.level instanceof ServerLevel serverLevel) {
+                    serverLevel.playSound(null, this, IESounds.spark.get(), SoundSource.PLAYERS, 1f, 1f);
+                }
             }
         }
 
-        if (this.tool==null&&this.getOwner() instanceof Player player){
-            this.tool= ToolStack.from( player.getMainHandItem());
+        if (!this.level.isClientSide && this.tool == null && this.getOwner() instanceof Player player && player.getMainHandItem().getItem() instanceof IModifiable) {
+            this.tool = ToolStack.from(player.getMainHandItem());
         }
         super.baseTick();
-        if (this.tickCount>=5){
-            this.onSlashLifeEnds();
+        if (this.tickCount >= 5) {
+            if (!this.level.isClientSide) {
+                this.onSlashLifeEnds();
+            }
             return;
         }
         if (this.tickCount<=1){
@@ -158,7 +164,7 @@ public class PlasmaCircleSlashEntity extends PlasmaSlashEntity {
                     if (this.hitRemain <= 0) {
                         break;
                     }
-                }else if (targets != null && !hitList.contains(targets)){
+                }else if (targets != null && this.tool != null && !hitList.contains(targets)){
                     targets.invulnerableTime = 0;
                     attackUtil.attackEntity(this.tool, player, InteractionHand.MAIN_HAND, targets, ()->1, true, Util.getSlotType(InteractionHand.MAIN_HAND), this.damage, false, true, true, true,overCrit);
                     targets.invulnerableTime=0;

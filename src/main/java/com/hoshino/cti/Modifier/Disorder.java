@@ -26,9 +26,8 @@ public class Disorder extends EtSTBaseModifier {
         if (!context.isExtraAttack()) {
             Player player = context.getPlayerAttacker();
             Entity entity = context.getTarget();
-            Random random = new Random();
-            if (player != null && entity instanceof LivingEntity target && random.nextInt(5) <= modifier.getLevel()) {
-                int i = random.nextInt(16);
+            if (player != null && !player.level.isClientSide && entity instanceof LivingEntity target && EtSHrnd().nextInt(5) <= modifier.getLevel()) {
+                int i = EtSHrnd().nextInt(15) + 1;
                 Level level = player.level;
                 Vec3 vec3 = getScatteredVec3(new Vec3(0, EtSHrnd().nextInt(2) == 1 ? 1 : -1, 0), 80).normalize();
                 double d = EtSHrnd().nextDouble() * 1 + 2;
@@ -40,13 +39,13 @@ public class Disorder extends EtSTBaseModifier {
                 explosion.setPos(new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ()).add(direction));
                 explosion.rayVec3 = vec3.scale(d * 2);
                 level.addFreshEntity(explosion);
-                if (random.nextInt(10) <= modifier.getLevel()) {
+                if (EtSHrnd().nextInt(10) <= modifier.getLevel()) {
                     vec3 = getScatteredVec3(new Vec3(0, EtSHrnd().nextInt(2) == 1 ? 1 : -1, 0), 80).normalize();
                     d = EtSHrnd().nextDouble() * 16 + 16;
-                    explosion.special = "entropic";
                     direction = new Vec3(-(d) * vec3.x, -(d) * vec3.y, -(d) * vec3.z);
                     explosion = new plasmaexplosionentity(etshtinkerEntity.plasmaexplosionentity.get(), level);
-                    explosion.damage = damage * 8 / i;
+                    explosion.special = "entropic";
+                    explosion.damage = damage * 8f / Math.max(1, i);
                     explosion.particle = etshtinkerParticleType.plasmaexplosionpurple.get();
                     explosion.setPos(new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ()).add(direction));
                     explosion.rayVec3 = vec3.scale(d * 2);
@@ -54,7 +53,7 @@ public class Disorder extends EtSTBaseModifier {
                 }
             }
         }
-        if (context.getTarget() instanceof LivingEntity living) {
+        if (context.getTarget() instanceof LivingEntity living && !living.level.isClientSide) {
             living.forceAddEffect(new MobEffectInstance(etshtinkerEffects.hi_gravity.get(), 200, 1, false, false), context.getAttacker());
         }
         return knockback;

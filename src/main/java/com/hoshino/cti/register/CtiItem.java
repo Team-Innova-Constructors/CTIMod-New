@@ -198,6 +198,8 @@ public class CtiItem {
             );
         }
     });
+    public static final RegistryObject<BlockItem> li_co_battery = ITEMS.register("li_co_battery", () -> new BlockItem(CtiBlock.LI_CO_BATTERY.get(), new Item.Properties().tab(CtiTab.MACHINE)));
+    public static final RegistryObject<BlockItem> li_co_battery_used = ITEMS.register("li_co_battery_used", () -> new BlockItem(CtiBlock.LI_CO_BATTERY_USED.get(), new Item.Properties().tab(CtiTab.MACHINE)));
 
 
 

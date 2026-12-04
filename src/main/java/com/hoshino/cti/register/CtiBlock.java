@@ -553,6 +553,16 @@ public class CtiBlock {
 
     public static final RegistryObject<CreativeEnergyCell16kBlock> CREATIVE_ENERGY_CELL_16K = BLOCK.register("creative_energy_cell_16k", CreativeEnergyCell16kBlock::new);
 
+    public static final RegistryObject<LiCoBatteryBlock> LI_CO_BATTERY = BLOCK.register("li_co_battery", () ->
+            new LiCoBatteryBlock(BlockBehaviour.Properties.of(Material.METAL).sound(SoundType.METAL).destroyTime(2).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> LI_CO_BATTERY_USED = BLOCK.register("li_co_battery_used", () ->
+            new Block(BlockBehaviour.Properties.of(Material.METAL).sound(SoundType.METAL).destroyTime(2).requiresCorrectToolForDrops()) {
+                @Override
+                public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+                    pTooltip.add(Component.translatable("tooltip.cti.li_co_battery_used").withStyle(ChatFormatting.GRAY));
+                }
+            });
+
 
 
 

@@ -103,7 +103,7 @@
   "tooltip.cti.zirconium_alloy_casting": "温度越低，冷却越快，但是处理配方时会释放更多热而剧烈升温。",
   "tooltip.cti.zirconium_alloy_casting2": "温度小于250℃时，每下降25℃增加1x冷却速度，小于-50℃时，每下降1℃增加2x冷却速度。",
   "tooltip.cti.zirconium_alloy_casting3": "会主动将输出弹射到下方的容器。",
-  "tooltip.cti.silicated_brick": "构造精炼炉的建材",
+  "tooltip.cti.silicated_brick": "构造一些高级炉子的建材",
   "tooltip.cti.soul_forge_controller": "熔魂炉的控制器，这种炉子专为实体熔炼而生。仅能在气动温度<100℃时工作，25℃以下获得产量增幅，抽真空后产量翻倍。",
   "tooltip.cti.soul_brick_heat_conductor": "熔魂炉顶部的组件，用于冷却产物从而提高熔炼产出。与热源/冷源方块热交换时不会转化方块。",
   "tooltip.cti.soul_valve": "熔魂炉的压缩空气通路，将其抽真空以提高熔炼产量。",
@@ -288,7 +288,7 @@
 
   "modifier.cti.atheric": "天赐神兵",
   "modifier.cti.atheric.flavor": "你的工具已被上天赐福",
-  "modifier.cti.atheric.description": "工具每有一个部件由天镜材料制成，+1时运和抢夺等级、+25%造成的伤害，并根据数量依次增加使用者的辛运、击退抗性、交互距离和最大生命。",
+  "modifier.cti.atheric.description": "工具每有一个部件由天镜材料制成，+1时运和抢夺等级、+25%造成的伤害，并根据数量依次增加使用者的辛运、击退抗性、交互距离和最大生命。\n §3·§r天境部件数不少于3时，时运和抢夺的增幅翻倍。",
 
   "modifier.cti.ambrosium_powered": "圣神光辉",
   "modifier.cti.ambrosium_powered.flavor": "你的工具已注入神的能量",
@@ -1071,7 +1071,7 @@
 
   "modifier.cti.omnipotent": "无所不能",
   "modifier.cti.omnipotent.flavor": "我无所不能！",
-  "modifier.cti.omnipotent.description":"使工具首个部件的词条额外施加两次，类似于均衡强化的材料特性效果。",
+  "modifier.cti.omnipotent.description":"•使工具首个部件的词条额外施加两次，类似于均衡强化的材料特性效果\n对•工业/精炼,遗者/维格利德之影,盈满无效",
 
   "modifier.cti.ion_apocalypse": "离子启示录",
   "modifier.cti.ion_apocalypse.flavor": "没有什么比这个更绚烂，更致命。",
@@ -1274,6 +1274,10 @@
   "modifier.cti.stone_cold_replaced": "冷血",
   "modifier.cti.stone_cold_replaced.flavor": "莫得感情",
   "modifier.cti.stone_cold_replaced.description":"对33%血量以上的生物每级额外追加两次5%的附加伤害。",
+
+  "modifier.cti.full": "盈满",
+  "modifier.cti.full.flavor": "三月之髓尽在我手🤪",
+  "modifier.cti.full.description":"玩家免疫临别馈赠和厄茧的施加效果,并且受到的伤害再次降低50%",
 
   "modifier.cti.evil_insatiable": "极恶之贪",
   "modifier.cti.evil_insatiable.flavor": "贪婪一切，嫉妒一切，毁灭一切",
@@ -1711,7 +1715,7 @@
   "trait.l2hostility.ember_of_champ.desc": "不会锁定非玩家单位，无法被其它生物锁定，无法被非玩家生物伤害。",
 
   "trait.l2hostility.ejian": "厄茧",
-  "trait.l2hostility.ejian.desc": "当生物生命值降至50%时，会尝试为仇恨自己的玩家施加厄茧效果。厄茧施加时立即扣除玩家30%最大生命(不致死)。\n厄茧持续期间，玩家造成的所有伤害降低95%，受到的治疗量降低50%。\n玩家生命值恢复至95%或以上时，厄茧会破碎，并获得15秒高额伤害加成\n若120秒内仍未破除，厄茧自动消散。\n每只生物施放一次厄茧后，60秒内无法再次为任何玩家施加厄茧。",
+  "trait.l2hostility.ejian.desc": "当生物生命值降至50%时，会尝试为仇恨自己的玩家施加厄茧效果。厄茧施加时立即扣除玩家40%最大生命(不致死)。\n厄茧持续期间，玩家造成的所有伤害降低95%,对boss则限单段50伤害,受到的治疗量降低50%。\n玩家生命值恢复至95%或以上时，厄茧会破碎，并获得15秒高额伤害加成\n若120秒内仍未破除，厄茧自动消散。\n每只生物施放一次厄茧后，60秒内无法再次为任何玩家施加厄茧。\n击杀带有 厄茧 词条的怪也可立即挣脱，但是不会提供伤害加成 ",
 
   "info.cti.panel_condition.upward": "于世界最高处向上放置",
   "info.cti.panel_condition.downward": "于世界最低处向下放置",
@@ -1778,10 +1782,16 @@
   "gui.cti.electrolyser_anode": "电解炉(阳极池)",
   "gui.cti.tooltip.energy": "能量: %s / %s FE",
   "gui.cti.tooltip.destroy_electrode": "取出将销毁电极",
-   "gui.cti.jei.electrons": "电荷:",
-   "gui.cti.jei.energy": "能量消耗: %s FE",
+  "gui.cti.jei.electrons": "电荷:",
+  "gui.cti.jei.energy": "能量消耗: %s FE",
 
-   "block.cti.constrained_silicated_drain": "约束硅碳排液孔",
-   "tooltip.cti.constrained_silicated_drain": "可限制存入炉内流体总量的排液孔，右键打开界面设置阈值。",
-   "gui.cti.constrained_drain_hint": "通过该排液孔存入流体时，所存储流体的量不会超过阈值(mB)"
+  "block.cti.constrained_silicated_drain": "约束硅碳排液孔",
+  "tooltip.cti.constrained_silicated_drain": "可限制存入炉内流体量的排液孔，右键在GUI中设置阈值。",
+  "gui.cti.constrained_drain_hint": "通过该排液孔存入流体时，所存储流体的量不会超过阈值(mB)",
+  "block.cti.li_co_battery": "钴酸锂电池",
+  "block.cti.li_co_battery_used": "用尽的钴酸锂电池",
+  "tooltip.cti.li_co_battery": "以100kFE/t产生能量。",
+  "tooltip.cti.li_co_battery2": "累计输出600MFE后转变为用尽的钴酸锂电池。",
+  "tooltip.cti.li_co_battery.wear": "损耗进度：%s",
+  "tooltip.cti.li_co_battery_used": "已用尽的钴酸锂电池，无法继续发电。"
 }

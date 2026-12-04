@@ -162,6 +162,11 @@ public class CtiBlockEntityType {
                 return type;
             });
 
+    public static final RegistryObject<BlockEntityType<LiCoBatteryBlockEntity>> LI_CO_BATTERY =
+            BLOCK_ENTITIES.register("li_co_battery_be", () ->
+                    BlockEntityType.Builder.of(LiCoBatteryBlockEntity::new, CtiBlock.LI_CO_BATTERY.get())
+                            .build(null));
+
     public static final RegistryObject<BlockEntityType<ReactiveFLowerBE>> REACTIVE_FLOWER =
             BLOCK_ENTITIES.register("reactive_flower",()-> BlockEntityType.Builder.of(ReactiveFLowerBE::new, CtiBlock.REACTIVE_FLOWER.get(),CtiBlock.FLOATING_REACTIVE_FLOWER.get())
                     .build(null));

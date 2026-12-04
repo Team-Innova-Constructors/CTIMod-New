@@ -134,9 +134,11 @@ public class ThunderBurstEntity extends ManaBurstEntity implements IManaBurstExt
                     start.x,start.y,start.z,0,end.x,end.y,end.z,1);
         }
         super.tick();
-        this.level.getEntitiesOfClass(Entity.class,this.getBoundingBox().expandTowards(this.getDeltaMovement()),this::canHitEntity).forEach(entity ->
-                this.onHitEntity(new EntityHitResult(entity)));
-        if (this.tickCount>6) this.discard();
+        if (!this.level.isClientSide) {
+            this.level.getEntitiesOfClass(Entity.class, this.getBoundingBox().expandTowards(this.getDeltaMovement()), this::canHitEntity).forEach(entity ->
+                    this.onHitEntity(new EntityHitResult(entity)));
+            if (this.tickCount > 6) this.discard();
+        }
     }
 
     @Override

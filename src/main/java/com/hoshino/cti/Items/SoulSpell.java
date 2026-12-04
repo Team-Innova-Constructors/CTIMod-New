@@ -40,9 +40,11 @@ public class SoulSpell extends Item {
         if(living instanceof Player player){
             int fre=CurseUtil.getDeathFrequency(player);
             int time=CurseUtil.getPunishTime(player);
-            if(fre>0||time>0){
-                CurseUtil.setDeathFrequency(player,0);
-                CurseUtil.setPunishTime(player,0);
+            if (fre > 0 || time > 0) {
+                if (!level.isClientSide) {
+                    CurseUtil.setDeathFrequency(player, 0);
+                    CurseUtil.setPunishTime(player, 0);
+                }
                 return new ItemStack(Items.GLASS_BOTTLE);
             }
         }

@@ -20,7 +20,7 @@ public abstract class LampMixin extends Item {
     }
     @Inject(method = "releaseUsing",at = @At("HEAD"))
     private void onUse(ItemStack stack, Level level, LivingEntity living, int useRemaining, CallbackInfo ci){
-        if(!(living instanceof Player player))return;
+        if (level.isClientSide || !(living instanceof Player player)) return;
         if(!SuperpositionHandler.isTheCursedOne(player))return;
         if(CurseUtil.whetherAetherAllow(player)) return;
         CurseUtil.setAetherAllow(player,true);

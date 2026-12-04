@@ -48,6 +48,7 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
     private int earth = 0;
     private int tickCollecting = 0;
     private List<ElementalType> usedTypes = new ArrayList<>();
+    private LazyOptional<?> wandHudCap = LazyOptional.empty();
 
     public ReactiveFLowerBE(BlockPos pos, BlockState state) {
         super(CtiBlockEntityType.REACTIVE_FLOWER.get(), pos, state);
@@ -152,6 +153,11 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
         cmp.putInt("air", air);
         cmp.putInt("earth", earth);
         cmp.putInt("tickCollecting", tickCollecting);
+        int usedMask = 0;
+        for (ElementalType type : usedTypes) {
+            usedMask |= (1 << type.ordinal());
+        }
+        cmp.putInt("usedTypesMask", usedMask);
     }
 
     @Override
@@ -165,6 +171,13 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
         air = cmp.getInt("air");
         earth = cmp.getInt("earth");
         tickCollecting = cmp.getInt("tickCollecting");
+        usedTypes.clear();
+        int usedMask = cmp.getInt("usedTypesMask");
+        for (ElementalType type : ElementalType.values()) {
+            if ((usedMask & (1 << type.ordinal())) != 0) {
+                usedTypes.add(type);
+            }
+        }
     }
 
     public static int getElementalValue(ItemStack stack) {
@@ -183,9 +196,20 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
     }
 
     @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.wandHudCap.invalidate();
+        this.wandHudCap = LazyOptional.empty();
+    }
+
+    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap== BotaniaForgeClientCapabilities.WAND_HUD)
-            return LazyOptional.of(()->new BindableSpecialFlowerBlockEntity.BindableFlowerWandHud<>(this)).cast();
+        if (cap == BotaniaForgeClientCapabilities.WAND_HUD) {
+            if (!this.wandHudCap.isPresent()) {
+                this.wandHudCap = LazyOptional.of(() -> new BindableSpecialFlowerBlockEntity.BindableFlowerWandHud<>(this));
+            }
+            return this.wandHudCap.cast();
+        }
         return super.getCapability(cap, side);
     }
 

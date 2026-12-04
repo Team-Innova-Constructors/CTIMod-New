@@ -29,7 +29,7 @@ public class NaturePower extends Modifier implements InventoryTickModifierHook, 
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if (livingEntity.tickCount % 20 != 0) return;
+        if (level.isClientSide || livingEntity.tickCount % 20 != 0) return;
         var current = getNaturePower(iToolStackView);
         if (current > 0) {
             setNaturePower(iToolStackView, current - 1);
@@ -41,6 +41,7 @@ public class NaturePower extends Modifier implements InventoryTickModifierHook, 
 
     @Override
     public void onAttacked(IToolStackView iToolStackView, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float v, boolean b) {
+        if (equipmentContext.getEntity().level.isClientSide) return;
         var current = getNaturePower(iToolStackView);
         if (current < 45) {
             setNaturePower(iToolStackView, current + 5);

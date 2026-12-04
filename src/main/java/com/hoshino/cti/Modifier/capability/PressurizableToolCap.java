@@ -16,6 +16,7 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import java.util.function.Supplier;
 
 public class PressurizableToolCap implements ToolCapabilityProvider.IToolCapabilityProvider, IPressurizableItem {
+    private final ItemStack stack;
     public final Supplier<? extends IToolStackView> tool;
     private LazyOptional<IAirHandlerItem> airHandlerItemLazyOptional;
     public static final ResourceLocation BASE_VOLUME_KEY = new ResourceLocation(Cti.MOD_ID, "base_volume");
@@ -25,6 +26,7 @@ public class PressurizableToolCap implements ToolCapabilityProvider.IToolCapabil
     private AirHandlerItemStack airHandlerItemStack;
 
     public PressurizableToolCap(ItemStack stack, Supplier<? extends IToolStackView> tool) {
+        this.stack = stack;
         this.tool = tool;
     }
 
@@ -32,6 +34,11 @@ public class PressurizableToolCap implements ToolCapabilityProvider.IToolCapabil
         if (this.airHandlerItemLazyOptional == null) {
             float maxPressure = view.getVolatileData().getFloat(MAX_PRESSURE_KEY);
             this.airHandlerItemStack = new AirHandlerItemStack(new ItemStack(ModItems.REINFORCED_AIR_CANISTER.get()), maxPressure) {
+                @Override
+                public ItemStack getContainer() {
+                    return PressurizableToolCap.this.stack;
+                }
+
                 @Override
                 public int getAir() {
                     return tool.get().getPersistentData().getInt(AIR_KEY);
@@ -77,6 +84,14 @@ public class PressurizableToolCap implements ToolCapabilityProvider.IToolCapabil
     }
 
     @Override
+    public void clearCache() {
+        if (this.airHandlerItemLazyOptional != null) {
+            this.airHandlerItemLazyOptional.invalidate();
+            this.airHandlerItemLazyOptional = null;
+        }
+    }
+
+    @Override
     public <T> LazyOptional<T> getCapability(IToolStackView iToolStackView, Capability<T> capability) {
         if (capability != PNCCapabilities.AIR_HANDLER_ITEM_CAPABILITY) {
             return LazyOptional.empty();
@@ -108,7 +123,8 @@ public class PressurizableToolCap implements ToolCapabilityProvider.IToolCapabil
     }
 
     public static float getPressure(IToolStackView tool) {
-        return (float) tool.getPersistentData().getInt(AIR_KEY) / tool.getVolatileData().getInt(BASE_VOLUME_KEY);
+        int vol = tool.getVolatileData().getInt(BASE_VOLUME_KEY);
+        return vol > 0 ? (float) tool.getPersistentData().getInt(AIR_KEY) / vol : 0f;
     }
 
     public static int getAir(IToolStackView tool) {
@@ -131,6 +147,6 @@ public class PressurizableToolCap implements ToolCapabilityProvider.IToolCapabil
     }
 
     public static float getMaxPressure(IToolStackView tool) {
-        return tool.getVolatileData().getInt(MAX_PRESSURE_KEY);
+        return tool.getVolatileData().getFloat(MAX_PRESSURE_KEY);
     }
 }

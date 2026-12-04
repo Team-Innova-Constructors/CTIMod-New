@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -48,8 +49,10 @@ public class MeteorEntity extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        this.tickCount++;
-        if (this.tickCount > 1200) this.discard();
+        if (!this.level.isClientSide && this.tickCount > 1200) {
+            this.discard();
+            return;
+        }
         if (this.getDeltaMovement().length() > 1) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
         }
@@ -69,8 +72,7 @@ public class MeteorEntity extends Projectile {
         }
         if (hitresult.getType() != HitResult.Type.MISS) {
             this.onHit(hitresult);
-        }
-        if (this.onGround) {
+        } else if (this.onGround && !this.isRemoved()) {
             this.onHit(new BlockHitResult(this.position(), Direction.UP, this.blockPosition().below(), false));
         }
     }
@@ -113,8 +115,8 @@ public class MeteorEntity extends Projectile {
                     player.hurt(DamageSource.explosion(explosion), 70);
                 }
             }
+            this.discard();
         }
-        this.discard();
     }
 
     @Override
@@ -130,5 +132,19 @@ public class MeteorEntity extends Projectile {
 
     public void setExplosionPower(byte power) {
         this.entityData.set(EXPLOSION_POWER, power);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putByte("ExplosionPower", this.entityData.get(EXPLOSION_POWER));
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("ExplosionPower")) {
+            this.entityData.set(EXPLOSION_POWER, tag.getByte("ExplosionPower"));
+        }
     }
 }

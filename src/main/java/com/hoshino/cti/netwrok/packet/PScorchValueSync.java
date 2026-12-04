@@ -1,7 +1,9 @@
 package com.hoshino.cti.netwrok.packet;
 
-import com.hoshino.cti.client.hud.EnvironmentalPlayerData;
+import com.hoshino.cti.client.ClientPacketHandler;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -27,9 +29,9 @@ public class PScorchValueSync {
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> {
-            EnvironmentalPlayerData.setScorchValue(this.Value, this.Addup);
-        });
+        context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                ClientPacketHandler.handleScorchValue(this.Value, this.Addup)));
+        context.setPacketHandled(true);
         return true;
     }
 }

@@ -1,5 +1,6 @@
 package com.hoshino.cti.content.entityTicker;
 
+import com.hoshino.cti.content.entityTicker.tickers.ReflectTicker;
 import com.hoshino.cti.mixin.EntityAccessor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +26,7 @@ public class EntityTickerManager {
     public static final ConcurrentHashMap<UUID, ConcurrentHashMap<UUID, ConcurrentHashMap<EntityTicker, EntityTickerInstance>>> PLAYER_SPECIFIC_TICKER_MAP = new ConcurrentHashMap<>();
 
     public static EntityTickerManagerInstance getInstance(Entity entity) {
-        if (entity == null || entity.level.isClientSide) {
+        if (entity == null || entity.level.isClientSide || entity instanceof FakePlayer) {
             return new FakePlayerTickerManagerInstance(entity);
         }
         return new EntityTickerManagerInstance(entity);
@@ -49,13 +50,16 @@ public class EntityTickerManager {
         if (entity.isRemoved()) {
             TICKER_MAP.remove(uuid);
             PLAYER_SPECIFIC_TICKER_MAP.remove(uuid);
+            ReflectTicker.DAMAGE_MAP.remove(uuid);
             return true;
         }
         CompoundTag rawData = ((EntityAccessor) entity).cti$getRawPersistentData();
         if (rawData != null && (rawData.contains("cti_tickers") || rawData.contains("cti_player_tickers"))) {
             load(entity);
         }
-        return tickCommon(entity, uuid) && tickPlayerSpecific(entity, uuid);
+        boolean common = tickCommon(entity, uuid);
+        boolean specific = tickPlayerSpecific(entity, uuid);
+        return common && specific;
     }
 
     public static boolean tickCommon(Entity entity, UUID uuid) {
@@ -71,10 +75,9 @@ public class EntityTickerManager {
         for (EntityTickerInstance instance : instancesCopy) {
             EntityTicker ticker = instance.ticker;
             if (!ticker.isInfinite()) instance.duration--;
-            doTick = doTick && ticker.tick(instance.duration, instance.level, entity);
-            if (instance.duration > 0) {
-                managerInstance.setTicker(instance);
-            } else {
+            boolean res = ticker.tick(instance.duration, instance.level, entity);
+            doTick = doTick && res;
+            if (entityTickers.get(ticker) == instance && instance.duration <= 0) {
                 managerInstance.removeTicker(ticker);
             }
         }
@@ -105,12 +108,11 @@ public class EntityTickerManager {
                 if (entity.getServer() != null) {
                     var player = entity.getServer().getPlayerList().getPlayer(playerID);
                     if (player != null) {
-                        doTick = doTick && ticker.tickPlayerSpecific(instance.duration, instance.level, entity, player);
+                        boolean res = ticker.tickPlayerSpecific(instance.duration, instance.level, entity, player);
+                        doTick = doTick && res;
                     }
                 }
-                if (instance.duration > 0) {
-                    managerInstance.setTicker(instance);
-                } else {
+                if (entityTickers.get(ticker) == instance && instance.duration <= 0) {
                     managerInstance.removeTicker(ticker);
                 }
             }
@@ -133,6 +135,7 @@ public class EntityTickerManager {
         }
         TICKER_MAP.clear();
         PLAYER_SPECIFIC_TICKER_MAP.clear();
+        ReflectTicker.DAMAGE_MAP.clear();
     }
 
     public static void load(Entity entity) {
@@ -253,6 +256,12 @@ public class EntityTickerManager {
         protected EntityTickerManagerInstance(Entity entity) {
             this.entity = entity;
             this.uuid = entity != null ? entity.getUUID() : EMPTY_UUID;
+            if (entity != null && !entity.level.isClientSide && !(entity instanceof FakePlayer)) {
+                CompoundTag rawData = ((EntityAccessor) entity).cti$getRawPersistentData();
+                if (rawData != null && (rawData.contains("cti_tickers") || rawData.contains("cti_player_tickers"))) {
+                    EntityTickerManager.load(entity);
+                }
+            }
             this.instanceMap = entity != null && !entity.level.isClientSide ? TICKER_MAP.get(this.uuid) : null;
             this.playerUUID = null;
         }
@@ -260,6 +269,12 @@ public class EntityTickerManager {
         protected EntityTickerManagerInstance(Entity entity, @NotNull UUID playerUUID) {
             this.entity = entity;
             this.uuid = entity.getUUID();
+            if (!entity.level.isClientSide && !(entity instanceof FakePlayer)) {
+                CompoundTag rawData = ((EntityAccessor) entity).cti$getRawPersistentData();
+                if (rawData != null && (rawData.contains("cti_tickers") || rawData.contains("cti_player_tickers"))) {
+                    EntityTickerManager.load(entity);
+                }
+            }
             var outer = PLAYER_SPECIFIC_TICKER_MAP.get(this.uuid);
             this.instanceMap = outer != null ? outer.get(playerUUID) : null;
             this.playerUUID = playerUUID;

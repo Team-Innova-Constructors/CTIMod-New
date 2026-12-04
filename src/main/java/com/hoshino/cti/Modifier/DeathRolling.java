@@ -34,8 +34,8 @@ public class DeathRolling extends Modifier implements EntityInteractionModifierH
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if(!(livingEntity instanceof Player player))return;
-        if(player.tickCount%10!=0)return;
+        if (level.isClientSide || !(livingEntity instanceof Player player)) return;
+        if (player.tickCount % 10 != 0) return;
         List<Mob> mobList=player.level.getEntitiesOfClass(Mob.class,new AABB(player.getOnPos()).inflate(1),mob -> !(mob instanceof Villager)&&!(mob instanceof TamableAnimal));
         if(b){
             for(Mob mob:mobList){
@@ -61,11 +61,13 @@ public class DeathRolling extends Modifier implements EntityInteractionModifierH
 
         var targetPos=living.position();
         var playerPos=player.position();
-        var sub=targetPos.subtract(playerPos);
-        sub.add(new Vec3(0,0.1,0));
+        var sub=targetPos.subtract(playerPos).add(0, 0.1, 0);
 
-        ToolAttackUtil.attackEntity(player.getItemInHand(hand),player,living);
-        player.setDeltaMovement(sub);
+        if (!player.level.isClientSide) {
+            ToolAttackUtil.attackEntity(player.getItemInHand(hand), player, living);
+            player.setDeltaMovement(sub);
+            player.hurtMarked = true;
+        }
         player.swing(InteractionHand.OFF_HAND);
 
         return InteractionResult.SUCCESS;

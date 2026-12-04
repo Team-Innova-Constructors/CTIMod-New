@@ -38,6 +38,7 @@ import java.util.List;
 public class Mz extends Modifier implements BlockBreakModifierHook , MeleeDamageModifierHook , TooltipModifierHook , ProcessLootModifierHook , InventoryTickModifierHook {
     public static final ResourceLocation MZBreak=new ResourceLocation("mz_break");
     public static final ResourceLocation CurrentMZ=new ResourceLocation("current_mz");
+    private static final MaterialId MIZI_ID = new MaterialId("cti:lsmz");
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         hookBuilder.addHook(this, ModifierHooks.BLOCK_BREAK,ModifierHooks.MELEE_DAMAGE,ModifierHooks.TOOLTIP,ModifierHooks.PROCESS_LOOT,ModifierHooks.INVENTORY_TICK);
@@ -45,9 +46,8 @@ public class Mz extends Modifier implements BlockBreakModifierHook , MeleeDamage
     public static int getMaterialCount(IToolStackView view){
         var materialVariant=view.getMaterials();
         int count=0;
-        var miziId = new MaterialId("cti:lsmz");
         for (MaterialVariant variant : materialVariant.getList()) {
-            if (variant.getId().equals(miziId)) {
+            if (variant.getId().equals(MIZI_ID)) {
                 count++;
             }
         }
@@ -127,7 +127,7 @@ public class Mz extends Modifier implements BlockBreakModifierHook , MeleeDamage
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if(!(livingEntity instanceof Player player))return;
+        if (level.isClientSide || !(livingEntity instanceof Player player)) return;
         int mizi=miZiPoint(iToolStackView);
         if(player.level.getGameTime()%24000==0){
             iToolStackView.getPersistentData().putInt(CurrentMZ,mizi);

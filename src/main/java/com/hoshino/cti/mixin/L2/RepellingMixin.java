@@ -36,6 +36,6 @@ public abstract class RepellingMixin {
                 return;
             }
         }
-        e.setDeltaMovement(x, y, z);
+        e.push(x, y, z);
     }
 }

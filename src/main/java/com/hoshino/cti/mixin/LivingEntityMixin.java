@@ -139,9 +139,10 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
         if(living instanceof Player player){
             if(GetModifierLevel.equipHasModifierLevel(player, CtiModifiers.eventually.getId())){
                 cir.setReturnValue(false);
+                return;
             }
         }
-        else if (source instanceof IEnvironmentalSource) {
+        if (source instanceof IEnvironmentalSource) {
             cir.setReturnValue(EnvironmentalHandler.hurtEntity(living, source, amount));
         }
     }
@@ -292,10 +293,14 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
         LivingEntity living = (LivingEntity)(Object) this;
         if (living instanceof TargetDummyEntity) return;
         LivingEntityAccessor accessor = (LivingEntityAccessor) living;
+        if (living.isRemoved() || accessor.getDead()) {
+            return;
+        }
         if (ForgeHooks.onLivingDeath(living, pDamageSource)&&!bypassRespawn) {
             return;
         }
         if (living instanceof ServerPlayer player){
+            accessor.setDead(true);
             ServerPlayerAccessor playerAccessor = (ServerPlayerAccessor) player;
             living.gameEvent(GameEvent.ENTITY_DIE);
             boolean flag = player.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);

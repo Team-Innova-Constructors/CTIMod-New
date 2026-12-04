@@ -20,7 +20,7 @@ public class Immortal extends Modifier implements InventoryTickModifierHook {
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if(livingEntity.tickCount%4!=0)return;
+        if (level.isClientSide || livingEntity.tickCount % 4 != 0) return;
         var durability=iToolStackView.getCurrentDurability();
         var max=iToolStackView.getStats().getInt(ToolStats.DURABILITY);
         if(durability<max){

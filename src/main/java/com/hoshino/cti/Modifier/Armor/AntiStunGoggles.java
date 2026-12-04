@@ -32,11 +32,12 @@ public class AntiStunGoggles extends NoLevelsModifier implements InventoryTickMo
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        List.of(MobEffects.CONFUSION,MobEffects.BLINDNESS).forEach(mobEffect -> {
-            MobEffectInstance instance = livingEntity.getEffect(mobEffect);
-            if (instance != null) {
-                livingEntity.removeEffect(mobEffect);
-            }
-        });
+        if (level.isClientSide || !b1) return;
+        if (livingEntity.hasEffect(MobEffects.CONFUSION)) {
+            livingEntity.removeEffect(MobEffects.CONFUSION);
+        }
+        if (livingEntity.hasEffect(MobEffects.BLINDNESS)) {
+            livingEntity.removeEffect(MobEffects.BLINDNESS);
+        }
     }
 }

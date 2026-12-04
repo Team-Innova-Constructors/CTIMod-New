@@ -13,7 +13,8 @@ public class BiomeInfoItem extends Item {
 
     @Override
     public @NotNull String getDescriptionId(ItemStack pStack) {
-        String s = pStack.getOrCreateTag().getString(KEY_BIOMES);
+        var tag = pStack.getTag();
+        String s = tag != null ? tag.getString(KEY_BIOMES) : "";
         if (!s.isEmpty()){
             ResourceLocation location = ResourceLocation.tryParse(s);
             if (location!=null){

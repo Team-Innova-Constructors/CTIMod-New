@@ -79,8 +79,8 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
     @Override
     public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage) {
         var player=context.getPlayerAttacker();
-        if(player!=null){
-            DAMAGE_SHOULD_BE.put(player.getUUID(),damage+850 * modifier.getLevel());
+        if (player != null && !player.level.isClientSide) {
+            DAMAGE_SHOULD_BE.put(player.getUUID(), damage + 850 * modifier.getLevel());
         }
         return damage+850 * modifier.getLevel();
     }

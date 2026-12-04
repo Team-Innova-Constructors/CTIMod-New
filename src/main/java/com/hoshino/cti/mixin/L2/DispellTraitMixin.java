@@ -34,15 +34,23 @@ public class DispellTraitMixin extends LegendaryTrait {
         super(format);
     }
 
-    @Inject(at = {@At("HEAD")}, method = {"postHurtImpl"}, cancellable = true)
-    public void DispellMixin(int level, LivingEntity attacker, LivingEntity target, CallbackInfo ci) {
+    @Unique
+    private static boolean cti$hasBhaStatic(LivingEntity target) {
         if (target instanceof Player player) {
             List<ItemStack> curio = ToolUtils.Curios.getStacks(player);
             for (ItemStack curios : curio) {
                 if (ModifierUtil.getModifierLevel(curios, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId()) > 0) {
-                    ci.cancel();
+                    return true;
                 }
             }
+        }
+        return false;
+    }
+
+    @Inject(at = {@At("HEAD")}, method = {"postHurtImpl"}, cancellable = true)
+    public void DispellMixin(int level, LivingEntity attacker, LivingEntity target, CallbackInfo ci) {
+        if (cti$hasBhaStatic(target)) {
+            ci.cancel();
         }
     }
     /**
@@ -51,7 +59,8 @@ public class DispellTraitMixin extends LegendaryTrait {
      */
     @Overwrite
     public void onCreateSource(int level, LivingEntity attacker, LivingAttackEvent event) {
-        if(event.getSource().getMsgId().equals("mobattackreflect"))return;
+        if (!(event.getSource() instanceof EntityDamageSource)) return;
+        if (event.getSource().getMsgId().equals("mobattackreflect")) return;
         event.getSource().bypassMagic();
     }
 
@@ -71,18 +80,20 @@ public class DispellTraitMixin extends LegendaryTrait {
      * <h5>IV.有维格利得之魂词条时,依据全身等级,每级再次降低该伤害7%</h5>
      * <h5>V.有星野戒指/无尽,星河马玉灵,恐怖星野盔甲/无尽套,mekasuit时无视此效果</h5>
      */
-
-    @Override
-    public void postHurtImpl(int level, LivingEntity attacker, LivingEntity target) {
-        if(ExHurtHelper.shouldHurt(target)){
-            var source=new EntityDamageSource("dispell",attacker);
+    @Inject(at = {@At("RETURN")}, method = {"postHurtImpl"})
+    private void cti$appendDispellStrictHurt(int level, LivingEntity attacker, LivingEntity target, CallbackInfo ci) {
+        if (target.level.isClientSide || cti$hasBhaStatic(target)) {
+            return;
+        }
+        if (ExHurtHelper.shouldHurt(target)) {
+            var source = new EntityDamageSource("dispell", attacker);
             var mobLevel = DifficultyLevel.ofAny(attacker);
             float scale = ExHurtHelper.getScale(target);
-            float totalHurt=mobLevel * 0.02f * level *scale;
-            if(totalHurt==0)return;
-            if(target.isDeadOrDying()||!target.isAlive())return;
-            target.invulnerableTime=0;
-            ((ILivingEntityMixin)target).cti$strictHurt(source,totalHurt,false);
+            float totalHurt = mobLevel * 0.02f * level * scale;
+            if (totalHurt == 0) return;
+            if (target.isDeadOrDying() || !target.isAlive()) return;
+            target.invulnerableTime = 0;
+            ((ILivingEntityMixin) target).cti$strictHurt(source, totalHurt, false);
         }
     }
 

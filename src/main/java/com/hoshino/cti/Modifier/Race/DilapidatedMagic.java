@@ -47,6 +47,7 @@ public class DilapidatedMagic extends NoLevelsModifier implements ModifyDamageMo
             abAmount /= 2.5f;
         }
         var living = equipmentContext.getEntity();
+        if (living.level.isClientSide) return amount;
         if (canProtect(tool, living)) {
             float lastAmount = getLastAmount(tool, living);
             float currentDamageAB = getDamageAB(tool);
@@ -64,12 +65,13 @@ public class DilapidatedMagic extends NoLevelsModifier implements ModifyDamageMo
 
     @Override
     public void onAttacked(IToolStackView iToolStackView, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float v, boolean b) {
+        if (equipmentContext.getEntity().level.isClientSide) return;
         setCooldown(iToolStackView, 15);
     }
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if (livingEntity.tickCount % 20 != 0) return;
+        if (level.isClientSide || livingEntity.tickCount % 20 != 0) return;
         int cooldown = getCooldown(iToolStackView);
         if (cooldown > 0) {
             setCooldown(iToolStackView, cooldown - 1);

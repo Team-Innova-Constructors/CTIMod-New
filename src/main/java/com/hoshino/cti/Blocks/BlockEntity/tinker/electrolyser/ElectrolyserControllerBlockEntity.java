@@ -34,8 +34,11 @@ import slimeknights.tconstruct.smeltery.block.entity.multiblock.HeatingStructure
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 电解炉控制器(阴极/阳极)
@@ -168,12 +171,16 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (targets.isEmpty()) {
             return;
         }
-        // 先模拟分发,必须能全部发送
+        // 先模拟分发,必须能全部发送(同一接收者实例按引用去重,避免多传导孔指向同一阳极时重复simulate)
         int remaining = cycle.electrons();
-        List<Integer> acceptedAmounts = new ArrayList<>();
+        Map<IElectronAcceptor, Integer> acceptedMap = new IdentityHashMap<>();
         for (ElectronTarget target : targets) {
-            int accepted = target.acceptor().acceptElectrons(remaining, true);
-            acceptedAmounts.add(accepted);
+            IElectronAcceptor acceptor = target.acceptor();
+            if (acceptor == null || acceptedMap.containsKey(acceptor)) {
+                continue;
+            }
+            int accepted = acceptor.acceptElectrons(remaining, true);
+            acceptedMap.put(acceptor, accepted);
             remaining -= accepted;
             if (remaining == 0) {
                 break;
@@ -183,10 +190,10 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
             return;
         }
         // 电子能全部发送,真正发送并执行配方
-        for (int i = 0; i < acceptedAmounts.size(); i++) {
-            int accepted = acceptedAmounts.get(i);
+        for (Map.Entry<IElectronAcceptor, Integer> entry : acceptedMap.entrySet()) {
+            int accepted = entry.getValue();
             if (accepted > 0) {
-                targets.get(i).acceptor().acceptElectrons(accepted, false);
+                entry.getKey().acceptElectrons(accepted, false);
             }
         }
         executeCycle(cycle);
@@ -203,19 +210,18 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         ElectrolysisCycle cycle;
         if (!simulate && cachedAnodeCycle != null && cachedAnodeTick == now) {
             cycle = cachedAnodeCycle;
+            cachedAnodeCycle = null;
+            cachedAnodeTick = -1L;
         } else {
             cycle = prepareCycle();
-            if (simulate) {
-                cachedAnodeCycle = cycle;
-                cachedAnodeTick = now;
-            }
         }
         if (cycle == null || cycle.electrons() > count) {
             return 0;
         }
-        if (!simulate) {
-            cachedAnodeCycle = null;
-            cachedAnodeTick = -1L;
+        if (simulate) {
+            cachedAnodeCycle = cycle;
+            cachedAnodeTick = now;
+        } else {
             executeCycle(cycle);
         }
         return cycle.electrons();
@@ -227,13 +233,18 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         }
         if (electronPortsDirty) {
             List<BlockPos> ports = new ArrayList<>();
+            AtomicBoolean allLoaded = new AtomicBoolean(true);
             structure.forEachContained(pos -> {
-                if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
+                if (!level.isLoaded(pos)) {
+                    allLoaded.set(false);
+                    return;
+                }
+                if (level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
                     ports.add(pos.immutable());
                 }
             });
             cachedElectronPorts = ports;
-            electronPortsDirty = false;
+            electronPortsDirty = !allLoaded.get();
         }
         return cachedElectronPorts;
     }
@@ -336,12 +347,17 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (!hasInput) {
             return null;
         }
-        // 输出流体空间
+        // 输出流体空间:累加全部输出体积并计入即将消耗的输入体积,防止满罐死锁与多产物溢出吞流体
+        long totalOutput = 0L;
         for (FluidStack output : recipe.getOutputs()) {
-            FluidStack toFill = new FluidStack(output, output.getAmount() * multiplier);
-            if (tank.fill(toFill, FluidAction.SIMULATE) != toFill.getAmount()) {
+            long amount = (long) output.getAmount() * multiplier;
+            if (amount < 0 || amount > Integer.MAX_VALUE) {
                 return null;
             }
+            totalOutput += amount;
+        }
+        if ((long) tank.getRemainingSpace() + inputAmount < totalOutput) {
+            return null;
         }
         // 能量需求(由硅碳电池提供)
         long energyCost = (long) recipe.getEnergy() * multiplier;
@@ -612,7 +628,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
                 continue;
             }
             inventory.setStackInSlot(i, ItemStack.EMPTY);
-            if (inventory.getModule(i).getWear() > 0) {
+            if (!inventory.getModule(i).isSpent() && inventory.getModule(i).getWear() > 0) {
                 continue;
             }
             dropItem.accept(stack);

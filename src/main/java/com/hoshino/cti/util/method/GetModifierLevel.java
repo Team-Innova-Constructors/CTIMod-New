@@ -129,9 +129,11 @@ public class GetModifierLevel {
                         }
                     }
                 }
+                int total = 0;
                 for (ItemStack curios : list) {
-                    return ModifierUtil.getModifierLevel(curios, modifierId);
+                    total += ModifierUtil.getModifierLevel(curios, modifierId);
                 }
+                return total;
             }
         }
         return 0;

@@ -67,7 +67,9 @@ public class ReactorNeutronCollectorBlock extends BaseEntityBlock {
             if (blockEntity instanceof ReactorNeutronCollectorEntity entity && entity.getBlockState().is(CtiBlock.reactor_neutron_collector.get())) {
                 entity.dropItem();
             }
-            blockEntity.setRemoved();
+            if (blockEntity != null) {
+                blockEntity.setRemoved();
+            }
         }
         super.onRemove(state, level, blockPos, newState, isMoving);
     }

@@ -116,7 +116,6 @@ public abstract class ReactorTileMixin extends AbstractEnergyProvider<ReactorBlo
         targetTemp = (coolantBase * (1.0 - thermalInertia)) + (potentialHeat * thermalInertia);
 
         targetTemp = Math.max(-120.0, targetTemp);
-        if (this.ticks % 10 == 0) this.sync(5);
         double currentTemp = this.temp.getTicks();
         double step = 1.0;
 
@@ -130,6 +129,10 @@ public abstract class ReactorTileMixin extends AbstractEnergyProvider<ReactorBlo
                 }
             }
             flag = true;
+        }
+
+        if (flag && this.ticks % 10 == 0) {
+            this.sync(5);
         }
 
         return flag;

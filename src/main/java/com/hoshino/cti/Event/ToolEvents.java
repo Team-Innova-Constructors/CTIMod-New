@@ -112,30 +112,18 @@ public class ToolEvents {
     public static void ToolHoldingDeath(LivingDeathEvent event) {
         if (event.isCanceled()) return;
         LivingEntity livingEntity = event.getEntity();
-        if (!livingEntity.isDeadOrDying()) return;
+        if (livingEntity.level.isClientSide || !livingEntity.isDeadOrDying()) return;
         DamageSource source = event.getSource();
         EquipmentContext context = new EquipmentContext(livingEntity);
-        for (EquipmentSlot slotType : EquipmentSlot.values()) {
-            IToolStackView toolStack = context.getToolInSlot(slotType);
-            if (toolStack != null && !toolStack.isBroken()) {
-                boolean canIgnore = OnHoldingPreventDeathHook.canIgnorePassInvul(CtiModifierHook.PREVENT_DEATH, context);
-                float healthRemain = OnHoldingPreventDeathHook.onHoldingPreventDeath(CtiModifierHook.PREVENT_DEATH, context, source, livingEntity);
-
-                if (shouldPrevent(source, canIgnore) && healthRemain > 0) {
-                    event.setCanceled(true);
-                    livingEntity.setHealth(healthRemain);
-                    livingEntity.deathTime = 0;
-                    livingEntity.sendSystemMessage(Component.translatable("etshtinker.message.death_prevent").withStyle(ChatFormatting.AQUA));
-                    return;
-                }
-            }
+        float healthRemain = OnHoldingPreventDeathHook.onHoldingPreventDeath(CtiModifierHook.PREVENT_DEATH, context, source, livingEntity);
+        if (healthRemain > 0) {
+            event.setCanceled(true);
+            livingEntity.setHealth(healthRemain);
+            livingEntity.deathTime = 0;
+            livingEntity.sendSystemMessage(Component.translatable("etshtinker.message.death_prevent").withStyle(ChatFormatting.AQUA));
+            return;
         }
-        for (EquipmentSlot slotType : EquipmentSlot.values()) {
-            IToolStackView toolStack = context.getToolInSlot(slotType);
-            if (toolStack != null && !toolStack.isBroken()) {
-                OnDeathModifierHook.handleDeath(CtiModifierHook.ON_DEATH, context, source, livingEntity);
-            }
-        }
+        OnDeathModifierHook.handleDeath(CtiModifierHook.ON_DEATH, context, source, livingEntity);
     }
     @SubscribeEvent
     public static void onStackedItemOnOther(ItemStackedOnOtherEvent event){
@@ -151,29 +139,32 @@ public class ToolEvents {
     public static void attachCap(AttachCapabilitiesEvent<ItemStack> event){
         var stack = event.getObject();
         if (stack.getItem()== CtiItem.SLIME_CAN.get()){
+            LazyOptional<ICurio> curioCap = LazyOptional.of(() -> new ICurio() {
+                @Override
+                public ItemStack getStack() {
+                    return stack;
+                }
+
+                @Override
+                public void curioTick(SlotContext slotContext) {
+                    SlimeCanItem.tick(slotContext, stack);
+                }
+            });
             event.addCapability(CuriosCapability.ID_ITEM, new ICapabilityProvider() {
                 @Override
                 public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-                    if (cap== CuriosCapability.ITEM){
-                        return LazyOptional.of(()-> new ICurio(){
-                            @Override
-                            public ItemStack getStack() {
-                                return stack;
-                            }
-                            @Override
-                            public void curioTick(SlotContext slotContext) {
-                                SlimeCanItem.tick(slotContext,stack);
-                            }
-                        }).cast();
+                    if (cap == CuriosCapability.ITEM) {
+                        return curioCap.cast();
                     }
                     return LazyOptional.empty();
                 }
 
                 @Override
                 public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap) {
-                    return getCapability(cap,null);
+                    return getCapability(cap, null);
                 }
             });
+            event.addListener(curioCap::invalidate);
         }
     }
 }

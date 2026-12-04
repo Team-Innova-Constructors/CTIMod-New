@@ -43,11 +43,13 @@ public class FierySlashProjectile extends Projectile {
         }
         movement = movement.scale(0.7f);
         this.setDeltaMovement(movement);
-        if (tickCount>=10){
+        if (!this.level.isClientSide && tickCount >= 10) {
             this.remove(RemovalReason.DISCARDED);
+            return;
         }
         this.setPos(movement.x+this.getX(),movement.y+this.getY(),movement.z+this.getZ());
         super.tick();
+        if (this.level.isClientSide) return;
         List<LivingEntity> ls =this.level.getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().expandTowards(movement), living -> !hitList.contains(living));
         for (LivingEntity entity :ls){
             if (entity!=null&&entity!=this.getOwner()&&this.getOwner() instanceof Player player&&!(entity instanceof Player)){

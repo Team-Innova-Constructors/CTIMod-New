@@ -149,7 +149,11 @@ public class AlloyCentrifugeEntity extends BlockEntity {
             });
         }
         Direction direction = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        BlockEntity blockEntity = level.getBlockEntity(entity.getBlockPos().relative(direction.getOpposite()));
+        BlockPos targetPos = entity.getBlockPos().relative(direction.getOpposite());
+        if (!level.isLoaded(targetPos)) {
+            return;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(targetPos);
         if (blockEntity == null) {
             return;
         }
@@ -163,21 +167,16 @@ public class AlloyCentrifugeEntity extends BlockEntity {
                     AlloyRecipe recipe = getRecipe(stack);
                     FluidStack InputFluid = FluidStack.EMPTY;
                     List<FluidStack> OutputfluidStacks = new ArrayList<>();
-                    if (recipe != null&& outputMap.get(recipe)!=null&&!outputMap.get(recipe).isEmpty() && recipe.getOutput().getAmount() <= stack.getAmount()) {
+                    if (recipe != null && outputMap.get(recipe) != null && !outputMap.get(recipe).isEmpty() && recipe.getOutput().getAmount() <= stack.getAmount()) {
                         InputFluid = recipe.getOutput();
                         OutputfluidStacks.addAll(outputMap.get(recipe));
                     }
-                    boolean canFill = false;
+                    long totalOutput = 0L;
                     for (FluidStack fluidStack : OutputfluidStacks) {
-                        int amount = smelteryTank.fill(fluidStack, IFluidHandler.FluidAction.SIMULATE);
-                        if (amount == fluidStack.getAmount()) {
-                            canFill = true;
-                        } else {
-                            canFill = false;
-                            break;
-                        }
+                        totalOutput += fluidStack.getAmount();
                     }
-                    boolean canDrain = smelteryTank.drain(InputFluid, IFluidHandler.FluidAction.SIMULATE).getAmount() == InputFluid.getAmount() && !InputFluid.isEmpty();
+                    boolean canDrain = !InputFluid.isEmpty() && smelteryTank.drain(InputFluid, IFluidHandler.FluidAction.SIMULATE).getAmount() == InputFluid.getAmount();
+                    boolean canFill = !OutputfluidStacks.isEmpty() && (long) smelteryTank.getRemainingSpace() + InputFluid.getAmount() >= totalOutput;
                     if (canFill && canDrain) {
                         entity.machineAirHandler.addAir(-100 * (int) entity.machineAirHandler.getPressure());
                         entity.setChanged();

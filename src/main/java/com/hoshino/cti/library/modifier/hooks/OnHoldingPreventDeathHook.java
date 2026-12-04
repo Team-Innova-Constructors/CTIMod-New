@@ -103,11 +103,16 @@ public interface OnHoldingPreventDeathHook {
      * @return the float
      */
     static float onHoldingPreventDeath(ModuleHook<OnHoldingPreventDeathHook> hook, EquipmentContext context, DamageSource source, LivingEntity livingEntity) {
+        boolean bypassInvul = source.isBypassInvul();
         for (EquipmentSlot slotType : EquipmentSlot.values()) {
             IToolStackView toolStack = context.getToolInSlot(slotType);
             if (toolStack != null && !toolStack.isBroken()) {
                 for (ModifierEntry entry : toolStack.getModifierList()) {
-                    float healthRemain = entry.getHook(hook).onHoldingPreventDeath(livingEntity,toolStack, entry, context, slotType, source);
+                    OnHoldingPreventDeathHook preventHook = entry.getHook(hook);
+                    if (bypassInvul && !preventHook.canIgnorePassInvul()) {
+                        continue;
+                    }
+                    float healthRemain = preventHook.onHoldingPreventDeath(livingEntity, toolStack, entry, context, slotType, source);
                     if (healthRemain > 0) {
                         return healthRemain;
                     }

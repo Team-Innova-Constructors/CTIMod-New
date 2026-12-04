@@ -6,9 +6,8 @@ import com.aizistral.enigmaticlegacy.items.generic.ItemBaseCurio;
 import com.aizistral.enigmaticlegacy.registries.EnigmaticItems;
 import com.aizistral.omniconfig.wrappers.Omniconfig;
 import com.hoshino.cti.Modifier.Race.DemonBloodline;
-import com.hoshino.cti.netwrok.CtiPacketHandler;
-import com.hoshino.cti.netwrok.packet.ServerCursePacket;
 import com.hoshino.cti.util.CurseUtil;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,39 +56,40 @@ public abstract class CurseRingMixin extends ItemBaseCurio {
     public void curioTick(SlotContext context, ItemStack stack) {
         if (!(context.entity() instanceof Player player) || player.level.isClientSide) return;
 
-        var data = stack.getOrCreateTag();
-        int time = CurseUtil.getPunishTime(player);
+        CompoundTag data = stack.getTag();
+        int time = data != null ? data.getInt("punish_time") : 0;
+        int resoluteTime = data != null ? data.getInt("resolute") : 0;
+        int deathFre = data != null ? data.getInt("death_frequency") : 0;
         boolean changed = false;
         if (time > 0) {
             if (player.tickCount % 20 == 0) {
-                data.putInt("punish_time", time - 1);
+                time -= 1;
+                stack.getOrCreateTag().putInt("punish_time", time);
                 changed = true;
             }
         } else {
             Level worldIn = player.getLevel();
             long worldTime = worldIn.getGameTime();
-            int resoluteTime = data.getInt("resolute");
             if (worldTime % 24000 == 0 && resoluteTime < 3) {
-                data.putInt("resolute", Math.min(3, resoluteTime + 1));
+                resoluteTime = Math.min(3, resoluteTime + 1);
+                stack.getOrCreateTag().putInt("resolute", resoluteTime);
                 changed = true;
             }
         }
         if (player instanceof ServerPlayer serverPlayer && (changed || player.tickCount % 20 == 0)) {
-            int punishTime = CurseUtil.getPunishTime(player);
-            int deathFre = CurseUtil.getDeathFrequency(player);
-            int resoluteTime = CurseUtil.getResoluteTime(player);
-            CtiPacketHandler.sendToPlayer(new ServerCursePacket(punishTime, deathFre, resoluteTime), serverPlayer);
+            CurseUtil.syncCurseRingIfChanged(serverPlayer, time, deathFre, resoluteTime);
         }
 
         if (DemonBloodline.hasBloodline(player)) return;
 
         if (player.isCreative() || player.isSpectator()) return;
+        if (player.tickCount % 10 != 0) return;
 
         Level level = player.getLevel();
 
         for (EnderMan enderman : level.getEntitiesOfClass(EnderMan.class,
                 SuperpositionHandler.getBoundingBoxAroundEntity(player, endermenRandomportRange.getValue()))) {
-            if (!(random.nextDouble() <= 0.002 * endermenRandomportFrequency.getValue())
+            if (!(random.nextDouble() <= 0.02 * endermenRandomportFrequency.getValue())
                     || !player.hasLineOfSight(enderman)) continue;
             enderman.setTarget(player);
         }
@@ -119,13 +119,15 @@ public abstract class CurseRingMixin extends ItemBaseCurio {
 
     @Inject(method = "getFortuneLevel", at = @At("RETURN"), cancellable = true)
     private void fortuneLevel(SlotContext slotContext, LootContext lootContext, ItemStack curio, CallbackInfoReturnable<Integer> cir) {
-        var resoluteTime = curio.getOrCreateTag().getInt("resolute");
+        CompoundTag tag = curio.getTag();
+        int resoluteTime = tag != null ? tag.getInt("resolute") : 0;
         cir.setReturnValue(super.getFortuneLevel(slotContext, lootContext, curio) + fortuneBonus.getValue() - 1 + resoluteTime);
     }
 
     @Inject(method = "getLootingLevel", at = @At("RETURN"), cancellable = true)
     private void lootLevel(SlotContext slotContext, DamageSource source, LivingEntity target, int baseLooting, ItemStack curio, CallbackInfoReturnable<Integer> cir) {
-        var resoluteTime = curio.getOrCreateTag().getInt("resolute");
+        CompoundTag tag = curio.getTag();
+        int resoluteTime = tag != null ? tag.getInt("resolute") : 0;
         cir.setReturnValue(super.getLootingLevel(slotContext, source, target, baseLooting, curio) + lootingBonus.getValue() - 1 + resoluteTime);
     }
 }

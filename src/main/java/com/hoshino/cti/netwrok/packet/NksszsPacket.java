@@ -36,7 +36,7 @@ public class NksszsPacket {
             ItemStack mainHand = sender.getMainHandItem();
             if (!(mainHand.getItem() instanceof IModifiable)) return;
             var view = ToolStack.from(mainHand);
-            if (view.getModifierLevel(CtiModifiers.NKSSZS_STATIC_MODIFIER.getId()) <= 0) return;
+            if (view.isBroken() || view.getModifierLevel(CtiModifiers.NKSSZS_STATIC_MODIFIER.getId()) <= 0) return;
             ModDataNBT data = view.getPersistentData();
             int waitSecond = data.getInt(Nkssdtt.NKSSTK_COOLDOWN);
             if (waitSecond > 0) {
@@ -45,7 +45,7 @@ public class NksszsPacket {
             }
             var serverLevel = sender.getLevel();
             var mob = serverLevel.getEntity(mobUUID);
-            if (mob instanceof LivingEntity living && living.isAlive() && mob.distanceToSqr(sender) <= 100.0D) {
+            if (mob instanceof LivingEntity living && mob != sender && living.isAlive() && mob.distanceToSqr(sender) <= 100.0D) {
                 data.putString(Nkssdtt.NKSSTK, mob.getStringUUID());
                 sender.getPersistentData().putInt("nksswait", 6);
                 mob.getPersistentData().putInt("nksszs_reload", 8);

@@ -137,16 +137,18 @@ public class ClientEventHandler {
         }
         @SubscribeEvent
         public static void clientSetup(FMLClientSetupEvent event) {
-            MenuScreens.register(CtiMenu.ATMOSPHERE_EXT_MENU.get(), AtmosphereExtractorScreen::new);
-            MenuScreens.register(CtiMenu.ATMOSPHERE_CON_MENU.get(), AtmosphereCondensatorScreen::new);
-            MenuScreens.register(CtiMenu.NEUT_COL_MENU.get(), ReactorNeutronCollectorScreen::new);
-            MenuScreens.register(CtiMenu.REFINERY_MENU.get(), RefineryScreen::new);
-            MenuScreens.register(CtiMenu.SOUL_FORGE_MENU.get(), SoulForgeScreen::new);
-            MenuScreens.register(CtiMenu.ELECTROLYSER_MENU.get(), ElectrolyserScreen::new);
-            MenuScreens.register(CtiMenu.CONSTRAINED_DRAIN_MENU.get(), ConstrainedDrainScreen::new);
-            event.enqueueWork(CtiEntityRenderer::registerEntityRenderers);
-            ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_GLASS.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(CtiBlock.SOUL_FORGE_GLASS.get(), RenderType.cutout());
+            event.enqueueWork(() -> {
+                MenuScreens.register(CtiMenu.ATMOSPHERE_EXT_MENU.get(), AtmosphereExtractorScreen::new);
+                MenuScreens.register(CtiMenu.ATMOSPHERE_CON_MENU.get(), AtmosphereCondensatorScreen::new);
+                MenuScreens.register(CtiMenu.NEUT_COL_MENU.get(), ReactorNeutronCollectorScreen::new);
+                MenuScreens.register(CtiMenu.REFINERY_MENU.get(), RefineryScreen::new);
+                MenuScreens.register(CtiMenu.SOUL_FORGE_MENU.get(), SoulForgeScreen::new);
+                MenuScreens.register(CtiMenu.ELECTROLYSER_MENU.get(), ElectrolyserScreen::new);
+                MenuScreens.register(CtiMenu.CONSTRAINED_DRAIN_MENU.get(), ConstrainedDrainScreen::new);
+                CtiEntityRenderer.registerEntityRenderers();
+                ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_GLASS.get(), RenderType.cutout());
+                ItemBlockRenderTypes.setRenderLayer(CtiBlock.SOUL_FORGE_GLASS.get(), RenderType.cutout());
+            });
         }
 
         @SubscribeEvent

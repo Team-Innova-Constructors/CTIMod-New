@@ -54,17 +54,38 @@ public class MeteoriumAnnihilationPlanePart extends AnnihilationPlanePart {
     }
 
     @Override
+    public void writeToNBT(net.minecraft.nbt.CompoundTag data) {
+        super.writeToNBT(data);
+        data.putInt("meteorium_process", this.process);
+    }
+
+    @Override
+    public void readFromNBT(net.minecraft.nbt.CompoundTag data) {
+        super.readFromNBT(data);
+        this.process = data.getInt("meteorium_process");
+    }
+
+    @Override
     public TickRateModulation tickingRequest(IGridNode node, int ticksSinceLastCall) {
         if (isActive() && rightPlace) {
             process += ticksSinceLastCall;
             BlockEntity host = this.getBlockEntity();
-            if (process > 1000&&host.getLevel()!=null&&isAetherNight(host.getLevel())) {
-                Optional.ofNullable(ForgeRegistries.ITEMS.getValue(new ResourceLocation("kubejs:aetheric_meteorite_ore"))).ifPresent(item ->insertToGrid(AEItemKey.of(new ItemStack(item)), 1, Actionable.MODULATE));
-                process = 0;
+            if (process > 1000 && host.getLevel() != null && isAetherNight(host.getLevel())) {
+                var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("kubejs:aetheric_meteorite_ore"));
+                if (item != null && insertToGrid(AEItemKey.of(new ItemStack(item)), 1, Actionable.MODULATE) > 0) {
+                    process = 0;
+                    host.setChanged();
+                } else {
+                    process = 1000;
+                }
             }
             if (process > 2000) {
-                insertToGrid(AEItemKey.of(new ItemStack(CtiItem.meteorite_ore.get())), 1, Actionable.MODULATE);
-                process = 0;
+                if (insertToGrid(AEItemKey.of(new ItemStack(CtiItem.meteorite_ore.get())), 1, Actionable.MODULATE) > 0) {
+                    process = 0;
+                    host.setChanged();
+                } else {
+                    process = 2000;
+                }
             }
             return TickRateModulation.IDLE;
         }

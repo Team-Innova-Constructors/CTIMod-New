@@ -10,6 +10,7 @@ import com.hoshino.cti.Modifier.Contributors.Mz;
 import com.hoshino.cti.Modifier.Contributors.Nkssdtt;
 import com.hoshino.cti.Modifier.Replace.FixedPurify;
 import com.hoshino.cti.Modifier.StarDragonHit;
+import com.hoshino.cti.Modifier.ThousandStarBless;
 import com.hoshino.cti.Modifier.genre.insatiable.EvilInsatiable;
 import com.hoshino.cti.Modifier.genre.insatiable.InsatiableDigest;
 import com.hoshino.cti.Modifier.genre.insatiable.ReplacedWellTrained;
@@ -84,7 +85,7 @@ import static com.hoshino.cti.Modifier.genre.elemental.fiery.ReplacedHeatSword.i
 public class CommonLivingEvents {
     @SubscribeEvent
     public static void onGobberKillEnderDragon(LivingDeathEvent event) {
-        if (event.getEntity() instanceof EnderDragon enderDragon && event.getSource().getEntity() instanceof Player player) {
+        if (event.getEntity() instanceof EnderDragon enderDragon && !enderDragon.level.isClientSide && event.getSource().getEntity() instanceof Player player) {
             ItemStack skull = new ItemStack(Items.DRAGON_HEAD);
             if (player.getMainHandItem().getItem() == TinkerTools.cleaver.get()) {
                 skull.setCount(9);
@@ -252,16 +253,15 @@ public class CommonLivingEvents {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onCurseDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
+        if (!(event.getEntity() instanceof Player player) || player.level.isClientSide) return;
         if (!(SuperpositionHandler.isTheCursedOne(player))) return;
         if (event.isCanceled()) return;
-        if(!event.getEntity().isDeadOrDying())return;
+        if (!event.getEntity().isDeadOrDying()) return;
         int fre = CurseUtil.getDeathFrequency(player);
         CurseUtil.setDeathFrequency(player, fre + 1);
         CurseUtil.setResoluteTime(player, 0);
         if (fre < 3) return;
         CurseUtil.setPunishTime(player, 1);
-        CurseUtil.setDeathFrequency(player, fre + 1);
     }
 
     @SubscribeEvent
@@ -418,7 +418,7 @@ public class CommonLivingEvents {
         if (!(event.getEntity() instanceof Player player)) return;
         var itemStack = player.getMainHandItem();
         if (ModifierUtil.getModifierLevel(itemStack, CtiModifiers.THOUSAND_STAR_BLESS_STATIC_MODIFIER.getId()) > 0) {
-            long count = ModifierManager.INSTANCE.getAllValues().count();
+            long count = ThousandStarBless.getCachedModifierCount();
             event.setAmount(event.getAmount() * count);
         }
     }
@@ -502,7 +502,7 @@ public class CommonLivingEvents {
     @SubscribeEvent
     public static void onGiveStarDust(LivingDeathEvent event){
         if (event.getEntity() instanceof Mob mob){
-            if(!mob.isDeadOrDying())return;
+            if (mob.level.isClientSide || !mob.isDeadOrDying()) return;
             var entity=event.getSource().getEntity();
             if(entity instanceof Player player){
                 var mainHandItem=player.getMainHandItem();
@@ -529,8 +529,12 @@ public class CommonLivingEvents {
     public static void cancelEnderBowIfSeating(ProjectileImpactEvent event){
         Projectile arrow = event.getProjectile();
         Entity owner = arrow.getOwner();
-        if (owner instanceof Player player&&player.isPassenger())
-            arrow.getPersistentData().remove("twilightforest:ender");
+        if (owner instanceof Player player && player.isPassenger()) {
+            CompoundTag raw = ((EntityAccessor) arrow).cti$getRawPersistentData();
+            if (raw != null) {
+                raw.remove("twilightforest:ender");
+            }
+        }
     }
 
     @SubscribeEvent

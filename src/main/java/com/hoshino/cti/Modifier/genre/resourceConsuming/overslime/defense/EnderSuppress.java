@@ -6,7 +6,9 @@ import com.hoshino.cti.Cti;
 import com.hoshino.cti.Modifier.genre.resourceConsuming.overslime.base.BasicOverslimeModifier;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiEntityTickers;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +53,8 @@ public class EnderSuppress extends EtSTBaseModifier {
                 entity.getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap -> {
                     var lvl = cap.get(KEY_ENDER_SUPPRESS, 0);
                     if (lvl > 0) {
-                        if (entity.getPersistentData().getInt(KEY_CD) > 0) return;
+                        CompoundTag raw = ((EntityAccessor) entity).cti$getRawPersistentData();
+                        if (raw != null && raw.getInt(KEY_CD) > 0) return;
                         if (entity instanceof ServerPlayer player && entity.getMainHandItem().is(TinkerTags.Items.MELEE_PRIMARY)) {
                             EntityTickerManager.getInstance(player).addTickerSimple(new EntityTickerInstance(CtiEntityTickers.ENDER_SUPPRESS.get(),1,1));
                             player.getPersistentData().putUUID(KEY_TARGET_ID,mob.getUUID());
@@ -64,8 +67,14 @@ public class EnderSuppress extends EtSTBaseModifier {
     }
     @SubscribeEvent
     public static void onLivingTick(TickEvent.PlayerTickEvent event){
-        var cd = event.player.getPersistentData().getInt(KEY_CD);
-        if (cd>0)
-            event.player.getPersistentData().putInt(KEY_CD,cd-1);
+        if (event.phase != TickEvent.Phase.END || event.player.level.isClientSide) return;
+        CompoundTag raw = ((EntityAccessor) event.player).cti$getRawPersistentData();
+        if (raw == null) return;
+        int cd = raw.getInt(KEY_CD);
+        if (cd > 1) {
+            raw.putInt(KEY_CD, cd - 1);
+        } else if (cd == 1) {
+            raw.remove(KEY_CD);
+        }
     }
 }

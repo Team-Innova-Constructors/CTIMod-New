@@ -114,14 +114,13 @@ public class ValveBlockEntity extends SmelteryInputOutputBlockEntity<IAirHandler
     @Override
     protected void setMaster(@Nullable BlockPos master, @Nullable Block block) {
         boolean masterChanged = !Objects.equals(getMasterPos(), master);
-        super.setMaster(master, block);
         if (masterChanged) {
             this.airHandler.invalidate();
             this.airHandler = LazyOptional.empty();
         }
+        super.setMaster(master, block);
         if (master != null && level != null) {
             this.initializeHullAirHandlers();
-            level.blockUpdated(worldPosition, getBlockState().getBlock());
         }
     }
 
@@ -152,7 +151,15 @@ public class ValveBlockEntity extends SmelteryInputOutputBlockEntity<IAirHandler
     @Override
     protected LazyOptional<IAirHandlerMachine> getCapability(BlockEntity parent) {
         if (!this.airHandler.isPresent() && parent instanceof IMachineAirHandlerProvider provider) {
-            this.airHandler = LazyOptional.of(() -> new VaultWrappedMachineAirHandler(provider));
+            LazyOptional<IAirHandlerMachine> parentCap = parent.getCapability(PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY);
+            if (parentCap.isPresent()) {
+                parentCap.addListener(this.listener);
+                parentCap.addListener(cap -> {
+                    this.airHandler.invalidate();
+                    this.airHandler = LazyOptional.empty();
+                });
+                this.airHandler = LazyOptional.of(() -> new VaultWrappedMachineAirHandler(provider));
+            }
         }
         return this.airHandler;
     }

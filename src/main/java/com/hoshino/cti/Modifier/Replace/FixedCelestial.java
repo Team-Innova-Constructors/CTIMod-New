@@ -22,6 +22,7 @@ public class FixedCelestial extends Modifier {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event){
+        if (event.phase != TickEvent.Phase.END) return;
         var player = event.player;
         if (player.getAbilities().flying&&player.isSprinting())
             player.getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap->{

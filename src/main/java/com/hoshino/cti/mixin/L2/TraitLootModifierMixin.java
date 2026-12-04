@@ -87,9 +87,15 @@ public abstract class TraitLootModifierMixin extends LootModifier {
                             }
                         }
                         if (count > 0) {
-                            ItemStack ans = this.result.copy();
-                            ans.setCount(count);
-                            list.add(ans);
+                            int maxStack = Math.max(1, this.result.getMaxStackSize());
+                            int remaining = count;
+                            while (remaining > 0) {
+                                ItemStack ans = this.result.copy();
+                                int batch = Math.min(remaining, maxStack);
+                                ans.setCount(batch);
+                                list.add(ans);
+                                remaining -= batch;
+                            }
                         }
                     }
                 }

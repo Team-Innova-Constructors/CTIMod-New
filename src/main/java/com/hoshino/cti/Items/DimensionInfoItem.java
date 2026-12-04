@@ -13,7 +13,8 @@ public class DimensionInfoItem extends Item {
 
     @Override
     public @NotNull String getDescriptionId(ItemStack pStack) {
-        String s = pStack.getOrCreateTag().getString(KEY_DIMENSION);
+        var tag = pStack.getTag();
+        String s = tag != null ? tag.getString(KEY_DIMENSION) : "";
         if (!s.isEmpty()){
             ResourceLocation location = ResourceLocation.tryParse(s);
             if (location!=null){

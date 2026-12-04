@@ -30,6 +30,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 public class Hidden extends Modifier implements InventoryTickModifierHook , MeleeDamageModifierHook {
     private static final ResourceLocation KEMOMIMI_HIDDEN = Cti.getResource("kemimimi_hidden");
     private static final ResourceLocation HIDDEN_SUPER_HURT = Cti.getResource("hidden_super_hurt");
+    private static final MaterialId KEMOMIMI_ID = new MaterialId("solidarytinker:kemomimi");
 
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
@@ -38,6 +39,7 @@ public class Hidden extends Modifier implements InventoryTickModifierHook , Mele
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
+        if (level.isClientSide) return;
         if (livingEntity instanceof Player player&&isCorrectSlot) {
             if (player.tickCount % 20 != 0) return;
             if (hasKemomimi(iToolStackView)&&isSelected) {
@@ -56,9 +58,8 @@ public class Hidden extends Modifier implements InventoryTickModifierHook , Mele
 
     public boolean hasKemomimi(IToolStackView view) {
         var materialNBTList = view.getMaterials().getList();
-        var kemomimiId = new MaterialId("solidarytinker:kemomimi");
         for (MaterialVariant variant : materialNBTList) {
-            if (variant.getId().equals(kemomimiId)) {
+            if (variant.getId().equals(KEMOMIMI_ID)) {
                 return true;
             }
         }
@@ -101,7 +102,7 @@ public class Hidden extends Modifier implements InventoryTickModifierHook , Mele
     public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage) {
         if(!hasKemomimi(tool))return damage;
         var player=context.getPlayerAttacker();
-        if(player==null)return damage;
+        if(player==null || player.level.isClientSide)return damage;
         if(player.hasEffect(CtiEffects.covert.get())){
             breakHidden(tool,player,context.getHand());
         }

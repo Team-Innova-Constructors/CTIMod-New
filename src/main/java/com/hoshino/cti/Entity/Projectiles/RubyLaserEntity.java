@@ -81,7 +81,7 @@ public class RubyLaserEntity extends Projectile {
     @Override
     public void tick() {
         if (!this.level.isClientSide) {
-            if (this.firstTick&&this.getOwner() instanceof Player player) {
+            if (this.firstTick && this.tool != null && this.getOwner() instanceof Player player) {
                 this.tickCount = 0;
                 Vec3 initialPos = new Vec3(this.getX(),this.getY(),this.getZ());
                 double distance =this.getDataLength();

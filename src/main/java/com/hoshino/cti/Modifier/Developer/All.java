@@ -31,9 +31,9 @@ import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.*;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static com.c2h6s.etshtinker.etshtinker.EtSHrnd;
 
@@ -43,15 +43,19 @@ public class All extends EtSTBaseModifier implements DamageBlockModifierHook,Too
         return true;
     }
 
-    public static List<MobEffect> ls = new ArrayList<>(List.of());
+    public static List<MobEffect> ls = new CopyOnWriteArrayList<>();
 
     public static void init() {
+        ls.clear();
         Iterator<Potion> iterator = ForgeRegistries.POTIONS.iterator();
-        if (iterator.hasNext()) {
+        while (iterator.hasNext()) {
             Potion potion = iterator.next();
-            potion.getEffects().forEach((mobEffectInstance -> {
-                if (mobEffectInstance.getEffect().getCategory()==MobEffectCategory.HARMFUL) ls.add(mobEffectInstance.getEffect());
-            }));
+            potion.getEffects().forEach(mobEffectInstance -> {
+                MobEffect effect = mobEffectInstance.getEffect();
+                if (effect.getCategory() == MobEffectCategory.HARMFUL && !ls.contains(effect)) {
+                    ls.add(effect);
+                }
+            });
         }
     }
 
@@ -74,7 +78,7 @@ public class All extends EtSTBaseModifier implements DamageBlockModifierHook,Too
     }
 
     public static void gatherEffects(Player player, LivingEntity target, float amount){
-        if (player==null||target==null) return;
+        if (player == null || target == null || player.level.isClientSide) return;
         for (EquipmentSlot slot : slotUtil.ALL) {
             ItemStack stack = player.getItemBySlot(slot);
             if (stack.getItem() instanceof IModifiable) {

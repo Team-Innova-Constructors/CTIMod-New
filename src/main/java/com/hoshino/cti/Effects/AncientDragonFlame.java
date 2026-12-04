@@ -11,8 +11,7 @@ public class AncientDragonFlame extends StaticMobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity living, int amplifier) {
-        int count = living.tickCount;
-        if (count % 20 == 0) {
+        if (!living.level.isClientSide && living.tickCount % 20 == 0) {
             living.hurt(DamageSource.indirectMobAttack(living, living).bypassInvul().bypassArmor().bypassMagic(), living.getMaxHealth() * 0.03f);
         }
     }

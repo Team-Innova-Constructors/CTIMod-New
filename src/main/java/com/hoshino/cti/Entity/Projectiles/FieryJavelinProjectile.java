@@ -14,8 +14,10 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -37,19 +39,24 @@ public class FieryJavelinProjectile extends AbstractArrow {
         return ItemStack.EMPTY;
     }
 
-    public void explode(Entity target){
-        Vec3 position = target.getBoundingBox().getCenter();
-        AABB aabb = new AABB(position.x-1,position.y-1,position.z-1,position.x+1,position.y+1,position.z+1);
-        this.level.getEntitiesOfClass(Entity.class,aabb,entity -> !(entity instanceof ItemEntity)&&!(entity instanceof ExperienceOrb)&&entity!=this.getOwner()).forEach(entity ->{
-            entity.invulnerableTime =0;
-            entity.hurt(IafDamageRegistry.causeIndirectDragonFireDamage(this,this.getOwner()),(float) this.getBaseDamage());
-        });
+    public void explodeAt(Vec3 position) {
+        if (!this.level.isClientSide) {
+            AABB aabb = new AABB(position.x - 1, position.y - 1, position.z - 1, position.x + 1, position.y + 1, position.z + 1);
+            this.level.getEntitiesOfClass(Entity.class, aabb, entity -> !(entity instanceof ItemEntity) && !(entity instanceof ExperienceOrb) && entity != this.getOwner()).forEach(entity -> {
+                entity.invulnerableTime = 0;
+                entity.hurt(IafDamageRegistry.causeIndirectDragonFireDamage(this, this.getOwner()), (float) this.getBaseDamage());
+            });
+            if (this.level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(CtiParticleType.FIERY_EXPLODE.get(), position.x, position.y, position.z, 1, 0, 0, 0, 0);
+                serverLevel.sendParticles(CtiParticleType.RED_SPARK.get(), position.x, position.y, position.z, 16, 0, 0, 0, 0.4);
+            }
+        }
         this.playSound(SoundEvents.FIRECHARGE_USE);
         this.playSound(SoundEvents.FIREWORK_ROCKET_BLAST);
-        if (this.level instanceof ServerLevel serverLevel){
-            serverLevel.sendParticles(CtiParticleType.FIERY_EXPLODE.get(),position.x,position.y,position.z,1,0,0,0,0);
-            serverLevel.sendParticles(CtiParticleType.RED_SPARK.get(),position.x,position.y,position.z,16,0,0,0,0.4);
-        }
+    }
+
+    public void explode(Entity target) {
+        explodeAt(target.getBoundingBox().getCenter());
     }
 
     @Override
@@ -75,17 +82,34 @@ public class FieryJavelinProjectile extends AbstractArrow {
 
     @Override
     public void tick() {
-        if (this.firstTick) this.setPierceLevel((byte) (this.getPierceLevel()+1));
-        this.tickCount++;
-        if (this.tickCount>800) this.discard();
+        super.baseTick();
+        if (this.firstTick && !this.level.isClientSide) {
+            this.setPierceLevel((byte) (this.getPierceLevel() + 1));
+        }
+        if (!this.level.isClientSide) {
+            if (this.tickCount > 800 || !this.level.isLoaded(this.blockPosition())) {
+                this.discard();
+                return;
+            }
+        }
         Vec3 velocity = this.getDeltaMovement();
-        EntityHitResult hitResult = ProjectileUtil.getEntityHitResult(this.level, this, this.position(),this.position().add(this.getDeltaMovement().scale(5)), this.getBoundingBox().expandTowards(this.getDeltaMovement().scale(5)).inflate(1.0D), entity -> entity != this.getOwner() && this.canHitEntity(entity));
-        if (hitResult!=null){
+        Vec3 start = this.position();
+        Vec3 next = start.add(velocity.scale(5));
+        BlockHitResult blockHit = this.level.clip(new ClipContext(start, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        Vec3 end = blockHit.getType() != HitResult.Type.MISS ? blockHit.getLocation() : next;
+        EntityHitResult hitResult = ProjectileUtil.getEntityHitResult(this.level, this, start, end, this.getBoundingBox().expandTowards(end.subtract(start)).inflate(1.0D), entity -> entity != this.getOwner() && this.canHitEntity(entity));
+        if (hitResult != null) {
             this.onHit(hitResult);
+        } else if (blockHit.getType() != HitResult.Type.MISS) {
+            this.explodeAt(blockHit.getLocation());
+            if (!this.level.isClientSide) {
+                this.discard();
+            }
+            return;
         }
         this.setDeltaMovement(velocity);
-        this.setPos(this.position().add(this.getDeltaMovement().scale(5)));
-        this.level.addParticle(CtiParticleType.FIERY_LINE.get(),this.getX(),this.getY()+0.5*this.getBbHeight(),this.getZ(),this.getDeltaMovement().x*5,this.getDeltaMovement().y*5,this.getDeltaMovement().z*5);
+        this.setPos(next);
+        this.level.addParticle(CtiParticleType.FIERY_LINE.get(), this.getX(), this.getY() + 0.5 * this.getBbHeight(), this.getZ(), velocity.x * 5, velocity.y * 5, velocity.z * 5);
     }
 
     @Override

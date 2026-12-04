@@ -2,7 +2,6 @@ package com.hoshino.cti;
 
 import appeng.api.features.P2PTunnelAttunement;
 import cofh.thermal.core.init.TCoreItems;
-import com.hoshino.cti.Event.CommonLivingEvents;
 import com.hoshino.cti.Event.MobEffectEventHandler;
 import com.hoshino.cti.Modifier.capability.*;
 import com.hoshino.cti.Screen.menu.CtiMenu;
@@ -67,7 +66,6 @@ public class Cti {
         CtiEntityTickers.ENTITY_TICKERS.register(eventBus);
         CtiHostilityTrait.register();
         CtiEntity.ENTITY_TYPES.init();
-        MinecraftForge.EVENT_BUS.register(new CommonLivingEvents());
         MinecraftForge.EVENT_BUS.register(new MobEffectEventHandler());
         CtiPacketHandler.init();
         CtiMenu.MENU_TYPE.register(eventBus);

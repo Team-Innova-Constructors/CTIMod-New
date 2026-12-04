@@ -69,6 +69,8 @@ public class ElectrolyserMeltingModule extends MeltingModule {
      */
     public void markSpent() {
         this.spent = true;
+        set(0, 0);
+        set(1, 0);
         owner.setChangedFast();
     }
 

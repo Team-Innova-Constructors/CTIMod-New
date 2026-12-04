@@ -34,9 +34,9 @@ public class fieryCapable extends BasicBurntModifier {
 
     @Override
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        if (isCorrectSlot && holder != null) {
+        if (!level.isClientSide && isCorrectSlot && holder != null) {
             holder.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20, 0, false, false));
-            if (!level.isClientSide&&holder.isInLava() && tool.getDamage() > 0 && EtSHrnd().nextInt(2) == 0) {
+            if (holder.isInLava() && tool.getDamage() > 0 && EtSHrnd().nextInt(2) == 0) {
                 tool.setDamage(tool.getDamage() - 1);
             }
         }

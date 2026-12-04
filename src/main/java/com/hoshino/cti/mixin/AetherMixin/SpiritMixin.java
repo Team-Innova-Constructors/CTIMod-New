@@ -59,7 +59,9 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
     }
     @Inject(method = "tick",at = @At("HEAD"))
     private void tick(CallbackInfo ci){
-        cti$freezeTick--;
+        if (cti$freezeTick > 0) {
+            cti$freezeTick--;
+        }
         SunSpirit sunSpirit = (SunSpirit) (Object) this;
         float healthPercentage = Math.max(0.1f, sunSpirit.getHealth() / sunSpirit.getMaxHealth());
         double targetVelocity = 1.5D - healthPercentage / 2;
@@ -67,7 +69,8 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
     }
     @Inject(method = "hurt", at = @At("HEAD"))
     private void onHurtHead(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        cti_new$currentSource =source;
+        if (this.level.isClientSide) return;
+        cti_new$currentSource = source;
         if (source.getMsgId().equals("aether.ice_crystal")) {
             if (source.getEntity() instanceof Player player) {
                 LazyOptional<AetherPlayer> aetherPlayer = player.getCapability(AetherCapabilities.AETHER_PLAYER_CAPABILITY);
@@ -83,6 +86,10 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
             }
             cti$freezeTick = 200;
         }
+    }
+    @Inject(method = "hurt", at = @At("RETURN"))
+    private void onHurtReturn(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        cti_new$currentSource = null;
     }
     @Redirect(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean redirectSpawnMinion(Level instance, Entity entity) {

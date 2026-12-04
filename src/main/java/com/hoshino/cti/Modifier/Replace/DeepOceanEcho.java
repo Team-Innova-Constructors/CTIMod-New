@@ -77,10 +77,15 @@ public class DeepOceanEcho extends BattleModifier {
         if (player != null) {
             ItemStack stack = player.getMainHandItem();
             int level = modifier.getLevel();
-            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("当前回声点数",0,String.valueOf(this.EchoAmount(player)),false));
-            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("额外生效的海洋系词条等级",0,String.valueOf(this.SeaLevel(stack)),false));
-            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("每点回声所增幅的伤害",0,0.1f * level * ((this.SeaLevel(stack) + 1) * 2F) * (this.DeepAndDeepLevel(stack) + 1) + "攻击力",false));
-            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("实际提升的总伤害",0,this.DamageAddAmount(player, stack, level) + "攻击力",false));
+            float echoAmount = this.EchoAmount(player);
+            int seaLevel = this.SeaLevel(stack);
+            int deepLevel = this.DeepAndDeepLevel(stack);
+            float perEchoDamage = 0.1f * level * ((seaLevel + 1) * 2F) * (deepLevel + 1);
+            float totalDamage = echoAmount * perEchoDamage;
+            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("当前回声点数",0,String.valueOf(echoAmount),false));
+            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("额外生效的海洋系词条等级",0,String.valueOf(seaLevel),false));
+            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("每点回声所增幅的伤害",0,perEchoDamage + "攻击力",false));
+            list.add(DynamicColorEnum.MAGIC_ICE.buildNameComponent("实际提升的总伤害",0,totalDamage + "攻击力",false));
         }
     }
 }

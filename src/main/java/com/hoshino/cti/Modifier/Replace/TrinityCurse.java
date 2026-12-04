@@ -39,7 +39,7 @@ public class TrinityCurse extends EtSTBaseModifier {
     }
 
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        if (modifier.getLevel() > 0 && isCorrectSlot && holder != null) {
+        if (!level.isClientSide && modifier.getLevel() > 0 && isCorrectSlot && holder != null) {
             if (holder.invulnerableTime > 0) {
                 holder.invulnerableTime -= 1;
                 if (modifier.getLevel() == 3 && holder.invulnerableTime > 0) {

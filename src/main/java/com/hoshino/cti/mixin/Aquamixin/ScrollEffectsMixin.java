@@ -29,19 +29,11 @@ public class ScrollEffectsMixin {
         Drowned drowned = new Drowned(EntityType.DROWNED, this.PLAYER.level);
         if (this.PLAYER.getLevel() instanceof ServerLevel level) {
             drowned.finalizeSpawn(level, PLAYER.level.getCurrentDifficultyAt(PLAYER.blockPosition()), MobSpawnType.EVENT, null, null);
-            ItemStack[] armorslot = new ItemStack[]{
-                    new ItemStack(AquamiraeItems.FIN_CUTTER.get()),
-                    new ItemStack(AquamiraeItems.TERRIBLE_BOOTS.get()),
-                    new ItemStack(AquamiraeItems.TERRIBLE_LEGGINGS.get()),
-                    new ItemStack(AquamiraeItems.TERRIBLE_CHESTPLATE.get()),
-                    new ItemStack(AquamiraeItems.TERRIBLE_HELMET.get()),
-            };
-            EquipmentSlot[] slots = EquipmentSlot.values();
-            for (int i = 0; i < armorslot.length; i++) {
-                if (i != 2) {
-                    drowned.setItemSlot(slots[i], armorslot[i]);
-                }
-            }
+            drowned.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(AquamiraeItems.FIN_CUTTER.get()));
+            drowned.setItemSlot(EquipmentSlot.FEET, new ItemStack(AquamiraeItems.TERRIBLE_BOOTS.get()));
+            drowned.setItemSlot(EquipmentSlot.LEGS, new ItemStack(AquamiraeItems.TERRIBLE_LEGGINGS.get()));
+            drowned.setItemSlot(EquipmentSlot.CHEST, new ItemStack(AquamiraeItems.TERRIBLE_CHESTPLATE.get()));
+            drowned.setItemSlot(EquipmentSlot.HEAD, new ItemStack(AquamiraeItems.TERRIBLE_HELMET.get()));
             level.addFreshEntity(drowned);
             drowned.moveTo(PLAYER.position());
         }

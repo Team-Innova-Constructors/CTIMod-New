@@ -44,7 +44,9 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -55,8 +57,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import slimeknights.mantle.client.SafeClientAccess;
+import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
@@ -66,11 +70,46 @@ import slimeknights.tconstruct.smeltery.client.render.HeatingStructureBlockEntit
 import slimeknights.tconstruct.smeltery.client.render.TankBlockEntityRenderer;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import vazkii.botania.client.render.block_entity.SpecialFlowerBlockEntityRenderer;
+import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
+import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
+import com.hoshino.cti.util.EntityUtil;
+import com.hoshino.cti.util.method.GetModifierLevel;
 
 import static slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper.TANK_HELPER;
 
 
 public class ClientEventHandler {
+    private static final ResourceLocation PLUS_ICON = Cti.getResource("textures/gui/plus.png");
+    private static final ResourceLocation GUI_FIRE_ICON = Cti.getResource("textures/gui/gui_fire.png");
+
+    public static volatile boolean hasBrightnessBoost = false;
+    public static boolean hasPhoenixEquip = false;
+    public static boolean localPlayerAntiStun = false;
+
+    public static void updateClientRenderFlags() {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null) {
+            resetClientRenderFlags();
+            return;
+        }
+        boolean brightness = false;
+        for (var stack : player.getArmorSlots()) {
+            if (stack.getItem() instanceof IModifiable && ToolStack.from(stack).getModifierLevel(CtiModifiers.BRIGHTNESS_BOOST.getId()) > 0) {
+                brightness = true;
+                break;
+            }
+        }
+        hasBrightnessBoost = brightness;
+        hasPhoenixEquip = GetModifierLevel.equipHasModifierLevel(player, CtiModifiers.PHOENIX.getId());
+        localPlayerAntiStun = EntityUtil.isAntiStun(player);
+    }
+
+    public static void resetClientRenderFlags() {
+        hasBrightnessBoost = false;
+        hasPhoenixEquip = false;
+        localPlayerAntiStun = false;
+    }
 
     @Mod.EventBusSubscriber(modid = Cti.MOD_ID,value = Dist.CLIENT,bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class Mods {
@@ -173,12 +212,14 @@ public class ClientEventHandler {
                     if (player!=null){
                         var mainHandItem = player.getMainHandItem();
                         if (mainHandItem.getItem() instanceof IModifiable){
-                            ToolStack toolStack = ToolStack.from(mainHandItem);
-                            if (toolStack.getModifierLevel(CtiModifiers.double_edged.getId())>0){
-                                if (0.6<=player.getAttackStrengthScale(0)&&0.75>player.getAttackStrengthScale(0)){
+                            float strength = player.getAttackStrengthScale(0);
+                            if (0.6f <= strength && strength < 0.75f){
+                                ToolStack toolStack = ToolStack.from(mainHandItem);
+                                if (toolStack.getModifierLevel(CtiModifiers.double_edged.getId())>0){
                                     int j = screenHeight / 2 + 13;
                                     int k = screenWidth / 2 - 1;
-                                    RenderSystem.setShaderTexture(0,Cti.getResource("textures/gui/plus.png"));
+                                    RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                                    RenderSystem.setShaderTexture(0, PLUS_ICON);
                                     GuiComponent.blit(poseStack,k,j,0,0,3,3,3,3);
                                 }
                             }
@@ -224,39 +265,57 @@ public class ClientEventHandler {
         public static void addDeco(RegisterItemDecorationsEvent event){
             ForgeRegistries.ITEMS.getValues().stream().filter(item -> item instanceof IModifiable).forEach(item -> {
                 event.register(item, (font, stack, xOffset, yOffset, blitOffset) -> {
+                    CompoundTag rawTag = stack.getTag();
+                    if (rawTag == null || !rawTag.contains(ToolStack.TAG_PERSISTENT_MOD_DATA, Tag.TAG_COMPOUND)) {
+                        return false;
+                    }
+                    CompoundTag persistentTag = rawTag.getCompound(ToolStack.TAG_PERSISTENT_MOD_DATA);
+                    if (persistentTag.isEmpty()) {
+                        return false;
+                    }
                     ToolStack toolStack = ToolStack.from(stack);
-                    var poseStack = new PoseStack();
-                    var matrix4f = poseStack.last().pose();
-                    if (TANK_HELPER.getCapacity(toolStack)>0&&!TANK_HELPER.getFluid(toolStack).isEmpty()){
-                        var fluid = TANK_HELPER.getFluid(toolStack);
-                        int height = (int) (fluid.getAmount()*16f/TANK_HELPER.getCapacity(toolStack));
-                        if (height > 0) {
-                            int z = (int) blitOffset;
-                            TextureAtlasSprite sprite = RenderUtil.getFluidStillSprite(fluid);
-                            if (stack.isBarVisible()) {
-                                //耐久条占 列2~14、行13~14，流体拆块绕开该区域
-                                int top = 16 - height;
-                                if (top < 13)
-                                    blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, top, 16, 13 - top, height);
-                                if (top <= 13) {
-                                    blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, 13, 2, 2, height);
-                                    blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 15, 13, 1, 2, height);
+                    PoseStack poseStack = null;
+                    int capacity = TANK_HELPER.getCapacity(toolStack);
+                    if (capacity > 0) {
+                        FluidStack fluid = TANK_HELPER.getFluid(toolStack);
+                        if (!fluid.isEmpty()) {
+                            int height = (int) (fluid.getAmount() * 16f / capacity);
+                            if (height > 0) {
+                                poseStack = new PoseStack();
+                                int z = (int) blitOffset;
+                                TextureAtlasSprite sprite = RenderUtil.getFluidStillSprite(fluid);
+                                if (stack.isBarVisible()) {
+                                    //耐久条占 列2~14、行13~14，流体拆块绕开该区域
+                                    int top = 16 - height;
+                                    if (top < 13)
+                                        blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, top, 16, 13 - top, height);
+                                    if (top <= 13) {
+                                        blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, 13, 2, 2, height);
+                                        blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 15, 13, 1, 2, height);
+                                    }
+                                    blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, 15, 16, 1, height);
+                                } else {
+                                    blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, 16 - height, 16, height, height);
                                 }
-                                blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, 15, 16, 1, height);
-                            } else {
-                                blitFluidPart(poseStack, xOffset, yOffset, z, sprite, 0, 16 - height, 16, height, height);
                             }
                         }
                     }
-                    if (toolStack.getModifierLevel(CtiModifiers.EXOTHERMIC.getId())>0){
+                    if (persistentTag.contains(Exothermic.KEY_TICKS.toString(), Tag.TAG_ANY_NUMERIC)
+                            && toolStack.getModifierLevel(CtiModifiers.EXOTHERMIC.getId()) > 0) {
                         int heat = toolStack.getPersistentData().getInt(Exothermic.KEY_TICKS);
-                        if (heat>0){
-                            int height = (int) (heat*16/200f);
-                            RenderSystem.setShaderTexture(0,Cti.getResource("textures/gui/gui_fire.png"));
-                            GuiComponent.blit(poseStack, xOffset, yOffset+16-height, (int) (blitOffset+300), 0, 16-height, 16, height, 16, 16);
+                        if (heat > 0) {
+                            int height = (int) (heat * 16 / 200f);
+                            if (height > 0) {
+                                if (poseStack == null) {
+                                    poseStack = new PoseStack();
+                                }
+                                RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                                RenderSystem.setShaderTexture(0, GUI_FIRE_ICON);
+                                GuiComponent.blit(poseStack, xOffset, yOffset + 16 - height, (int) (blitOffset + 300), 0, 16 - height, 16, height, 16, 16);
+                            }
                         }
                     }
-                    return true;
+                    return poseStack != null;
                 });
             });
         }

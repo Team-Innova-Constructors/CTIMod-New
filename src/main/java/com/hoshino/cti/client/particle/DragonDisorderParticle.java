@@ -11,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Random;
 
 public class DragonDisorderParticle extends Particle {
+    private static final RenderType BLANK_PIPE_RENDER_TYPE = RenderUtil.brightProjectileRenderType(Cti.getResource("textures/particle/blank.png"));
     public List<Vec3> offsets = new ArrayList<>();
     private Vec3 velocity;
     public float radius = 0.03f;
@@ -82,9 +84,10 @@ public class DragonDisorderParticle extends Particle {
             if (percRadius > 0) {
                 var poseStack = new PoseStack();
                 poseStack.translate(pos.x,pos.y,pos.z);
-                RenderUtil.drawFoldedPipe(bufferSource.getBuffer(RenderUtil.brightProjectileRenderType(Cti.getResource("textures/particle/blank.png"))),poseStack, nodes , percRadius * this.radius, FastColor.ARGB32.color((int) (255*alpha),(int) (255*r), (int) (255*g), (int) (255*b)), 3);
-                RenderUtil.drawFoldedPipe(bufferSource.getBuffer(RenderUtil.brightProjectileRenderType(Cti.getResource("textures/particle/blank.png"))),poseStack, nodes , this.radius*alpha, 0xffffffff, 3);
-                bufferSource.endBatch();
+                var consumer = bufferSource.getBuffer(BLANK_PIPE_RENDER_TYPE);
+                RenderUtil.drawFoldedPipe(consumer, poseStack, nodes, percRadius * this.radius, FastColor.ARGB32.color((int) (255 * alpha), (int) (255 * r), (int) (255 * g), (int) (255 * b)), 3);
+                RenderUtil.drawFoldedPipe(consumer, poseStack, nodes, this.radius * alpha, 0xffffffff, 3);
+                bufferSource.endBatch(BLANK_PIPE_RENDER_TYPE);
             }
         }
     }

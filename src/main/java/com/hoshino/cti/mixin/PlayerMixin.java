@@ -22,6 +22,8 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements IPlayerMixin {
+    @Unique
+    private static final ModifierId cti$DRFLAMEZ_ID = new ModifierId(Cti.MOD_ID, "drflamez");
     @Unique private boolean cti$keepAttackStrengthTicker = false;
     protected PlayerMixin(EntityType<? extends LivingEntity> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -35,9 +37,8 @@ public abstract class PlayerMixin extends LivingEntity implements IPlayerMixin {
 
     @Override
     public boolean fireImmune() {
-        var modifierID=new ModifierId(Cti.getResource("drflamez"));
         Player player = (Player) (Object) this;
-        if(GetModifierLevel.getTotalArmorModifierlevel(player,modifierID)>0){
+        if (GetModifierLevel.getTotalArmorModifierlevel(player, cti$DRFLAMEZ_ID) > 0) {
             return true;
         }
         return super.fireImmune();

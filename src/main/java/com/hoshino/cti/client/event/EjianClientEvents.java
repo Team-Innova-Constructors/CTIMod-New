@@ -41,6 +41,7 @@ public class EjianClientEvents {
             return;
         }
         EjianClient.tick();
+        ClientEventHandler.updateClientRenderFlags();
     }
 
     @SubscribeEvent
@@ -84,6 +85,7 @@ public class EjianClientEvents {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         EjianClient.clear();
+        ClientEventHandler.resetClientRenderFlags();
         EnvironmentalPlayerData.reset();
         EnvironmentalHud.resetCache();
         CurseInfoHud.setCurseLevel(0);

@@ -26,55 +26,62 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
 public class FieryCircleSlashRenderer extends EntityRenderer<Projectile> {
+    private static final ResourceLocation[] FRAMES = new ResourceLocation[10];
+
+    static {
+        for (int i = 0; i < 10; i++) {
+            FRAMES[i] = Cti.getResource("textures/projectile/fiery_circle_slash/fiery_circle_slash" + (i + 1) + ".png");
+        }
+    }
 
     public FieryCircleSlashRenderer(EntityRendererProvider.Context p_174008_) {
         super(p_174008_);
     }
+
     @Override
     public void render(Projectile pEntity, float pEntityYaw, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight) {
-        if (pEntity.tickCount>=1&&pEntity.tickCount<8){
+        if (pEntity.tickCount >= 1 && pEntity.tickCount < 8) {
             Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            Player player = pEntity.getOwner() instanceof Player player1?player1:null;
-            boolean firstPerson =camera.getEntity()==player&&Minecraft.getInstance().options.getCameraType().isFirstPerson();
-            if (firstPerson){
-                ClientLevel level = Minecraft.getInstance().level;
-                if (level == null) return;
-
-                var eyeOffset = new Vec3(0,(player.getBbHeight()/2)-player.getEyeHeight(),0);
+            Player player = pEntity.getOwner() instanceof Player player1 ? player1 : null;
+            boolean firstPerson = player != null && camera.getEntity() == player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+            if (firstPerson && Minecraft.getInstance().level == null) {
+                return;
+            }
+            pPoseStack.pushPose();
+            if (firstPerson) {
+                var eyeOffset = new Vec3(0, (player.getBbHeight() / 2) - player.getEyeHeight(), 0);
                 double x = Mth.lerp(pPartialTick, pEntity.xOld, pEntity.getX());
                 double y = Mth.lerp(pPartialTick, pEntity.yOld, pEntity.getY());
                 double z = Mth.lerp(pPartialTick, pEntity.zOld, pEntity.getZ());
 
-                Vec3 finalpos;
-                finalpos = camera.getPosition().add(eyeOffset);
-                Vec3 offSet = finalpos.subtract(x,y,z);
-                pPoseStack.translate(offSet.x,offSet.y,offSet.z);
+                Vec3 finalpos = camera.getPosition().add(eyeOffset);
+                Vec3 offSet = finalpos.subtract(x, y, z);
+                pPoseStack.translate(offSet.x, offSet.y, offSet.z);
             }
 
             float scale = 4;
-            pPoseStack.pushPose();
             pPoseStack.mulPose(Vector3f.YP.rotationDegrees(pEntity.getYRot()));
             pPoseStack.mulPose(Vector3f.XP.rotationDegrees(-pEntity.getXRot()));
             PoseStack.Pose pose = pPoseStack.last();
             Matrix4f poseMatrix = pose.pose();
             Matrix3f normalMatrix = pose.normal();
-            VertexConsumer consumer =pBuffer.getBuffer(RenderUtil.brightProjectileRenderType(getTextureLocation(pEntity,pPartialTick)));
-            consumer.vertex(poseMatrix, -2*scale, -0.15f,-2*scale).color(255,255,255,255).uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
-            consumer.vertex(poseMatrix, 2*scale,-0.15f, -2*scale).color(255,255,255,255).uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
-            consumer.vertex(poseMatrix, 2*scale,-0.15f, 2*scale).color(255,255,255,255).uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
-            consumer.vertex(poseMatrix, -2*scale, -0.15f,2*scale).color(255,255,255,255).uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
+            VertexConsumer consumer = pBuffer.getBuffer(RenderUtil.brightProjectileRenderType(getTextureLocation(pEntity, pPartialTick)));
+            consumer.vertex(poseMatrix, -2 * scale, -0.15f, -2 * scale).color(255, 255, 255, 255).uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
+            consumer.vertex(poseMatrix, 2 * scale, -0.15f, -2 * scale).color(255, 255, 255, 255).uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
+            consumer.vertex(poseMatrix, 2 * scale, -0.15f, 2 * scale).color(255, 255, 255, 255).uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
+            consumer.vertex(poseMatrix, -2 * scale, -0.15f, 2 * scale).color(255, 255, 255, 255).uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatrix, 0, -1, 0).endVertex();
             pPoseStack.popPose();
         }
     }
 
     @Override
     public ResourceLocation getTextureLocation(Projectile pEntity) {
-        return getTextureLocation(pEntity,0);
+        return getTextureLocation(pEntity, 0);
     }
 
-    public ResourceLocation getTextureLocation(Projectile entity,float partialTick) {
-        int frame = Math.round( Mth.clamp((entity.tickCount+partialTick)*1.25f,1,10));
-        return Cti.getResource("textures/projectile/fiery_circle_slash/fiery_circle_slash"+frame+".png");
+    public ResourceLocation getTextureLocation(Projectile entity, float partialTick) {
+        int frame = Math.round(Mth.clamp((entity.tickCount + partialTick) * 1.25f, 1, 10));
+        return FRAMES[frame - 1];
     }
 
     protected int getSkyLightLevel(Projectile p_114509_, BlockPos p_114510_) {

@@ -137,9 +137,9 @@ public class CommonUtil {
     public static float getPlayerAttackDelay(Player player){
         float delay = player.getCurrentItemAttackStrengthDelay();
         var itemStack = player.getMainHandItem();
-        if (itemStack.getItem() instanceof IModifiable){
+        if (itemStack.getItem() instanceof IModifiable && player.hasEffect(CtiEffects.OVERHEAT.get())){
             ToolStack tool = ToolStack.from(itemStack);
-            if (player.hasEffect(CtiEffects.OVERHEAT.get())&&tool.getModifierLevel(CtiModifiers.THERMAL_THRUST.getId())>0) {
+            if (tool.getModifierLevel(CtiModifiers.THERMAL_THRUST.getId())>0) {
                 AtomicInteger elementalReleaseLv = new AtomicInteger(0);
                 player.getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap->elementalReleaseLv.set(cap.get(ElementalRelease.KEY_ELEMENTAL_RELEASE,0)));
                 delay = 20f / GenreManager.calculateElementalRelease(elementalReleaseLv.get(), (float) player.getAttributeValue(Attributes.ATTACK_SPEED), (float) (player.getAttributeValue(CtiAttributes.BURNT_ATTACK_SPEED.get())*0.8f+player.getAttributeValue(Attributes.ATTACK_SPEED)*0.2f));

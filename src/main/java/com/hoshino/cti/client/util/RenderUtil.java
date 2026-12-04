@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -23,19 +24,23 @@ import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.util.List;
+import java.util.function.Function;
 
 import static net.minecraft.client.renderer.RenderStateShard.*;
 
 public class RenderUtil {
+    private static final Function<ResourceLocation, RenderType> BRIGHT_PROJECTILE_RENDER_TYPE = Util.memoize(texture ->
+            RenderType.create("bright_projectile",
+                    DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true,
+                    RenderType.CompositeState.builder().setTextureState(new TextureStateShard(texture, false, false))
+                            .setShaderState(RENDERTYPE_TEXT_SEE_THROUGH_SHADER)
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .createCompositeState(true))
+    );
 
-    public static RenderType brightProjectileRenderType(ResourceLocation texture){
-        return RenderType.create("bright_projectile",
-                DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true,
-                RenderType.CompositeState.builder().setTextureState(new TextureStateShard(texture, false, false))
-                        .setShaderState(RENDERTYPE_TEXT_SEE_THROUGH_SHADER)
-                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .setCullState(NO_CULL)
-                        .createCompositeState(true));
+    public static RenderType brightProjectileRenderType(ResourceLocation texture) {
+        return BRIGHT_PROJECTILE_RENDER_TYPE.apply(texture);
     }
 
     public static final RenderType END_SKY = RenderType.create("cti_end_sky", DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS,

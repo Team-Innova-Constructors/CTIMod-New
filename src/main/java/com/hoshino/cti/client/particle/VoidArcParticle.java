@@ -76,8 +76,8 @@ public class VoidArcParticle extends Particle {
             if (percRadius > 0) {
                 var poseStack = new PoseStack();
                 poseStack.translate(pos.x,pos.y,pos.z);
-                RenderUtil.drawFoldedPipe(bufferSource.getBuffer(END_SKY),poseStack, nodes , percRadius * 0.25, 0xFFFFFFFF, 3);
-                bufferSource.endBatch();
+                RenderUtil.drawFoldedPipe(bufferSource.getBuffer(END_SKY), poseStack, nodes, percRadius * 0.25, 0xFFFFFFFF, 3);
+                bufferSource.endBatch(END_SKY);
             }
         }
     }

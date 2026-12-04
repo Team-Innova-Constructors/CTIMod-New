@@ -18,7 +18,7 @@ public abstract class ShulkerBulletMixin extends Projectile {
 
     @Inject(method = "tick",at = @At("HEAD"), cancellable = true)
     private void tick(CallbackInfo ci){
-        if(this.tickCount>400){
+        if (!this.level.isClientSide && this.tickCount > 400) {
             this.discard();
             ci.cancel();
         }

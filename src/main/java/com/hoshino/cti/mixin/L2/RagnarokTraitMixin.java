@@ -44,15 +44,7 @@ public abstract class RagnarokTraitMixin {
                 ci.cancel();
                 return;
             }
-            if (attacker instanceof Mob mob) {
-                LazyOptional<MobTraitCap> optional = mob.getCapability(MobTraitCap.CAPABILITY);
-                if (optional.resolve().isPresent()) {
-                    MobTraitCap cap = optional.resolve().get();
-                    var traitLevel = cap.getTraitLevel(LHTraits.RAGNAROK.get());
-                    checkAndGiveData(player, traitLevel);
-                }
-            }
-            if(EntityUtil.hasAlGlass(attacker)){
+            if (EntityUtil.hasAlGlass(attacker)) {
                 ci.cancel();
                 return;
             }
@@ -67,9 +59,19 @@ public abstract class RagnarokTraitMixin {
             }
             if (GetModifierLevel.equipHasModifierLevel(target, new ModifierId("cti:shadow_of_vigrid"))) {
                 ci.cancel();
+                return;
             }
             if (player.getItemBySlot(EquipmentSlot.HEAD).is(MekanismItems.MEKASUIT_HELMET.get()) || player.getItemBySlot(EquipmentSlot.CHEST).is(MekanismItems.MEKASUIT_BODYARMOR.get()) || player.getItemBySlot(EquipmentSlot.LEGS).is(MekanismItems.MEKASUIT_PANTS.get()) || player.getItemBySlot(EquipmentSlot.FEET).is(MekanismItems.MEKASUIT_BOOTS.get())) {
                 ci.cancel();
+                return;
+            }
+            if (!player.level.isClientSide && attacker instanceof Mob mob) {
+                LazyOptional<MobTraitCap> optional = mob.getCapability(MobTraitCap.CAPABILITY);
+                if (optional.resolve().isPresent()) {
+                    MobTraitCap cap = optional.resolve().get();
+                    var traitLevel = cap.getTraitLevel(LHTraits.RAGNAROK.get());
+                    checkAndGiveData(player, traitLevel);
+                }
             }
         }
     }

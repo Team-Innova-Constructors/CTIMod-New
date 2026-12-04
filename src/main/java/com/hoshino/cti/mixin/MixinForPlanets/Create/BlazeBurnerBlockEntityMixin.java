@@ -21,10 +21,14 @@ public class BlazeBurnerBlockEntityMixin {
     public void tick(CallbackInfo ci) {
         BlazeBurnerBlockEntity entity = (BlazeBurnerBlockEntity) (Object) this;
         Level level = entity.getLevel();
-        if (level != null && entity.getActiveFuel() != BlazeBurnerBlockEntity.FuelType.SPECIAL) {
+        if (level != null && !level.isClientSide && entity.getActiveFuel() != BlazeBurnerBlockEntity.FuelType.SPECIAL) {
             if (level.dimension().equals(DimensionConstants.INFERNAL)) {
+                boolean needsUpdate = activeFuel != BlazeBurnerBlockEntity.FuelType.NORMAL;
                 activeFuel = BlazeBurnerBlockEntity.FuelType.NORMAL;
                 remainingBurnTime = 20;
+                if (needsUpdate) {
+                    entity.updateBlockState();
+                }
             }
         }
     }

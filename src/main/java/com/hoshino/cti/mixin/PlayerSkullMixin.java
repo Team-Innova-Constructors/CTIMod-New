@@ -23,17 +23,16 @@ public class PlayerSkullMixin extends StandingAndWallBlockItem {
     public PlayerSkullMixin(Block p_43248_, Block p_43249_, Properties p_43250_) {
         super(p_43248_, p_43249_, p_43250_);
     }
-    @Unique
     @Override
     public int getUseDuration(ItemStack p_41454_) {
         return 200;
     }
-    @Unique
+
     @Override
     public UseAnim getUseAnimation(ItemStack p_41452_) {
         return UseAnim.EAT;
     }
-    @Unique
+
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         var player = context.getPlayer();
@@ -52,8 +51,10 @@ public class PlayerSkullMixin extends StandingAndWallBlockItem {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
-        living.addEffect(new MobEffectInstance(MobEffects.LEVITATION,1000,0));
-        stack.shrink(1);
+        if (!level.isClientSide) {
+            living.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 1000, 0));
+            stack.shrink(1);
+        }
         return stack;
     }
 }

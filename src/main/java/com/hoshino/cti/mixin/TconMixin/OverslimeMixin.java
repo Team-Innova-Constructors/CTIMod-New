@@ -27,14 +27,15 @@ public abstract class OverslimeMixin extends DurabilityShieldModifier {
         return Integer.MAX_VALUE;
     }
 
-    @Inject(at = @At(value = "TAIL"),method = "addOverslime")
-    private void onOverslimeChange(IToolStackView tool, ModifierEntry entry, int amount, CallbackInfo ci){
-        var current = getShield(tool);
-        var max = getShieldCapacity(tool,entry);
-        var actualAmount = Mth.clamp(amount,-current,max);
-        if (actualAmount<0&&tool.getModifierLevel(CtiModifiers.OVER_AETHERIC.getId())>0) {
-            var data = tool.getPersistentData();
-            data.putInt(OverAetheric.KEY_CHARGE,data.getInt(OverAetheric.KEY_CHARGE)-16*actualAmount);
+    @Inject(at = @At(value = "HEAD"), method = "addOverslime")
+    private void onOverslimeChange(IToolStackView tool, ModifierEntry entry, int amount, CallbackInfo ci) {
+        if (amount < 0 && tool.getModifierLevel(CtiModifiers.OVER_AETHERIC.getId()) > 0) {
+            int current = getShield(tool);
+            int deducted = Math.min(current, -amount);
+            if (deducted > 0) {
+                var data = tool.getPersistentData();
+                data.putInt(OverAetheric.KEY_CHARGE, data.getInt(OverAetheric.KEY_CHARGE) + 16 * deducted);
+            }
         }
     }
 }

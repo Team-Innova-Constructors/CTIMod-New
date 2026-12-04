@@ -69,10 +69,12 @@ public abstract class BossSpawnerBlockEntityMixin<T extends Mob> extends BlockEn
                             var modifier = new AttributeModifier(uuid, attributeInstance.getAttribute().getDescriptionId(), 0.5f, AttributeModifier.Operation.MULTIPLY_TOTAL);
                             attributeInstance.addPermanentModifier(modifier);
                         });
+                        myCreature.setHealth(myCreature.getMaxHealth());
                     }
                 }
             }
         }
+        myCreature.setPersistenceRequired();
         return accessor.addFreshEntity(myCreature);
     }
 }

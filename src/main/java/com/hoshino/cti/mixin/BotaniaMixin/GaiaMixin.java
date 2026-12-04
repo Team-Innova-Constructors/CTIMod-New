@@ -37,6 +37,7 @@ public abstract class GaiaMixin extends Mob {
 
     @Inject(method = "m_6667_", at = @At("HEAD"), remap = false)
     private void setKiller(DamageSource source, CallbackInfo ci) {
+        if (this.level.isClientSide) return;
         var entity = source.getEntity();
         if (entity instanceof Player player) {
             if(!playersWhoAttacked.contains(player.getUUID())){
@@ -50,6 +51,7 @@ public abstract class GaiaMixin extends Mob {
     }
     @Inject(method = "m_6469_", at = @At("HEAD"), remap = false)
     private void setPlayersWhoAttacked(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (this.level.isClientSide) return;
         var entity = source.getEntity();
         if (entity instanceof Player player) {
             if(!playersWhoAttacked.contains(player.getUUID())){

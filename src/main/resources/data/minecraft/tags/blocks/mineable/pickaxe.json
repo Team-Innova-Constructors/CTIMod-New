@@ -13,6 +13,12 @@
     "cti:hepatizon_casting_basin",
     "cti:hepatizon_casting_table",
     "cti:hepatizon_faucet",
-    "cti:advanced_alloyer"
+    "cti:advanced_alloyer",
+    "cti:constrained_silicated_drain",
+    "cti:electrolyser_cathode_controller",
+    "cti:electrolyser_anode_controller",
+    "cti:silicated_electron_port",
+    "cti:silicated_energy_storage",
+    "cti:reinforced_silicated_energy_storage"
   ]
 }

@@ -103,7 +103,7 @@
   "tooltip.cti.zirconium_alloy_casting": "温度越低，冷却越快，但是处理配方时会释放更多热而剧烈升温。",
   "tooltip.cti.zirconium_alloy_casting2": "温度小于250℃时，每下降25℃增加1x冷却速度，小于-50℃时，每下降1℃增加2x冷却速度。",
   "tooltip.cti.zirconium_alloy_casting3": "会主动将输出弹射到下方的容器。",
-  "tooltip.cti.silicated_brick": "构造精炼炉的建材",
+  "tooltip.cti.silicated_brick": "构造一些高级炉子的建材",
   "tooltip.cti.soul_forge_controller": "熔魂炉的控制器，这种炉子专为实体熔炼而生。仅能在气动温度<100℃时工作，25℃以下获得产量增幅，抽真空后产量翻倍。",
   "tooltip.cti.soul_brick_heat_conductor": "熔魂炉顶部的组件，用于冷却产物从而提高熔炼产出。与热源/冷源方块热交换时不会转化方块。",
   "tooltip.cti.soul_valve": "熔魂炉的压缩空气通路，将其抽真空以提高熔炼产量。",
@@ -1782,10 +1782,10 @@
   "gui.cti.electrolyser_anode": "电解炉(阳极池)",
   "gui.cti.tooltip.energy": "能量: %s / %s FE",
   "gui.cti.tooltip.destroy_electrode": "取出将销毁电极",
-   "gui.cti.jei.electrons": "电荷:",
-   "gui.cti.jei.energy": "能量消耗: %s FE",
+  "gui.cti.jei.electrons": "电荷:",
+  "gui.cti.jei.energy": "能量消耗: %s FE",
 
-   "block.cti.constrained_silicated_drain": "约束硅碳排液孔",
-   "tooltip.cti.constrained_silicated_drain": "可限制存入炉内流体总量的排液孔，右键打开界面设置阈值。",
-   "gui.cti.constrained_drain_hint": "通过该排液孔存入流体时，所存储流体的量不会超过阈值(mB)"
+  "block.cti.constrained_silicated_drain": "约束硅碳排液孔",
+  "tooltip.cti.constrained_silicated_drain": "可限制存入炉内流体量的排液孔，右键在GUI中设置阈值。",
+  "gui.cti.constrained_drain_hint": "通过该排液孔存入流体时，所存储流体的量不会超过阈值(mB)"
 }

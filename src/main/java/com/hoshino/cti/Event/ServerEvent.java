@@ -3,11 +3,18 @@ package com.hoshino.cti.Event;
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.Entity.Projectiles.MeteorEntity;
 import com.hoshino.cti.Event.ModEvents.MeteorSpawnEvent;
+import com.hoshino.cti.Modifier.StarDragonHit;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import com.hoshino.cti.content.entityTicker.tickers.Ejian;
+import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
+import com.hoshino.cti.library.modifier.OxygenS;
+import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.DimensionConstants;
 import com.xiaoyue.tinkers_ingenuity.content.basic.entity.projectile.ShurikenEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
@@ -25,6 +32,7 @@ import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -41,9 +49,26 @@ import thelm.packagedexcrafting.block.entity.EliteCrafterBlockEntity;
 import thelm.packagedexcrafting.block.entity.UltimateCrafterBlockEntity;
 
 import java.util.Random;
+import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = Cti.MOD_ID)
 public class ServerEvent {
+    private static final String[] END_PORTAL_PERSISTED_KEYS = {
+            "cti_tickers",
+            "cti_player_tickers",
+            "pain_time",
+            Ejian.KEY_END,
+            "isFlyBeforeWarp",
+            "isMayFlyBeforeWarp",
+            "corrosion_cost_armor",
+            "knly_cost_health",
+            "ragnarok_cost_health",
+            EnvironmentalHandler.IONIZE_AMOUNT,
+            EnvironmentalHandler.SCORCH_AMOUNT,
+            EnvironmentalHandler.FROZEN_AMOUNT,
+            EnvironmentalHandler.PRESSURE_AMOUNT
+    };
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLightningStrikeEntity(EntityStruckByLightningEvent event){
         LightningBolt bolt = event.getLightning();
@@ -63,9 +88,48 @@ public class ServerEvent {
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         Entity entity = event.getEntity();
         if (!event.getLevel().isClientSide()) {
-            EntityTickerManager.save(entity);
-            EntityTickerManager.TICKER_MAP.remove(entity.getUUID());
+            UUID uuid = entity.getUUID();
+            if (entity instanceof Player || entity.getRemovalReason() == null || entity.getRemovalReason().shouldSave()) {
+                EntityTickerManager.save(entity);
+            }
+            EntityTickerManager.TICKER_MAP.remove(uuid);
+            EntityTickerManager.PLAYER_SPECIFIC_TICKER_MAP.remove(uuid);
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerClone(PlayerEvent.Clone event) {
+        Player newPlayer = event.getEntity();
+        if (newPlayer.level.isClientSide) return;
+        UUID uuid = newPlayer.getUUID();
+        EnvironmentalHandler.clearSyncCache(uuid);
+        if (event.isWasDeath()) {
+            OxygenS.OXYGEN_TICK_MAP.remove(uuid);
+            StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
+            return;
+        }
+        CompoundTag oldData = ((EntityAccessor) event.getOriginal()).cti$getRawPersistentData();
+        if (oldData == null) return;
+        CompoundTag newData = newPlayer.getPersistentData();
+        for (String key : END_PORTAL_PERSISTED_KEYS) {
+            Tag tag = oldData.get(key);
+            if (tag != null) {
+                newData.put(key, tag.copy());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        EnvironmentalHandler.clearSyncCache(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID uuid = event.getEntity().getUUID();
+        OxygenS.OXYGEN_TICK_MAP.remove(uuid);
+        StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
+        EnvironmentalHandler.clearSyncCache(uuid);
     }
 
     @SubscribeEvent
@@ -82,6 +146,7 @@ public class ServerEvent {
     }
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         if (event.player.getLevel() instanceof ServerLevel level ) {
             Player player = event.player;
             if (level.dimension().equals(DimensionConstants.MOON) && level.getGameTime() % 2000 == 0)

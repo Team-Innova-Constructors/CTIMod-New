@@ -64,4 +64,15 @@ public class EnvironmentalPlayerData {
     public static double getPressureBuild() {
         return PRESSURE_BUILD;
     }
+
+    public static void reset() {
+        PLAYER_IONIZE = 0f;
+        IONIZE_BUILD = 0d;
+        SCORCH = 0f;
+        SCORCH_BUILD = 0d;
+        FROZEN = 0f;
+        FROZEN_BUILD = 0d;
+        PRESSURE = 0f;
+        PRESSURE_BUILD = 0d;
+    }
 }

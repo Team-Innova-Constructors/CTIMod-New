@@ -14,11 +14,10 @@ public class Oracle extends EntityTicker {
     }
     @Override
     public boolean tick(int duration, int level, Entity entity) {
-        if (entity instanceof LivingEntity living){
-            for (MobEffect effect: List.copyOf( living.activeEffects.keySet())){
-                if (effect.getCategory()== MobEffectCategory.BENEFICIAL){
-                    living.onEffectRemoved(living.activeEffects.get(effect));
-                    living.activeEffects.remove(effect);
+        if (entity instanceof LivingEntity living && !living.level.isClientSide) {
+            for (MobEffect effect : List.copyOf(living.getActiveEffectsMap().keySet())) {
+                if (effect.getCategory() == MobEffectCategory.BENEFICIAL) {
+                    living.removeEffect(effect);
                 }
             }
         }

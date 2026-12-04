@@ -18,14 +18,17 @@ public class WarpEngineTicker extends EntityTicker {
 
     @Override
     public void onTickerStart(int duration, int level, Entity entity) {
-        if (entity instanceof Player player){
+        if (entity instanceof ServerPlayer player) {
             var data = player.getPersistentData();
-            data.putBoolean("isFlyBeforeWarp",player.getAbilities().flying);
-            data.putBoolean("isMayFlyBeforeWarp",player.getAbilities().mayfly);
+            if (!data.contains("isMayFlyBeforeWarp")) {
+                data.putBoolean("isFlyBeforeWarp", player.getAbilities().flying);
+                data.putBoolean("isMayFlyBeforeWarp", player.getAbilities().mayfly);
+            }
             player.getAbilities().flying = true;
             player.getAbilities().mayfly = true;
+            player.onUpdateAbilities();
             player.setNoGravity(true);
-            player.level.playSound(null,player,SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS,1,1);
+            player.level.playSound(null, player, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1, 1);
         }
     }
 
@@ -33,15 +36,21 @@ public class WarpEngineTicker extends EntityTicker {
     public void onTickerEnd(int level, Entity entity) {
         if (entity instanceof ServerPlayer player) {
             var data = player.getPersistentData();
-            player.getAbilities().mayfly = data.getBoolean("isMayFlyBeforeWarp");
-            player.getAbilities().flying = data.getBoolean("isFlyBeforeWarp");
+            if (data.contains("isMayFlyBeforeWarp")) {
+                player.getAbilities().mayfly = data.getBoolean("isMayFlyBeforeWarp");
+                player.getAbilities().flying = data.getBoolean("isFlyBeforeWarp");
+                data.remove("isMayFlyBeforeWarp");
+                data.remove("isFlyBeforeWarp");
+            } else if (!player.isCreative() && !player.isSpectator()) {
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+            }
+            player.onUpdateAbilities();
             player.setNoGravity(false);
             player.noPhysics = false;
-            data.remove("isMayFlyBeforeWarp");
-            data.remove("isFlyBeforeWarp");
-            player.setDeltaMovement(player.getLookAngle().scale(level*2));
-            CtiPacketHandler.sendToPlayer(new PSyncPlayerMovementS2C(player.getDeltaMovement(),player.position()),player);
-            player.level.playSound(null,player,SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS,1,1);
+            player.setDeltaMovement(player.getLookAngle().scale(level * 2));
+            CtiPacketHandler.sendToPlayer(new PSyncPlayerMovementS2C(player.getDeltaMovement(), player.position()), player);
+            player.level.playSound(null, player, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1, 1);
         }
     }
 

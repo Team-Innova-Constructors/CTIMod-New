@@ -14,7 +14,6 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class ReactorNeutronCollectorScreen extends AbstractContainerScreen<ReactorNeutronCollectorMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("cti:textures/gui/machine/gui_neutron_collector.png");
-    public static Font font = Minecraft.getInstance().font;
 
     public ReactorNeutronCollectorScreen(ReactorNeutronCollectorMenu menu, Inventory inventory, Component component) {
         super(menu, inventory, component);
@@ -27,7 +26,7 @@ public class ReactorNeutronCollectorScreen extends AbstractContainerScreen<React
 
     @Override
     protected void renderBg(PoseStack poseStack, float v, int i, int i1) {
-        RenderSystem.setShader(GameRenderer::getPositionShader);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.setShaderTexture(0, TEXTURE);
         int x = (width - imageWidth) / 2;

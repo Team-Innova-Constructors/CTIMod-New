@@ -424,7 +424,7 @@ public class RecipeMap {
     private static void addReactiveFlowerRecipe(String itemId, int value, ReactiveFLowerBE.ElementalType type){
         REACTIVE_FLOWER_RECIPE_HASH_MAP.put(itemFromId(itemId),createReactiveFlowerRecipe(itemId,value,type));
     }
-    public static HashMap<Item,ReactiveFlowerRecipe> getReactiveFlowerRecipes(){
+    public static synchronized HashMap<Item,ReactiveFlowerRecipe> getReactiveFlowerRecipes(){
         if (REACTIVE_FLOWER_RECIPE_HASH_MAP.isEmpty()){
             REACTIVE_FLOWER_RECIPE_HASH_MAP.put(Items.BLAZE_POWDER,
                     createReactiveFlowerRecipe("minecraft:blaze_powder",2000, ReactiveFLowerBE.ElementalType.BLAZE));
@@ -438,7 +438,7 @@ public class RecipeMap {
                     createReactiveFlowerRecipe("thermal:blitz_rod",6000, ReactiveFLowerBE.ElementalType.AERIAL));
             REACTIVE_FLOWER_RECIPE_HASH_MAP.put(itemFromId("thermal:basalz_powder"),
                     createReactiveFlowerRecipe("thermal:basalz_powder",2000, ReactiveFLowerBE.ElementalType.EARTH));
-            REACTIVE_FLOWER_RECIPE_HASH_MAP.put(itemFromId("thermal:basalz_powder"),
+            REACTIVE_FLOWER_RECIPE_HASH_MAP.put(itemFromId("thermal:basalz_rod"),
                     createReactiveFlowerRecipe("thermal:basalz_rod",6000, ReactiveFLowerBE.ElementalType.EARTH));
             REACTIVE_FLOWER_RECIPE_HASH_MAP.put(itemFromId("thermal:blizz_powder"),
                     createReactiveFlowerRecipe("thermal:blizz_powder",2000, ReactiveFLowerBE.ElementalType.ICE));
@@ -487,7 +487,7 @@ public class RecipeMap {
         PLATE_SMASH_RECIPE_HASH_MAP.put(itemFromId(itemId),createPlateSmashRecipe(itemId,outputItem));
     }
 
-    public static HashMap<Item,PlateSmashRecipe> getPlateSmashRecipes(){
+    public static synchronized HashMap<Item,PlateSmashRecipe> getPlateSmashRecipes(){
         if (PLATE_SMASH_RECIPE_HASH_MAP.isEmpty()){
             List.of("tin","nickel","silver","electrum","invar","bronze","lead","constantan","signalum","lumium","enderium").forEach(str->
                     addPlateSmashRecipe("thermal:"+str+"_block","thermal:"+str+"_plate"));
@@ -505,9 +505,9 @@ public class RecipeMap {
         return new PlateSmashRecipe(Cti.getResource("tool_circuit_cut_"+itemLocation.getNamespace()+"_"+itemLocation.getPath()),itemFromId(outputItem),itemFromId(itemId));
     }
     private static void addCircuitCuttingRecipe(String itemId, String outputItem){
-        CIRCUIT_CUTTING_RECIPE.put(itemFromId(itemId),createPlateSmashRecipe(itemId,outputItem));
+        CIRCUIT_CUTTING_RECIPE.put(itemFromId(itemId),createCircuitCuttingRecipe(itemId,outputItem));
     }
-    public static HashMap<Item,PlateSmashRecipe> getCircuitCuttingRecipes(){
+    public static synchronized HashMap<Item,PlateSmashRecipe> getCircuitCuttingRecipes(){
         if (CIRCUIT_CUTTING_RECIPE.isEmpty()){
             addCircuitCuttingRecipe("kubejs:silicon_block","ae2:printed_silicon");
             addCircuitCuttingRecipe("kubejs:dense_certus_block","ae2:printed_calculation_processor");

@@ -39,44 +39,45 @@ public class ValkyrieBless extends EtSTBaseModifier implements PlasmaExplosionHi
         return 125;
     }
 
-    public static boolean b1 = false;
+    private static final ThreadLocal<Boolean> IN_SLASH_OR_EXPLOSION = ThreadLocal.withInitial(() -> false);
 
     @Override
     public void beforePlasmaSlashHit(ToolStack tool, LivingEntity target, PlasmaSlashEntity slash, boolean isCritical) {
-        b1 = true;
+        IN_SLASH_OR_EXPLOSION.set(true);
     }
 
     @Override
     public void afterPlasmaSlashHit(ToolStack tool, LivingEntity target, PlasmaSlashEntity slash, boolean isCritical, float slashDamage) {
-        b1 = false;
+        IN_SLASH_OR_EXPLOSION.remove();
     }
+
     @Override
     public void beforePlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
-        b1 = true;
+        IN_SLASH_OR_EXPLOSION.set(true);
     }
 
     @Override
     public void afterPlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
-        b1 = false;
+        IN_SLASH_OR_EXPLOSION.remove();
     }
 
     @Override
     public float onGetMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage) {
-        if (context.isFullyCharged()&&context.getTarget() instanceof LivingEntity) {
+        if (!context.getAttacker().level.isClientSide && context.isFullyCharged() && context.getTarget() instanceof LivingEntity) {
             Entity entity = context.getTarget();
             entity.invulnerableTime = 0;
             entity.hurt(RANDOM.nextBoolean() ? AetherDamageTypes.cloudCrystal(context.getAttacker(), context.getAttacker()) : AetherDamageTypes.thunderCrystal(context.getAttacker(), context.getAttacker()), damage * 0.2f * modifier.getLevel());
             entity.invulnerableTime = 0;
-            if (!context.isExtraAttack()||(b1&&RANDOM.nextFloat()<=0.3)) {
+            if (!context.isExtraAttack() || (IN_SLASH_OR_EXPLOSION.get() && RANDOM.nextFloat() <= 0.3)) {
                 LightningBolt bolt = new LightningBolt(EntityType.LIGHTNING_BOLT, entity.level);
                 bolt.setPos(entity.position());
                 bolt.setCause(context.getAttacker() instanceof ServerPlayer player ? player : null);
                 bolt.setDamage(damage * 0.3f);
                 bolt.addTag("valkyrie");
                 entity.level.addFreshEntity(bolt);
-                b1 =false;
+                IN_SLASH_OR_EXPLOSION.remove();
             } else {
-                DamageSource source = new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId,context.getAttacker()).bypassArmor();
+                DamageSource source = new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId, context.getAttacker()).bypassArmor();
                 entity.invulnerableTime = 0;
                 entity.hurt(source, damage * 0.5f * modifier.getLevel());
                 entity.invulnerableTime = 0;
@@ -88,7 +89,7 @@ public class ValkyrieBless extends EtSTBaseModifier implements PlasmaExplosionHi
 
     @Override
     public boolean modifierOnProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
-        if (target!=null&&attacker!=null&&projectile instanceof AbstractArrow arrow) {
+        if (target != null && !target.level.isClientSide && attacker != null && projectile instanceof AbstractArrow arrow) {
             target.invulnerableTime = 0;
             target.hurt(RANDOM.nextBoolean() ? AetherDamageTypes.cloudCrystal(attacker, attacker) : AetherDamageTypes.thunderCrystal(attacker, attacker), (float) (arrow.getBaseDamage()*arrow.getDeltaMovement().length() * 0.2f * modifier.getLevel()));
             target.invulnerableTime = 0;

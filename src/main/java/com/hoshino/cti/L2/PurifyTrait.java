@@ -67,6 +67,7 @@ public class PurifyTrait extends LegendaryTrait {
 
     @Override
     public void tick(@NotNull LivingEntity living, int level) {
+        if (living.level.isClientSide) return;
         if (!(living instanceof Mob mob)) return;
         if (mob.tickCount % 3 != 0) return;
         var target = mob.getTarget();

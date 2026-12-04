@@ -53,9 +53,9 @@ import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SlimeCanItem extends ModifiableItem{
     public static final ModifiableToolDefinitionData SLIME_CAN_DATA = new ModifiableToolDefinitionData(){
@@ -66,7 +66,7 @@ public class SlimeCanItem extends ModifiableItem{
             builder.addModule(ToolSlotsModule.builder().slots(SlotType.ABILITY,1).slots(SlotType.UPGRADE,3).build());
         }
     };
-    public static final Map<Item,Integer> OVERSLIME_VALUES = new HashMap<>();
+    public static final Map<Item,Integer> OVERSLIME_VALUES = new ConcurrentHashMap<>();
     public static Map<Item,Integer> getOverslimeValues(Level level){
         if (OVERSLIME_VALUES.isEmpty())
             initOverslimeValues(level);
@@ -74,7 +74,8 @@ public class SlimeCanItem extends ModifiableItem{
     }
 
 
-    public static void initOverslimeValues(Level level){
+    public static synchronized void initOverslimeValues(Level level){
+        if (!OVERSLIME_VALUES.isEmpty()) return;
         level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.TINKER_STATION.get()).stream().filter(recipe->recipe instanceof OverslimeModifierRecipe)
                 .forEach(recipe->{
                     var osr = (OverslimeModifierRecipe)recipe;
@@ -148,12 +149,13 @@ public class SlimeCanItem extends ModifiableItem{
     }
 
     public static void tick(SlotContext slotContext, ItemStack stack){
-        var slimeCan = ToolStack.from(stack);
         var holder = slotContext.entity();
         var level = holder.level;
+        if (level.isClientSide) return;
+        var slimeCan = ToolStack.from(stack);
         for (ModifierEntry modifier:slimeCan.getModifierList()){
             if (modifier.getModifier()==CtiModifiers.REPLACED_OVERGROWTH.get()){
-                if (!level.isClientSide && holder.tickCount % Math.max(10,40-(modifier.getLevel()*10)) == 0) {
+                if (holder.tickCount % Math.max(10,40-(modifier.getLevel()*10)) == 0) {
                     OverslimeModifier overslime = TinkerModifiers.overslime.get();
                     ModifierEntry entry = slimeCan.getModifier(TinkerModifiers.overslime.getId());
                     if (entry.getLevel() > 0 && overslime.getShield(slimeCan) < overslime.getShieldCapacity(slimeCan, entry)) {
@@ -175,7 +177,7 @@ public class SlimeCanItem extends ModifiableItem{
                     ResourceKey<Level> key = ResourceKey.create(Registry.DIMENSION_REGISTRY, ResourceLocation.of(slimeCan.getPersistentData().getString(DistancedOverfill.KEY_DIM), ':'));
                     if (level.getServer() != null) {
                         Level targetLevel = level.getServer().getLevel(key);
-                        if (targetLevel != null) {
+                        if (targetLevel != null && targetLevel.isLoaded(blockPos)) {
                             var blockEntity = targetLevel.getBlockEntity(blockPos);
                             if (blockEntity != null) {
                                 var optional = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER);

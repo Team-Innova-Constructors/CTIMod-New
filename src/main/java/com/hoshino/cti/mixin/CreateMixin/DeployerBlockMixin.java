@@ -28,44 +28,56 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-@Mixin(value = DeployerBlock.class,remap = false)
+@Mixin(value = DeployerBlock.class, remap = false)
 public class DeployerBlockMixin {
     @Unique
-    private Player cti$cachedPlayer;
+    private static final ThreadLocal<Player> cti$CACHED_PLAYER = new ThreadLocal<>();
     @Unique
-    private InteractionHand cti$cachedHand;
-    @Inject(method = "m_6227_",at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/deployer/DeployerBlock;withBlockEntityDo(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Ljava/util/function/Consumer;)V",shift = At.Shift.BEFORE),locals = LocalCapture.CAPTURE_FAILHARD)
-    private void onItemTransfer(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir, ItemStack heldByPlayer, IPlacementHelper placementHelper, Vec3 normal, Vec3 location){
-        cti$cachedHand = handIn;
-        cti$cachedPlayer = player;
+    private static final ThreadLocal<InteractionHand> cti$CACHED_HAND = new ThreadLocal<>();
+
+    @Inject(method = "m_6227_", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/deployer/DeployerBlock;withBlockEntityDo(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Ljava/util/function/Consumer;)V", shift = At.Shift.BEFORE), locals = LocalCapture.CAPTURE_FAILHARD)
+    private void onItemTransfer(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir, ItemStack heldByPlayer, IPlacementHelper placementHelper, Vec3 normal, Vec3 location) {
+        cti$CACHED_HAND.set(handIn);
+        cti$CACHED_PLAYER.set(player);
     }
 
-    @ModifyArg(method = "m_6227_",at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/deployer/DeployerBlock;withBlockEntityDo(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Ljava/util/function/Consumer;)V"),index = 2)
-    private Consumer<DeployerBlockEntity> delayItemTransfer(Consumer<DeployerBlockEntity> par3){
-        return be->{
-            if (be.getPlayer()!=null&&cti$cachedPlayer!=null&&cti$cachedHand!=null) {
-                ItemStack heldItem = cti$cachedPlayer.getItemInHand(cti$cachedHand);
-                boolean wasEmptyHanded = heldItem.isEmpty();
+    @Inject(method = "m_6227_", at = @At("RETURN"))
+    private void cti$clearCachedContext(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
+        cti$CACHED_HAND.remove();
+        cti$CACHED_PLAYER.remove();
+    }
 
-                ItemStack mainItemStack = ((IDeployerBlockEntityMixin)be).cti$getHeldItem();
-                if (!mainItemStack.isEmpty()) {
-                    cti$cachedPlayer.setItemInHand(cti$cachedHand, mainItemStack);
-                    ((IDeployerBlockEntityMixin)be).cti$setHeldItem(ItemStack.EMPTY);
-                    if (be.getLevel() != null) {
-                        be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f,
-                                1f + Create.RANDOM.nextFloat());
+    @ModifyArg(method = "m_6227_", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/deployer/DeployerBlock;withBlockEntityDo(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Ljava/util/function/Consumer;)V"), index = 2)
+    private Consumer<DeployerBlockEntity> delayItemTransfer(Consumer<DeployerBlockEntity> par3) {
+        return be -> {
+            try {
+                Player cachedPlayer = cti$CACHED_PLAYER.get();
+                InteractionHand cachedHand = cti$CACHED_HAND.get();
+                if (be.getPlayer() != null && cachedPlayer != null && cachedHand != null) {
+                    ItemStack heldItem = cachedPlayer.getItemInHand(cachedHand);
+                    boolean wasEmptyHanded = heldItem.isEmpty();
+
+                    ItemStack mainItemStack = ((IDeployerBlockEntityMixin) be).cti$getHeldItem();
+                    if (!mainItemStack.isEmpty()) {
+                        cachedPlayer.setItemInHand(cachedHand, mainItemStack);
+                        ((IDeployerBlockEntityMixin) be).cti$setHeldItem(ItemStack.EMPTY);
+                        if (be.getLevel() != null) {
+                            be.getLevel().playSound(null, be.getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f,
+                                    1f + Create.RANDOM.nextFloat());
+                        }
+                    } else {
+                        cachedPlayer.setItemInHand(cachedHand, ItemStack.EMPTY);
                     }
-                } else {
-                    cti$cachedPlayer.setItemInHand(cti$cachedHand, ItemStack.EMPTY);
+                    if (!wasEmptyHanded) {
+                        ((IDeployerBlockEntityMixin) be).cti$setHeldItem(heldItem);
+                        AllSoundEvents.DEPOT_SLIDE.playOnServer(be.getLevel(), be.getBlockPos());
+                    }
                 }
-                if (!wasEmptyHanded) {
-                    ((IDeployerBlockEntityMixin)be).cti$setHeldItem(heldItem);
-                    AllSoundEvents.DEPOT_SLIDE.playOnServer(be.getLevel(), be.getBlockPos());
-                }
+                be.notifyUpdate();
+            } finally {
+                cti$CACHED_HAND.remove();
+                cti$CACHED_PLAYER.remove();
             }
-            be.notifyUpdate();
-            cti$cachedHand = null;
-            cti$cachedPlayer = null;
         };
     }
 }

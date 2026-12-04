@@ -2,6 +2,7 @@ package com.hoshino.cti.Blocks.BlockEntity.tinker;
 
 import com.google.common.util.concurrent.AtomicDouble;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.recipe.ctiRecipes;
 import com.hoshino.cti.register.CtiBlockEntityType;
 import me.desht.pneumaticcraft.api.PNCCapabilities;
 import me.desht.pneumaticcraft.api.pressure.PressureTier;
@@ -13,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +32,7 @@ import slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ISmelteryTankHandler;
 import slimeknights.tconstruct.smeltery.block.entity.tank.SmelteryTank;
 
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 public class AlloyCentrifugeEntity extends BlockEntity {
@@ -42,6 +45,15 @@ public class AlloyCentrifugeEntity extends BlockEntity {
 
     protected static Map<Fluid,AlloyRecipe> recipeMap = new HashMap<>();
     protected static Map<AlloyRecipe,List<FluidStack>> outputMap = new HashMap<>();
+    private static long cachedReloadVersion = -1L;
+    private static WeakReference<RecipeManager> cachedRecipeManager = new WeakReference<>(null);
+
+    public static void clearCache() {
+        cachedReloadVersion = -1L;
+        cachedRecipeManager = new WeakReference<>(null);
+        recipeMap.clear();
+        outputMap.clear();
+    }
 
     private final LazyOptional<IAirHandlerMachine> airHandler;
 
@@ -122,8 +134,14 @@ public class AlloyCentrifugeEntity extends BlockEntity {
         if (level.getGameTime() % Math.max(2, 12 - (int) entity.machineAirHandler.getPressure()) != 0) {
             return;
         }
-        if (recipeMap.isEmpty()||outputMap.isEmpty()){
-            level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.ALLOYING.get()).forEach(alloyRecipe -> {
+        long reloadVersion = ctiRecipes.getReloadVersion();
+        RecipeManager manager = level.getRecipeManager();
+        if (cachedReloadVersion != reloadVersion || cachedRecipeManager.get() != manager) {
+            cachedReloadVersion = reloadVersion;
+            cachedRecipeManager = new WeakReference<>(manager);
+            recipeMap.clear();
+            outputMap.clear();
+            manager.getAllRecipesFor(TinkerRecipeTypes.ALLOYING.get()).forEach(alloyRecipe -> {
                 var fluidStack = alloyRecipe.getOutput();
                 var fluid = fluidStack.getFluid();
                 var inputs = alloyRecipe.getDisplayInputs();

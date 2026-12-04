@@ -23,6 +23,7 @@ import net.minecraftforge.common.TierSortingRegistry;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -67,6 +68,7 @@ public class Cti {
         CtiHostilityTrait.register();
         CtiEntity.ENTITY_TYPES.init();
         MinecraftForge.EVENT_BUS.register(new MobEffectEventHandler());
+        MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> ctiRecipes.invalidateCaches());
         CtiPacketHandler.init();
         CtiMenu.MENU_TYPE.register(eventBus);
         CtiPotions.POTIONS.register(eventBus);

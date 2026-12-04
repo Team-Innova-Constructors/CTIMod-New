@@ -9,6 +9,7 @@ import com.hoshino.cti.recipe.ElectrodeSide;
 import com.hoshino.cti.recipe.ElectrodeWearRecipe;
 import com.hoshino.cti.recipe.ElectrolyserRecipe;
 import com.hoshino.cti.recipe.ElectroplatingRecipe;
+import com.hoshino.cti.recipe.ctiRecipes;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,6 +71,8 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     private final RecentCache<ElectroplatingRecipe> platingCache = new RecentCache<>(2);
 
     protected final RecentCache<Item> electrodeBlacklist = new RecentCache<>(5);
+    /** 上次同步配方缓存时的全局重载版本号 */
+    private long lastRecipeReloadVersion = -1L;
 
     /** 执行电解后的点亮倒计时 */
     private int activeTicks = 0;
@@ -510,11 +513,36 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
 
     /* 配方检索:优先从近期缓存的几个配方中搜索 */
 
+    private void checkRecipeCache() {
+        long currentVersion = ctiRecipes.getReloadVersion();
+        if (this.lastRecipeReloadVersion != currentVersion) {
+            boolean hadPrevious = this.lastRecipeReloadVersion != -1L;
+            this.lastRecipeReloadVersion = currentVersion;
+            this.workCache.clear();
+            this.wearCache.clear();
+            this.platingCache.clear();
+            this.electrodeBlacklist.clear();
+            this.cachedAnodeCycle = null;
+            if (hadPrevious && this.level != null && !this.level.isClientSide && this.structure != null) {
+                ElectrolyserMeltingInventory inventory = getElectrodeInventory();
+                for (int i = 0; i < inventory.getSlots(); i++) {
+                    ElectrolyserMeltingModule module = inventory.getModule(i);
+                    ItemStack slotStack = module.getStack();
+                    if (!slotStack.isEmpty() && !module.isSpent()) {
+                        ElectrodeWearRecipe wear = findWearRecipe(slotStack);
+                        module.set(1, wear != null ? wear.getLifetime(side) : 0);
+                    }
+                }
+            }
+        }
+    }
+
     @Nullable
     public ElectrodeWearRecipe findWearRecipe(ItemStack stack) {
         if (level == null) {
             return null;
         }
+        checkRecipeCache();
         ElectrodeWearRecipe cached = wearCache.find(recipe -> recipe.matches(stack));
         if (cached != null) {
             return cached;
@@ -536,6 +564,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (level == null) {
             return null;
         }
+        checkRecipeCache();
         var type = side.isCathode() ? CtiRecipeTypes.ELECTROLYSER_CATHODE.get() : CtiRecipeTypes.ELECTROLYSER_ANODE.get();
         ElectrolyserRecipe cached = workCache.find(recipe -> recipe.matchesFluid(fluid));
         if (cached != null) {
@@ -555,6 +584,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (level == null) {
             return null;
         }
+        checkRecipeCache();
         ElectroplatingRecipe cached = platingCache.find(recipe -> recipe.matches(fluid, stack, side));
         if (cached != null) {
             return cached;
@@ -596,6 +626,10 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
                 entries.removeLast();
             }
             entries.addFirst(recipe);
+        }
+
+        private void clear() {
+            entries.clear();
         }
     }
 

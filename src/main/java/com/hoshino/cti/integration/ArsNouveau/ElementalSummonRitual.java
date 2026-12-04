@@ -18,21 +18,19 @@ public class ElementalSummonRitual extends AbstractRitual {
         incrementProgress();
         var pos = getPos();
         var level = tile.getLevel();
-        if (getProgress() >= 40 && pos != null && level != null) {
-            if (!level.isClientSide) {
-                for (int i = 0; i < 4 + rand.nextInt(5); i++) {
-                    var summonPos = Vec3.atBottomCenterOf(pos).add(rand.nextDouble() * 6 - 3, rand.nextDouble() * 3 + 1, rand.nextDouble() * 6 - 3);
-                    var mob = switch (rand.nextInt(4)) {
-                        case 1 -> new Basalz(TCoreEntities.BASALZ.get(), level);
-                        case 2 -> new Blitz(TCoreEntities.BLITZ.get(), level);
-                        case 3 -> new Blizz(TCoreEntities.BLIZZ.get(), level);
-                        default -> new Blaze(EntityType.BLAZE, level);
-                    };
-                    mob.setPos(summonPos);
-                    level.addFreshEntity(mob);
-                }
-                setFinished();
+        if (getProgress()>=40&&pos!=null&&level!=null){
+            for (int i = 0; i < 4+rand.nextInt(5); i++) {
+                var summonPos = Vec3.atBottomCenterOf(pos).add(rand.nextDouble()*6-3,rand.nextDouble()*3+1,rand.nextDouble()*6-3);
+                var mob = switch (rand.nextInt(4)){
+                    case 1 -> new Basalz(TCoreEntities.BASALZ.get(),level);
+                    case 2 -> new Blitz(TCoreEntities.BLITZ.get(), level);
+                    case 3 -> new Blizz(TCoreEntities.BLIZZ.get(), level);
+                    default -> new Blaze(EntityType.BLAZE,level);
+                };
+                mob.setPos(summonPos);
+                level.addFreshEntity(mob);
             }
+            setFinished();
         }
     }
 

@@ -94,6 +94,18 @@ public class AlloyCentrifugeEntity extends BlockEntity {
         super.load(nbt);
         this.machineAirHandler.deserializeNBT(nbt.getCompound("AirHandler"));
     }
+    @Override
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = super.getUpdateTag();
+        saveAdditional(tag);
+        return tag;
+    }
+
+    @Override
+    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     public void handleUpdateTag(CompoundTag tag) {
         super.handleUpdateTag(tag);
         this.initializeHullAirHandlers();
@@ -142,15 +154,15 @@ public class AlloyCentrifugeEntity extends BlockEntity {
             return;
         }
         if (blockEntity instanceof ServantTileEntity servantTileEntity) {
-            BlockEntity master = servantTileEntity.getMasterPos() != null ? level.getBlockEntity(servantTileEntity.getMasterPos()) : null;
+            BlockEntity master = (servantTileEntity.getMasterPos() != null && level.isLoaded(servantTileEntity.getMasterPos())) ? level.getBlockEntity(servantTileEntity.getMasterPos()) : null;
             if (master instanceof ISmelteryTankHandler smelteryTankHandler) {
-                List<FluidStack> OutputfluidStacks = new ArrayList<>();
                 var smelteryTank = smelteryTankHandler.getTank();
                 for (int i = 0; i < smelteryTank.getTanks(); i++) {
                     FluidStack stack = smelteryTank.getFluidInTank(i);
                     if (stack.getFluid().is(BLACK_LIST_TAG)) continue;
                     AlloyRecipe recipe = getRecipe(stack);
                     FluidStack InputFluid = FluidStack.EMPTY;
+                    List<FluidStack> OutputfluidStacks = new ArrayList<>();
                     if (recipe != null&& outputMap.get(recipe)!=null&&!outputMap.get(recipe).isEmpty() && recipe.getOutput().getAmount() <= stack.getAmount()) {
                         InputFluid = recipe.getOutput();
                         OutputfluidStacks.addAll(outputMap.get(recipe));
@@ -168,6 +180,7 @@ public class AlloyCentrifugeEntity extends BlockEntity {
                     boolean canDrain = smelteryTank.drain(InputFluid, IFluidHandler.FluidAction.SIMULATE).getAmount() == InputFluid.getAmount() && !InputFluid.isEmpty();
                     if (canFill && canDrain) {
                         entity.machineAirHandler.addAir(-100 * (int) entity.machineAirHandler.getPressure());
+                        entity.setChanged();
                         smelteryTank.drain(InputFluid, IFluidHandler.FluidAction.EXECUTE);
                         for (FluidStack fluidStack : OutputfluidStacks) {
                             smelteryTank.fill(fluidStack, IFluidHandler.FluidAction.EXECUTE);

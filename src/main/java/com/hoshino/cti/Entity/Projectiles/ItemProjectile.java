@@ -69,7 +69,7 @@ public abstract class ItemProjectile extends Projectile implements ItemSupplier 
     }
 
     static {
-        DATA_ITEM_STACK = SynchedEntityData.defineId(com.c2h6s.etshtinker.Entities.ItemProjectile.class, EntityDataSerializers.ITEM_STACK);
+        DATA_ITEM_STACK = SynchedEntityData.defineId(ItemProjectile.class, EntityDataSerializers.ITEM_STACK);
     }
 
     @Override

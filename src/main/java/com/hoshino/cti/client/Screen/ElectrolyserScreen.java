@@ -85,10 +85,10 @@ public class ElectrolyserScreen extends MultiModuleScreen<ElectrolyserMenu> impl
         int x = leftPos + ENERGY_X, y = topPos + ENERGY_Y;
         fill(matrices, x - 1, y - 1, x + ENERGY_W + 1, y + ENERGY_H + 1, 0xFF3B3B3B);
         fill(matrices, x, y, x + ENERGY_W, y + ENERGY_H, 0xFF161618);
-        int capacity = menu.getEnergyCapacity();
+        long capacity = menu.getEnergyCapacityLong();
         if (capacity > 0) {
-            int stored = Math.min(menu.getEnergyStored(), capacity);
-            int height = (int) ((long) stored * ENERGY_H / capacity);
+            long stored = Math.min(menu.getEnergyStoredLong(), capacity);
+            int height = (int) (stored * ENERGY_H / capacity);
             if (height > 0) {
                 // 自底向上的能量条
                 fill(matrices, x, y + ENERGY_H - height, x + ENERGY_W, y + ENERGY_H, 0xFFD40004);
@@ -121,7 +121,7 @@ public class ElectrolyserScreen extends MultiModuleScreen<ElectrolyserMenu> impl
         // 能量tooltip
         int checkX = mouseX - leftPos, checkY = mouseY - topPos;
         if (GuiUtil.isHovered(checkX, checkY, ENERGY_X - 1, ENERGY_Y - 1, ENERGY_W + 2, ENERGY_H + 2)) {
-            renderTooltip(matrices, Component.translatable("gui.cti.tooltip.energy", menu.getEnergyStored(), menu.getEnergyCapacity()).withStyle(ChatFormatting.GRAY), mouseX, mouseY);
+            renderTooltip(matrices, Component.translatable("gui.cti.tooltip.energy", menu.getEnergyStoredLong(), menu.getEnergyCapacityLong()).withStyle(ChatFormatting.GRAY), mouseX, mouseY);
         }
         // 带损耗值的电极槽tooltip:销毁电极
         if (te instanceof ElectrolyserControllerBlockEntity controller && hoveredSlot != null && hoveredSlot.hasItem()

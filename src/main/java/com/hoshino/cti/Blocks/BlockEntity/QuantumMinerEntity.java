@@ -156,6 +156,7 @@ public class QuantumMinerEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag nbt) {
         nbt.put("inventory", itemStackHandler.serializeNBT());
         nbt.put("energy_store", ENERGY_STORAGE.serializeNBT());
+        nbt.putInt("quantum_miner.progress", this.PROGRESS);
         super.saveAdditional(nbt);
     }
 
@@ -163,6 +164,7 @@ public class QuantumMinerEntity extends BlockEntity {
     public void load(CompoundTag nbt) {
         itemStackHandler.deserializeNBT(nbt.getCompound("inventory"));
         ENERGY_STORAGE.deserializeNBT(nbt.get("energy_store"));
+        this.PROGRESS = nbt.getInt("quantum_miner.progress");
         super.load(nbt);
     }
 

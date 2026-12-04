@@ -39,10 +39,12 @@ public class QuantumMinerAdvancdBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos blockPos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (blockEntity instanceof QuantumMinerAdvancedEntity entity && entity.getBlockState().is(CtiBlock.quantum_miner.get())) {
+            if (blockEntity instanceof QuantumMinerAdvancedEntity entity && entity.getBlockState().is(CtiBlock.quantum_miner_advanced.get())) {
                 entity.dropItem();
             }
-            blockEntity.setRemoved();
+            if (blockEntity != null) {
+                blockEntity.setRemoved();
+            }
         }
         super.onRemove(state, level, blockPos, newState, isMoving);
     }

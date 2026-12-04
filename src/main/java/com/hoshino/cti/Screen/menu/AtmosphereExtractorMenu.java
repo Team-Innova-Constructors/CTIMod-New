@@ -24,7 +24,7 @@ public class AtmosphereExtractorMenu extends GeneralMachineMenu {
 
 
     protected AtmosphereExtractorMenu(int id, Inventory inventory, FriendlyByteBuf buf) {
-        this(id, inventory, inventory.player.level.getBlockEntity(buf.readBlockPos()), new SimpleContainerData(4));
+        this(id, inventory, inventory.player.level.getBlockEntity(buf.readBlockPos()), new SimpleContainerData(2));
     }
 
     public AtmosphereExtractorMenu(int id, Inventory inventory, BlockEntity entity, ContainerData data) {

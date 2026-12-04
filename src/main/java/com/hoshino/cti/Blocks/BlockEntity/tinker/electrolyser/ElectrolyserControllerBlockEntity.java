@@ -296,8 +296,8 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
             }
         }
         // 能量需求(由硅碳电池提供)
-        int energyCost = recipe.getEnergy() * multiplier;
-        if (getStoredEnergy() < energyCost) {
+        long energyCost = (long) recipe.getEnergy() * multiplier;
+        if (getStoredEnergyLong() < energyCost) {
             return null;
         }
         int electrons = recipe.getElectrons() * multiplier;
@@ -324,7 +324,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
             tank.fill(new FluidStack(output, output.getAmount() * multiplier), FluidAction.EXECUTE);
         }
         // 消耗能量(硅碳电池)
-        consumeEnergy(recipe.getEnergy() * multiplier);
+        consumeEnergy((long) recipe.getEnergy() * multiplier);
         // 损耗电极
         FluidStack platingFluid = recipe.getInput().copy();
         for (int slot : cycle.electrodeSlots()) {
@@ -386,51 +386,60 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     /* 能量(硅碳电池,绑定方式同燃料储罐:结构中的电池位置列表) */
 
     /**
-     * 结构内硅碳电池中储存的总能量
+     * 结构内硅碳电池中储存的总能量(64位防溢出)
      */
-    public int getStoredEnergy() {
+    public long getStoredEnergyLong() {
         if (level == null || structure == null) {
-            return 0;
+            return 0L;
         }
-        int total = 0;
+        long total = 0L;
         for (BlockPos pos : structure.getTanks()) {
-            if (level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
                 total += battery.getEnergyStored();
             }
         }
         return total;
     }
 
+    public int getStoredEnergy() {
+        return (int) Math.min(Integer.MAX_VALUE, getStoredEnergyLong());
+    }
+
     /**
-     * 结构内硅碳电池的总容量
+     * 结构内硅碳电池的总容量(64位防溢出)
      */
-    public int getEnergyCapacity() {
+    public long getEnergyCapacityLong() {
         if (level == null || structure == null) {
-            return 0;
+            return 0L;
         }
-        int total = 0;
+        long total = 0L;
         for (BlockPos pos : structure.getTanks()) {
-            if (level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
                 total += battery.getMaxEnergyStored();
             }
         }
         return total;
     }
 
+    public int getEnergyCapacity() {
+        return (int) Math.min(Integer.MAX_VALUE, getEnergyCapacityLong());
+    }
+
     /**
      * 从硅碳电池中消耗能量
      */
-    private void consumeEnergy(int amount) {
+    private void consumeEnergy(long amount) {
         if (level == null || structure == null || amount <= 0) {
             return;
         }
-        int remaining = amount;
+        long remaining = amount;
         for (BlockPos pos : structure.getTanks()) {
             if (remaining <= 0) {
                 break;
             }
-            if (level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
-                remaining -= battery.drainEnergy(remaining, false);
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
+                int toDrain = (int) Math.min(Integer.MAX_VALUE, remaining);
+                remaining -= battery.drainEnergy(toDrain, false);
             }
         }
     }

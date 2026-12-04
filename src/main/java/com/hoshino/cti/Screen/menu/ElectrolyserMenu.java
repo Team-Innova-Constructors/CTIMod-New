@@ -24,9 +24,17 @@ import java.util.function.Consumer;
 public class ElectrolyserMenu extends TriggeringMultiModuleContainerMenu<HeatingStructureBlockEntity> {
     @Getter
     private final SideInventoryContainer<HeatingStructureBlockEntity> sideInventory;
-    /** 客户端同步:硅碳电池储存的能量与总容量 */
+    /** 客户端同步:硅碳电池储存的能量与总容量(按4个16位DataSlot拆分同步64位long,避免short截断与int溢出) */
     @Getter
-    private int energyStored, energyCapacity;
+    private long energyStoredLong, energyCapacityLong;
+
+    public int getEnergyStored() {
+        return (int) Math.min(Integer.MAX_VALUE, energyStoredLong);
+    }
+
+    public int getEnergyCapacity() {
+        return (int) Math.min(Integer.MAX_VALUE, energyCapacityLong);
+    }
 
     public ElectrolyserMenu(int id, @Nullable Inventory inv, @Nullable HeatingStructureBlockEntity structure) {
         super(CtiMenu.ELECTROLYSER_MENU.get(), id, inv, structure);
@@ -37,28 +45,36 @@ public class ElectrolyserMenu extends TriggeringMultiModuleContainerMenu<Heating
 
             Consumer<DataSlot> referenceConsumer = this::addDataSlot;
             if (structure instanceof ElectrolyserControllerBlockEntity controller) {
-                addDataSlot(new DataSlot() {
-                    @Override
-                    public int get() {
-                        return controller.getStoredEnergy();
-                    }
+                for (int part = 0; part < 4; part++) {
+                    final int shift = part * 16;
+                    addDataSlot(new DataSlot() {
+                        @Override
+                        public int get() {
+                            return (int) ((controller.getStoredEnergyLong() >>> shift) & 0xFFFFL);
+                        }
 
-                    @Override
-                    public void set(int value) {
-                        energyStored = value;
-                    }
-                });
-                addDataSlot(new DataSlot() {
-                    @Override
-                    public int get() {
-                        return controller.getEnergyCapacity();
-                    }
+                        @Override
+                        public void set(int value) {
+                            long mask = ~(0xFFFFL << shift);
+                            energyStoredLong = (energyStoredLong & mask) | (((long) value & 0xFFFFL) << shift);
+                        }
+                    });
+                }
+                for (int part = 0; part < 4; part++) {
+                    final int shift = part * 16;
+                    addDataSlot(new DataSlot() {
+                        @Override
+                        public int get() {
+                            return (int) ((controller.getEnergyCapacityLong() >>> shift) & 0xFFFFL);
+                        }
 
-                    @Override
-                    public void set(int value) {
-                        energyCapacity = value;
-                    }
-                });
+                        @Override
+                        public void set(int value) {
+                            long mask = ~(0xFFFFL << shift);
+                            energyCapacityLong = (energyCapacityLong & mask) | (((long) value & 0xFFFFL) << shift);
+                        }
+                    });
+                }
             }
             // 电极槽损耗进度与已损耗电极标记
             inventory.trackInts(array -> ValidZeroDataSlot.trackIntArray(referenceConsumer, array));

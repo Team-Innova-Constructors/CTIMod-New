@@ -46,7 +46,15 @@ public class ReactorNeutronCollectorMenu extends GeneralMachineMenu {
 
 
     public boolean isCrafting() {
-        return data.get(0) > 0;
+        return getRawProgress() > 0;
+    }
+
+    public int getRawProgress() {
+        return (data.get(0) & 0xFFFF) | ((data.get(1) & 0xFFFF) << 16);
+    }
+
+    public int getRawMaxProgress() {
+        return (data.get(2) & 0xFFFF) | ((data.get(3) & 0xFFFF) << 16);
     }
 
     public int getEnergyBarScale() {
@@ -57,9 +65,9 @@ public class ReactorNeutronCollectorMenu extends GeneralMachineMenu {
     }
 
     public float getProgress() {
-        float progress = data.get(0);
-        float maxprogress = data.get(1);
-        return 100 * progress / maxprogress;
+        float progress = getRawProgress();
+        float maxprogress = getRawMaxProgress();
+        return maxprogress <= 0 ? 0f : 100f * progress / maxprogress;
     }
 
     @Override

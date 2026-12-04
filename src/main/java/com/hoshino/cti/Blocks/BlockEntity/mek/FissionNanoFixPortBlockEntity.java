@@ -38,6 +38,7 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
             if (multiblock.reactorDamage > -MAX_FIX_COUNT && fixCount > 0) {
                 fixCount -= 1;
                 multiblock.reactorDamage -= 1;
+                setChanged();
             }
         }
         return needsPacket;
@@ -76,8 +77,10 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
                         if (needed>0){
                             needed = Math.min(needed,remain.getCount());
                             remain.shrink(needed);
-                            if (!simulate)
-                                fixCount+=needed*FIX_COUNT_PER_ITEM;
+                            if (!simulate) {
+                                fixCount += needed * FIX_COUNT_PER_ITEM;
+                                setChanged();
+                            }
                         }
                     }
                     return remain;
@@ -86,11 +89,12 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
                 @Override
                 public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
                     var stack = ItemStack.EMPTY;
-                    if (fixCount>FIX_COUNT_PER_ITEM&&slot==0){
-                        amount = Math.min(amount,fixCount/FIX_COUNT_PER_ITEM);
-                        stack = new ItemStack(CtiItem.NANOMACHINE.get(),amount);
-                        if (!simulate){
-                            fixCount-=amount*FIX_COUNT_PER_ITEM;
+                    if (fixCount >= FIX_COUNT_PER_ITEM && slot == 0) {
+                        amount = Math.min(amount, fixCount / FIX_COUNT_PER_ITEM);
+                        stack = new ItemStack(CtiItem.NANOMACHINE.get(), amount);
+                        if (!simulate) {
+                            fixCount -= amount * FIX_COUNT_PER_ITEM;
+                            setChanged();
                         }
                     }
                     return stack;

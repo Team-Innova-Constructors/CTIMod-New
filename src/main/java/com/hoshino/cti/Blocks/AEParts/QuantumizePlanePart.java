@@ -111,19 +111,38 @@ public class QuantumizePlanePart extends AnnihilationPlanePart {
     }
 
     @Override
+    public void writeToNBT(net.minecraft.nbt.CompoundTag data) {
+        super.writeToNBT(data);
+        data.putInt("quantumize_process", this.process);
+    }
+
+    @Override
+    public void readFromNBT(net.minecraft.nbt.CompoundTag data) {
+        super.readFromNBT(data);
+        this.process = data.getInt("quantumize_process");
+    }
+
+    @Override
     public TickRateModulation tickingRequest(IGridNode node, int ticksSinceLastCall) {
         IGrid grid = node.getGrid();
         if (isActive() && rightPlace) {
             process += ticksSinceLastCall;
             BlockEntity host = this.getBlockEntity();
-            if (process > 1000&&host.getLevel()!=null&&host.getLevel().dimension()== Level.END) {
-                insertToGrid(AEItemKey.of(CtiItem.quantum_meteorite_ore.get()),1,Actionable.MODULATE);
+            if (process > 1000 && host.getLevel() != null && host.getLevel().dimension() == Level.END) {
+                if (insertToGrid(AEItemKey.of(CtiItem.quantum_meteorite_ore.get()), 1, Actionable.MODULATE) > 0) {
+                    process = 0;
+                    host.setChanged();
+                } else {
+                    process = 1000;
+                }
             }
             return TickRateModulation.IDLE;
         }
-        var modulation = super.tickingRequest(node,ticksSinceLastCall);
-        if (modulation!=TickRateModulation.SLEEP){
-            if (getQuantumizeStrategy().tryPickup(grid.getEnergyService(),this::insertToGrid)== PickupStrategy.Result.PICKED_UP)
+        var modulation = super.tickingRequest(node, ticksSinceLastCall);
+        if (modulation != TickRateModulation.SLEEP) {
+            PickupStrategy strategy = getQuantumizeStrategy();
+            strategy.reset();
+            if (strategy.tryPickup(grid.getEnergyService(), this::insertToGrid) == PickupStrategy.Result.PICKED_UP)
                 return TickRateModulation.URGENT;
         }
         return modulation;

@@ -30,7 +30,7 @@ public class AethericMeteor extends Projectile{
         super(pEntityType, pLevel);
     }
     public AethericMeteor(Level level, double x, double y, double z, Vec3 movement) {
-        this(CtiEntity.FRIENDLY_METEOR.get(), level);
+        this(CtiEntity.AETHERIC_METEOR.get(), level);
         this.setPos(x, y, z);
         this.setDeltaMovement(movement);
     }
@@ -47,7 +47,6 @@ public class AethericMeteor extends Projectile{
     @Override
     public void tick() {
         super.tick();
-        this.tickCount++;
         if (this.tickCount > 1200) this.discard();
         if (this.getDeltaMovement().length() > 1) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -68,7 +67,6 @@ public class AethericMeteor extends Projectile{
         if (this.onGround) {
             this.onHit(new BlockHitResult(this.position(), Direction.UP, this.blockPosition().below(), false));
         }
-        super.tick();
     }
 
     @Override

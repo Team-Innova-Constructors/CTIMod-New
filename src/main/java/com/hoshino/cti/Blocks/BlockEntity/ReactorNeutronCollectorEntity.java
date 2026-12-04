@@ -56,8 +56,10 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS;
-                    case 1 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS;
+                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS & 0xFFFF;
+                    case 1 -> (ReactorNeutronCollectorEntity.this.PROGRESS >>> 16) & 0xFFFF;
+                    case 2 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS & 0xFFFF;
+                    case 3 -> (ReactorNeutronCollectorEntity.this.MAX_PROGRESS >>> 16) & 0xFFFF;
                     default -> 0;
                 };
             }
@@ -65,15 +67,16 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
             @Override
             public void set(int index, int value) {
                 switch (index) {
-                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS = value;
-                    case 1 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS = value;
+                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS = (ReactorNeutronCollectorEntity.this.PROGRESS & 0xFFFF0000) | (value & 0xFFFF);
+                    case 1 -> ReactorNeutronCollectorEntity.this.PROGRESS = (ReactorNeutronCollectorEntity.this.PROGRESS & 0x0000FFFF) | ((value & 0xFFFF) << 16);
+                    case 2 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS = (ReactorNeutronCollectorEntity.this.MAX_PROGRESS & 0xFFFF0000) | (value & 0xFFFF);
+                    case 3 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS = (ReactorNeutronCollectorEntity.this.MAX_PROGRESS & 0x0000FFFF) | ((value & 0xFFFF) << 16);
                 }
-                ;
             }
 
             @Override
             public int getCount() {
-                return 2;
+                return 4;
             }
         };
     }
@@ -210,6 +213,12 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
         nbt.put("inventory", itemStackHandler.serializeNBT());
         nbt.put("energy_store", ENERGY_STORAGE.serializeNBT());
         nbt.putInt("reactor_neutron_collector.progress", this.PROGRESS);
+        if (this.lastOutput != null) {
+            var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(this.lastOutput);
+            if (key != null) {
+                nbt.putString("reactor_neutron_collector.last_output", key.toString());
+            }
+        }
         super.saveAdditional(nbt);
     }
 
@@ -218,6 +227,11 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
         itemStackHandler.deserializeNBT(nbt.getCompound("inventory"));
         ENERGY_STORAGE.deserializeNBT(nbt.get("energy_store"));
         this.PROGRESS = nbt.getInt("reactor_neutron_collector.progress");
+        if (nbt.contains("reactor_neutron_collector.last_output")) {
+            this.lastOutput = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(nbt.getString("reactor_neutron_collector.last_output")));
+        } else {
+            this.lastOutput = null;
+        }
         super.load(nbt);
     }
 
@@ -328,14 +342,16 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
             GasStack stack = outputHandler.getChemicalInTank(a);
             if (stack.getType() == sodium || stack.isEmpty()) {
                 insert = new GasStack(sodium, Math.min(drain.getAmount(), outputHandler.getTankCapacity(a) - stack.getAmount()));
-                GasStack gasStack = inputHandler.insertChemical(insert, Action.SIMULATE);
-                if (gasStack.getAmount() > 0) {
-                    insert = gasStack;
-                    canOutput = true;
-                    break;
-                } else {
-                    insert = GasStack.EMPTY;
+                if (!insert.isEmpty()) {
+                    GasStack remainder = outputHandler.insertChemical(insert, Action.SIMULATE);
+                    long accepted = insert.getAmount() - remainder.getAmount();
+                    if (accepted > 0) {
+                        insert = new GasStack(sodium, accepted);
+                        canOutput = true;
+                        break;
+                    }
                 }
+                insert = GasStack.EMPTY;
             }
         }
         if (!canInput || !canOutput) {
@@ -366,6 +382,7 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
             if (stackOut.getCount()<count){
                 float remains = (float) (count - stackOut.getCount()) /output.getCount();
                 entity.PROGRESS-= (int) (entity.MAX_PROGRESS*Math.ceil(remains));
+                entity.setChanged();
             }
         }
 

@@ -15,6 +15,7 @@ import java.util.function.Predicate;
  */
 public class ElectrolyserMeltingModule extends MeltingModule {
     private static final String TAG_SPENT = "spent";
+    private static final String TAG_LIFETIME = "cti_lifetime";
     /** 已损耗电极标记的同步下标(在基类3个同步值之后) */
     private static final int SPENT = 3;
 
@@ -42,7 +43,18 @@ public class ElectrolyserMeltingModule extends MeltingModule {
      * 电极在当前炉侧的使用寿命,复用基类的 requiredTime 同步位(GUI 的进度条即损耗进度)
      */
     public int getLifetime() {
-        return get(1);
+        int current = get(1);
+        if (current <= 0 && !getStack().isEmpty()) {
+            ElectrolyserControllerBlockEntity controller = controller();
+            if (controller != null && controller.getLevel() != null) {
+                var wearRecipe = controller.findWearRecipe(getStack());
+                if (wearRecipe != null) {
+                    current = wearRecipe.getLifetime(controller.getSide());
+                    set(1, current);
+                }
+            }
+        }
+        return current;
     }
 
     /**
@@ -93,6 +105,10 @@ public class ElectrolyserMeltingModule extends MeltingModule {
         if (spent) {
             nbt.putBoolean(TAG_SPENT, true);
         }
+        int lifetime = get(1);
+        if (lifetime > 0) {
+            nbt.putInt(TAG_LIFETIME, lifetime);
+        }
         return nbt;
     }
 
@@ -100,6 +116,8 @@ public class ElectrolyserMeltingModule extends MeltingModule {
     public void readFromTag(CompoundTag nbt) {
         super.readFromTag(nbt);
         this.spent = nbt.getBoolean(TAG_SPENT);
+        set(1, nbt.getInt(TAG_LIFETIME));
+        set(2, 0);
     }
 
     /* 额外同步已损耗电极标记,供GUI tooltip使用 */

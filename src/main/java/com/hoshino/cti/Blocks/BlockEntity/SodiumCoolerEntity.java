@@ -213,14 +213,16 @@ public class SodiumCoolerEntity extends GeneralMachineEntity {
             GasStack stack = outputHandler.getChemicalInTank(a);
             if (stack.getType() == Waste || stack.isEmpty()) {
                 insert = new GasStack(Waste, Math.min(drain.getAmount(), outputHandler.getTankCapacity(a) - stack.getAmount()));
-                GasStack gasStack = inputHandler.insertChemical(insert, Action.SIMULATE);
-                if (gasStack.getAmount() > 0) {
-                    insert = gasStack;
-                    canOutput = true;
-                    break;
-                } else {
-                    insert = GasStack.EMPTY;
+                if (!insert.isEmpty()) {
+                    GasStack remainder = outputHandler.insertChemical(insert, Action.SIMULATE);
+                    long accepted = insert.getAmount() - remainder.getAmount();
+                    if (accepted > 0) {
+                        insert = new GasStack(Waste, accepted);
+                        canOutput = true;
+                        break;
+                    }
                 }
+                insert = GasStack.EMPTY;
             }
         }
         if (!canInput || !canOutput) {

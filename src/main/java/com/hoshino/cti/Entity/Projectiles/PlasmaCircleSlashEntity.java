@@ -101,7 +101,7 @@ public class PlasmaCircleSlashEntity extends PlasmaSlashEntity {
         if (entity==null){
             return;
         }
-        if (entity instanceof Player player) {
+        if (!this.level.isClientSide && entity instanceof Player player) {
             AABB aabb = this.getAttackRange();
             List<Entity> ls0 = this.level.getEntitiesOfClass(Entity.class, aabb,this::canHitEntity);
             float overCrit =Math.max( CriticalRate -1,0);

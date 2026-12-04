@@ -3,6 +3,7 @@ package com.hoshino.cti.L2;
 import com.hoshino.cti.register.CtiHostilityTrait;
 import com.hoshino.cti.register.CtiSounds;
 import com.hoshino.cti.util.ILivingEntityMixin;
+import com.hoshino.cti.util.HealthSync;
 import com.hoshino.cti.util.L2.ExHurtHelper;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
@@ -10,6 +11,7 @@ import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
 import dev.xkmc.l2hostility.init.registrate.LHTraits;
 import net.minecraft.ChatFormatting;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Mob;
@@ -30,6 +32,8 @@ public class FarewellGift extends LegendaryTrait {
         var source = event.getSource();
         var attacker=source.getEntity();
         if(!(attacker instanceof Player player))return;
+        if(player.level.isClientSide)return;
+        if(!(player instanceof ServerPlayer serverPlayer))return;
         var target = event.getEntity();
         if(event.isCanceled())return;
         if(player.isCreative()||player.isSpectator())return;
@@ -66,12 +70,13 @@ public class FarewellGift extends LegendaryTrait {
                 if(shouldCost&&ExHurtHelper.shouldHurt(player)){
                     var finalPercentage = percentage * level;
                     var healthCost = finalPercentage * player.getMaxHealth();
-                    player.setHealth(Math.max(0.1f, player.getHealth() - healthCost));
+                    HealthSync.setHealth(serverPlayer, Math.max(0.1f, player.getHealth() - healthCost));
                 }
                 cap.traitEvent((k, v) -> k.postHurtImpl(level, mob, player));
                 if (distance>15)return;
                 player.invulnerableTime=0;
                 player.hurt(gift,mob.getMaxHealth() * 0.05f * level * scale* extraScale);
+                HealthSync.sync(serverPlayer);
                 player.level.playSound(null,player.getOnPos(), CtiSounds.farewell_gift.get(), SoundSource.VOICE,1,1);
             }
         }

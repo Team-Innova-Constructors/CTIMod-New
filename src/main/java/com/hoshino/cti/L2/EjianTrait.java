@@ -6,6 +6,7 @@ import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.content.entityTicker.tickers.Ejian;
 import com.hoshino.cti.register.CtiEntityTickers;
+import com.hoshino.cti.util.HealthSync;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.traits.base.MobTrait;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
@@ -23,7 +24,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
 public class EjianTrait extends LegendaryTrait {
 
     public static final String KEY_ARMED = "cti_ejian_armed";
-    public static final String KEY_COOLDOWN = "cti_ejian_cooldown";
 
     public static final int ATTEMPT_INTERVAL = 20;
     public static final int MOB_COOLDOWN = 1200;
@@ -42,10 +42,10 @@ public class EjianTrait extends LegendaryTrait {
             return;
         }
         CompoundTag data = mob.getPersistentData();
+        var manager = EntityTickerManager.getInstance(mob);
         boolean armed = !data.contains(KEY_ARMED) || data.getBoolean(KEY_ARMED);
-        long gameTime = mob.level.getGameTime();
-        boolean aboveHalf = mob.getHealth() > mob.getMaxHealth() * 0.5F;
-        boolean cooldownOver = data.getLong(KEY_COOLDOWN) <= gameTime;
+        boolean aboveHalf = mob.getHealth() > mob.getMaxHealth() * 0.9F;
+        boolean cooldownOver = !manager.hasTicker(CtiEntityTickers.EJIAN_COOLDOWN.get());
         if ((aboveHalf || cooldownOver) && !armed) {
             data.putBoolean(KEY_ARMED, true);
             armed = true;
@@ -76,12 +76,12 @@ public class EjianTrait extends LegendaryTrait {
         }
         apply(target, level);
         data.putBoolean(KEY_ARMED, false);
-        data.putLong(KEY_COOLDOWN, mob.level.getGameTime() + MOB_COOLDOWN);
+        manager.addTickerSimple(new EntityTickerInstance(CtiEntityTickers.EJIAN_COOLDOWN.get(), 1, MOB_COOLDOWN));
     }
 
     public static void apply(ServerPlayer player, int level) {
         float remaining = player.getHealth() - player.getMaxHealth() * HEALTH_COST;
-        player.setHealth(Math.max(1.0F, remaining));
+        HealthSync.setHealth(player, Math.max(1.0F, remaining));
         player.getPersistentData().putLong(Ejian.KEY_END, player.level.getGameTime() + DURATION);
         EntityTickerManager.getInstance(player).addTickerSimple(new EntityTickerInstance(CtiEntityTickers.EJIAN.get(), Math.max(1, level), DURATION));
     }

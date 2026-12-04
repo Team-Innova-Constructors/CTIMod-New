@@ -118,6 +118,11 @@ public class CtiPacketHandler {
                 .encoder(PEjianS2C::toByte)
                 .consumerMainThread(PEjianS2C::handle)
                 .add();
+        INSTANCE.messageBuilder(PHealthSyncS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(PHealthSyncS2C::new)
+                .encoder(PHealthSyncS2C::toByte)
+                .consumerMainThread(PHealthSyncS2C::handle)
+                .add();
     }
 
     public static <MSG> void sendToServer(MSG msg) {

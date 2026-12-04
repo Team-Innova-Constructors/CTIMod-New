@@ -29,8 +29,10 @@ public class ActuallyMutation extends NoLevelsModifier implements AttributesModi
 
     @Override
     public void addAttributes(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot, BiConsumer<Attribute, AttributeModifier> consumer) {
-        var attModifier=new AttributeModifier(CommonUtil.UUIDFromSlot(slot,this.getId()), Attributes.MAX_HEALTH.getDescriptionId(), 0.25f * modifier.getLevel(), AttributeModifier.Operation.MULTIPLY_BASE);
-        consumer.accept(Attributes.MAX_HEALTH,attModifier);
+        if(slot.getType()== EquipmentSlot.Type.ARMOR){
+            var attModifier=new AttributeModifier(CommonUtil.UUIDFromSlot(slot,this.getId()), Attributes.MAX_HEALTH.getDescriptionId(), 0.25f * modifier.getLevel(), AttributeModifier.Operation.MULTIPLY_BASE);
+            consumer.accept(Attributes.MAX_HEALTH,attModifier);
+        }
     }
 
     @Override

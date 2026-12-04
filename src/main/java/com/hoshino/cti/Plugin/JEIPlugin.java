@@ -54,6 +54,7 @@ public class JEIPlugin implements IModPlugin {
     public static RecipeType<AtmosphereExtractorRecipe> ATMOSPHERE_EXTRACT = new RecipeType<>(AtmosphereExtractRecipeCategory.UID, AtmosphereExtractorRecipe.class);
     public static RecipeType<AtmosphereCondensorRecipe> ATMOSPHERE_CONDENSE = new RecipeType<>(AtmosphereCondenseRecipeCategory.UID, AtmosphereCondensorRecipe.class);
     public static RecipeType<QuantumMinerRecipe> QUANTUM_MINING = new RecipeType<>(QuantumMinerRecipeCategory.UID, QuantumMinerRecipe.class);
+    public static RecipeType<QuantumMinerRecipe> QUANTUM_MINING_ADVANCED = new RecipeType<>(QuantumMinerAdvancedRecipeCategory.UID, QuantumMinerRecipe.class);
     public static RecipeType<ReactorNeutronCollectorRecipe> NEUTRON_COLLECTING = new RecipeType<>(ReactorNeutronCollectorRecipeCategory.UID, ReactorNeutronCollectorRecipe.class);
     public static RecipeType<MineralMix> MINERAL_MIX = new RecipeType<>(ImmersiveMineRecipeCategory.UID, MineralMix.class);
     public static RecipeType<MeltingFuel> MELTING_FUEL = new RecipeType<>(MeltingFuelRecipeCategory.UID, MeltingFuel.class);
@@ -83,6 +84,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCategories(new AtmosphereExtractRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new AtmosphereCondenseRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new QuantumMinerRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new QuantumMinerAdvancedRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new ReactorNeutronCollectorRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new ImmersiveMineRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MeltingFuelRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
@@ -105,6 +107,7 @@ public class JEIPlugin implements IModPlugin {
         List<AtmosphereExtractorRecipe> recipesExtract = List.copyOf(RecipeMap.ExtractorRecipeList);
         List<AtmosphereCondensorRecipe> recipesCondense = List.copyOf(RecipeMap.CondensorRecipeList);
         List<QuantumMinerRecipe> quantumMining = List.copyOf(RecipeMap.MinerRecipeList);
+        List<QuantumMinerRecipe> quantumMiningAdvanced = List.copyOf(RecipeMap.AdvancedMinerRecipeList);
         List<ReactorNeutronCollectorRecipe> neutronCollecting = List.copyOf(RecipeMap.NeutronRecipeList);
         List<AnnihilationPanelRecipe> panelRecipes = List.copyOf(RecipeMap.ANNIHILATION_PANEL_RECIPES);
         List<ReactiveFlowerRecipe> reactiveFlowerRecipes = List.copyOf(RecipeMap.getReactiveFlowerRecipes().values());
@@ -112,6 +115,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipes(ATMOSPHERE_EXTRACT, recipesExtract);
         registration.addRecipes(ATMOSPHERE_CONDENSE, recipesCondense);
         registration.addRecipes(QUANTUM_MINING, quantumMining);
+        registration.addRecipes(QUANTUM_MINING_ADVANCED, quantumMiningAdvanced);
         registration.addRecipes(NEUTRON_COLLECTING, neutronCollecting);
         registration.addRecipes(PANEL_RECIPE,panelRecipes);
         registration.addRecipes(REACTIVE_FLOWER,reactiveFlowerRecipes);
@@ -153,7 +157,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(CtiItem.atmosphere_extractor.get()), ATMOSPHERE_EXTRACT);
         registration.addRecipeCatalyst(new ItemStack(CtiItem.atmosphere_condensator.get()), ATMOSPHERE_CONDENSE);
         registration.addRecipeCatalyst(new ItemStack(CtiItem.quantum_miner.get()), QUANTUM_MINING);
-        registration.addRecipeCatalyst(new ItemStack(CtiItem.quantum_miner_advanced.get()), QUANTUM_MINING);
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.quantum_miner_advanced.get()), QUANTUM_MINING_ADVANCED);
         registration.addRecipeCatalyst(new ItemStack(CtiItem.reactor_neutron_collector.get()), NEUTRON_COLLECTING);
         registration.addRecipeCatalyst(new ItemStack(IEBlocks.Multiblocks.EXCAVATOR), MINERAL_MIX);
         registration.addRecipeCatalyst(new ItemStack(CtiItem.REACTIVE_FLOWER.get()),REACTIVE_FLOWER);

@@ -35,10 +35,13 @@ public class QuantumMinerRecipeCategory implements IRecipeCategory<QuantumMinerR
     private final IDrawable icon;
 
 
-    public QuantumMinerRecipeCategory(IGuiHelper helper) {
+    public QuantumMinerRecipeCategory(IGuiHelper helper, ItemStack icon) {
         this.background = helper.createDrawable(TEXTURE, 6, 37, 100, 26);
-        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(CtiItem.quantum_miner.get()));
+        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, icon);
+    }
 
+    public QuantumMinerRecipeCategory(IGuiHelper helper) {
+        this(helper, new ItemStack(CtiItem.quantum_miner.get()));
     }
 
     @Override

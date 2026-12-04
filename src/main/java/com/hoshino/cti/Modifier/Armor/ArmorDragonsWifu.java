@@ -33,7 +33,9 @@ public class ArmorDragonsWifu extends NoLevelsModifier implements ElytraFlightMo
             double scale = Math.min(60 / speed, 1.2);
             player.setDeltaMovement(player.getLookAngle().scale(scale));
         }
-        livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 3, false, false));
+        if (!livingEntity.level.isClientSide) {
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 3, false, false));
+        }
         return false;
     }
 

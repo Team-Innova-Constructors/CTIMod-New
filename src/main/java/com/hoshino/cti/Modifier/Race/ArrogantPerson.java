@@ -38,7 +38,7 @@ public class ArrogantPerson extends Modifier implements AttributesModifierHook, 
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if(!b1)return;
+        if (level.isClientSide || !b1) return;
         if(livingEntity.tickCount%20!=0)return;
         if(isNotCompacting(iToolStackView)&&livingEntity.getMaxHealth()>200){
             if(livingEntity.tickCount%100==0){
@@ -61,8 +61,8 @@ public class ArrogantPerson extends Modifier implements AttributesModifierHook, 
 
     @Override
     public void onAttacked(IToolStackView iToolStackView, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float v, boolean b) {
-        if(v>0){
-            setCompactSecond(iToolStackView,0);
+        if (!equipmentContext.getEntity().level.isClientSide && v > 0) {
+            setCompactSecond(iToolStackView, 0);
         }
     }
 }

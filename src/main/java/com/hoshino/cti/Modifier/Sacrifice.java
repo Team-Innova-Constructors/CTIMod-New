@@ -33,16 +33,17 @@ public class Sacrifice extends EtSTBaseModifier implements GeneralInteractionMod
 
     @Override
     public InteractionResult onToolUse(IToolStackView tool, ModifierEntry modifier, Player player, InteractionHand hand, InteractionSource source) {
-        var tickerManager = EntityTickerManager.getInstance(player);
-        var tickerInstance = tickerManager.getTicker(CtiEntityTickers.SACRIFICE_SEAL.get());
-        if (tickerInstance != null) {
-            if(tickerInstance.level==11){
-                player.sendSystemMessage(Component.literal("你血量已经很低了,再加牺牲层数使用会死掉的"));
-                return InteractionResult.FAIL;
-            }
-            else {
-                float maxHealth = player.getMaxHealth() * (1 - 0.08f * tickerInstance.level);
-                player.setHealth(maxHealth);
+        if (!player.level.isClientSide) {
+            var tickerManager = EntityTickerManager.getInstance(player);
+            var tickerInstance = tickerManager.getTicker(CtiEntityTickers.SACRIFICE_SEAL.get());
+            if (tickerInstance != null) {
+                if (tickerInstance.level >= 11) {
+                    player.sendSystemMessage(Component.literal("你血量已经很低了,再加牺牲层数使用会死掉的"));
+                    return InteractionResult.FAIL;
+                } else {
+                    float maxHealth = player.getMaxHealth() * (1 - 0.08f * tickerInstance.level);
+                    player.setHealth(Math.min(player.getHealth(), maxHealth));
+                }
             }
         }
         GeneralInteractionModifierHook.startUsing(tool, modifier.getId(), player, hand);
@@ -66,11 +67,13 @@ public class Sacrifice extends EtSTBaseModifier implements GeneralInteractionMod
 
     @Override
     public void onFinishUsing(@NotNull IToolStackView tool, @NotNull ModifierEntry modifier, @NotNull LivingEntity entity) {
-        var tickerManager = EntityTickerManager.getInstance(entity);
-        if (entity.isShiftKeyDown()) {
-            tickerManager.addTicker(new EntityTickerInstance(CtiEntityTickers.SACRIFICE_SEAL.get(), 1, 200), Integer::sum, Integer::max);
-        } else {
-            tickerManager.addTicker(new EntityTickerInstance(CtiEntityTickers.SACRIFICE_SEAL.get(), 1, 200), Integer::max, Integer::sum);
+        if (!entity.level.isClientSide) {
+            var tickerManager = EntityTickerManager.getInstance(entity);
+            if (entity.isShiftKeyDown()) {
+                tickerManager.addTicker(new EntityTickerInstance(CtiEntityTickers.SACRIFICE_SEAL.get(), 1, 200), Integer::sum, Integer::max);
+            } else {
+                tickerManager.addTicker(new EntityTickerInstance(CtiEntityTickers.SACRIFICE_SEAL.get(), 1, 200), Integer::max, Integer::sum);
+            }
         }
         if (entity instanceof Player player)
             player.getCooldowns().addCooldown(player.getItemInHand(player.getUsedItemHand()).getItem(), 8);

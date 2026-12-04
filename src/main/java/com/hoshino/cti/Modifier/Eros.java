@@ -24,9 +24,12 @@ public class Eros extends NoLevelsModifier implements EntityInteractionModifierH
     @Override
     public InteractionResult afterEntityUse(IToolStackView tool, ModifierEntry modifier, Player player, LivingEntity target, InteractionHand hand, InteractionSource source) {
         if (target instanceof Animal animal) {
-            animal.setInLove(player);
-            ToolDamageUtil.damageAnimated(tool, 1, player, hand);
+            if (!player.level.isClientSide) {
+                animal.setInLove(player);
+                ToolDamageUtil.damageAnimated(tool, 1, player, hand);
+            }
+            return InteractionResult.sidedSuccess(player.level.isClientSide);
         }
-        return InteractionResult.CONSUME;
+        return InteractionResult.PASS;
     }
 }

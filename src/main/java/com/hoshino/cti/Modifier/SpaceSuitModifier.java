@@ -45,7 +45,7 @@ public class SpaceSuitModifier extends OxygenConsumeModifier implements ToolStat
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-        if (!isCorrectSlot || !(entity instanceof Player player)) return;
+        if (world.isClientSide || !isCorrectSlot || !(entity instanceof Player player)) return;
         if (player.tickCount % 10 != 0) return;
         var fluidContainerStack = FluidContainerHelper.findFluidContainerCurio(player);
         if (fluidContainerStack == null) {

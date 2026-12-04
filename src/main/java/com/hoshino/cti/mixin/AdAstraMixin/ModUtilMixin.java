@@ -9,11 +9,13 @@ import com.hoshino.cti.util.BiomeUtil;
 import com.hoshino.cti.util.CtiTagkey;
 import earth.terrarium.ad_astra.common.util.ModUtils;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,8 +25,14 @@ import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 @Mixin(value = ModUtils.class, remap = false)
 public abstract class ModUtilMixin {
+    @Unique
+    private static final Map<Level, Boolean> CTI_HAS_DISORDERED_ZONE = Collections.synchronizedMap(new WeakHashMap<>());
     @Unique
     private static float cti$deterministicDisorderedGravity(LivingEntity living) {
         long bucket = living.level.getGameTime() / 5L;
@@ -65,7 +73,15 @@ public abstract class ModUtilMixin {
             }
         }
         if (entity instanceof LivingEntity living) {
-            if (BiomeUtil.getBiomeKey(living.level.getBiome(living.blockPosition())) == BiomeUtil.DISORDERED_ZONE) {
+            boolean mayHaveDisorderedZone = true;
+            if (living.level instanceof ServerLevel serverLevel) {
+                mayHaveDisorderedZone = CTI_HAS_DISORDERED_ZONE.computeIfAbsent(
+                        serverLevel,
+                        lvl -> ((ServerLevel) lvl).getChunkSource().getGenerator().getBiomeSource().possibleBiomes()
+                                .stream().anyMatch(holder -> holder.is(BiomeUtil.DISORDERED_ZONE))
+                );
+            }
+            if (mayHaveDisorderedZone && BiomeUtil.getBiomeKey(living.level.getBiome(living.blockPosition())) == BiomeUtil.DISORDERED_ZONE) {
                 callbackInfo.setReturnValue(cti$deterministicDisorderedGravity(living));
             }
         }

@@ -45,7 +45,9 @@ public class PermafrostRevival extends EtSTBaseModifier implements OnHoldingPrev
 
     @Override
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        if (level.getGameTime()%20==0&&tool.getPersistentData().getInt(KEY_CD)>0) tool.getPersistentData().putInt(KEY_CD,tool.getPersistentData().getInt(KEY_CD)-1);
+        if (!level.isClientSide && level.getGameTime() % 20 == 0 && tool.getPersistentData().getInt(KEY_CD) > 0) {
+            tool.getPersistentData().putInt(KEY_CD, tool.getPersistentData().getInt(KEY_CD) - 1);
+        }
     }
 
     @Override

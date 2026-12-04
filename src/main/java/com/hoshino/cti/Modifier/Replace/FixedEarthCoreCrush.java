@@ -58,8 +58,8 @@ public class FixedEarthCoreCrush extends XIModifier {
                 return;
             }
 
-            state.getBlock().playerWillDestroy(world, pos, state, player);
             if (world instanceof ServerLevel serverLevel) {
+                state.getBlock().playerWillDestroy(world, pos, state, player);
                 ItemStack toolStack = player.getMainHandItem();
                 Direction sideHit = BlockSideHitListener.getSideHit(player);
                 ToolHarvestContext context = new ToolHarvestContext(serverLevel, player, state, pos, sideHit, true, true);

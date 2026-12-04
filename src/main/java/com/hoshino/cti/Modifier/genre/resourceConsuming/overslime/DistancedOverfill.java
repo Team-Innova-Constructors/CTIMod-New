@@ -52,12 +52,14 @@ public class DistancedOverfill extends NoLevelsModifier implements BlockInteract
             BlockPos legacyPos = new BlockPos(nbt.getInt(KEY_X), nbt.getInt(KEY_Y), nbt.getInt(KEY_Z));
             BlockEntity be = context.getLevel().getBlockEntity(blockPos);
             if (blockPos.equals(legacyPos)&& context.getLevel().dimension().location().toString().equals(nbt.getString(KEY_DIM))){
-                nbt.remove(KEY_X);
-                nbt.remove(KEY_Y);
-                nbt.remove(KEY_Z);
-                nbt.remove(KEY_DIM);
-                player.sendSystemMessage(Component.translatable("info.cti.container_disbound"));
-                return InteractionResult.CONSUME;
+                if (!context.getLevel().isClientSide) {
+                    nbt.remove(KEY_X);
+                    nbt.remove(KEY_Y);
+                    nbt.remove(KEY_Z);
+                    nbt.remove(KEY_DIM);
+                    player.sendSystemMessage(Component.translatable("info.cti.container_disbound"));
+                }
+                return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
             }
             if (!context.getLevel().isClientSide && be != null && be.getCapability(ForgeCapabilities.ITEM_HANDLER).isPresent()) {
                 tool.getPersistentData().putInt(KEY_X, blockPos.getX());

@@ -2,6 +2,8 @@ package com.hoshino.cti.Modifier;
 
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.mixin.EntityAccessor;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -45,13 +47,20 @@ public class Emp extends EtSTBaseModifier implements DurabilityDisplayModifierHo
 
     @Override
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        if (tool.getPersistentData().getInt(charge) < 100 && !level.isClientSide) {
-            tool.getPersistentData().putInt(charge, tool.getPersistentData().getInt(charge) + 1);
+        if (level.isClientSide) return;
+        int curCharge = tool.getPersistentData().getInt(charge);
+        if (curCharge < 100) {
+            tool.getPersistentData().putInt(charge, curCharge + 1);
         }
-        if (holder != null && holder.getPersistentData().getInt("empcd") > 0) {
-            holder.getPersistentData().putInt("empcd", holder.getPersistentData().getInt("empcd") - 1);
-            if (holder.getPersistentData().getInt("empcd") <= 0) {
-                holder.getPersistentData().remove("empcd");
+        if (holder != null) {
+            CompoundTag raw = ((EntityAccessor) holder).cti$getRawPersistentData();
+            if (raw != null) {
+                int empcd = raw.getInt("empcd");
+                if (empcd > 1) {
+                    raw.putInt("empcd", empcd - 1);
+                } else if (empcd == 1) {
+                    raw.remove("empcd");
+                }
             }
         }
     }
@@ -59,7 +68,9 @@ public class Emp extends EtSTBaseModifier implements DurabilityDisplayModifierHo
     @Override
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback) {
         LivingEntity living = context.getAttacker();
-        if (tool.getPersistentData().getInt(charge) >= 100 && living.getPersistentData().getInt("empcd") <= 0) {
+        if (living.level.isClientSide) return knockback;
+        CompoundTag raw = ((EntityAccessor) living).cti$getRawPersistentData();
+        if (tool.getPersistentData().getInt(charge) >= 100 && (raw == null || raw.getInt("empcd") <= 0)) {
             Entity entity = context.getTarget();
             List<LivingEntity> list = entity.level.getEntitiesOfClass(LivingEntity.class, new AABB(entity.blockPosition()).inflate(24));
             for (LivingEntity target : list) {
@@ -75,8 +86,9 @@ public class Emp extends EtSTBaseModifier implements DurabilityDisplayModifierHo
 
     @Override
     public void modifierOnProjectileLaunch(IToolStackView tool, ModifierEntry modifiers, LivingEntity livingEntity, Projectile projectile, @Nullable AbstractArrow abstractArrow, NamespacedNBT namespacedNBT, boolean primary) {
-        if (livingEntity != null) {
-            if (tool.getPersistentData().getInt(charge) >= 100 && livingEntity.getPersistentData().getInt("empcd") <= 0) {
+        if (livingEntity != null && !livingEntity.level.isClientSide) {
+            CompoundTag raw = ((EntityAccessor) livingEntity).cti$getRawPersistentData();
+            if (tool.getPersistentData().getInt(charge) >= 100 && (raw == null || raw.getInt("empcd") <= 0)) {
                 List<LivingEntity> list = livingEntity.level.getEntitiesOfClass(LivingEntity.class, new AABB(livingEntity.blockPosition()).inflate(24));
                 for (LivingEntity target : list) {
                     if (!(target instanceof Player) && target != null) {

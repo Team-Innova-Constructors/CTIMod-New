@@ -59,7 +59,8 @@ public class Exothermic extends BasicBurntModifier implements LeftClickModifierH
 
     @Override
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        consumeFuel(tool,holder instanceof Player player?player:null);
+        if (level.isClientSide) return;
+        consumeFuel(tool, holder instanceof Player player ? player : null);
     }
 
     public static int consumeFuel(IToolStackView tool, @Nullable Player holder){

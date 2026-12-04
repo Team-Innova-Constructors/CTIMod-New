@@ -84,6 +84,7 @@ public class OverAetheric extends BasicOverslimeModifier implements VolatileData
 
     @Override
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
+        if (level.isClientSide) return;
         if (tool.getPersistentData().contains(KEY_CHARGE, Tag.TAG_INT)){
             AmbrosiumPowered.chargeLiving(holder,tool.getPersistentData().getInt(KEY_CHARGE));
             tool.getPersistentData().remove(KEY_CHARGE);

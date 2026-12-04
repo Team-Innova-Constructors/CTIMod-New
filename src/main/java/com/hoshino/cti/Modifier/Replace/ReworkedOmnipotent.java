@@ -25,7 +25,7 @@ public class ReworkedOmnipotent extends NoLevelsModifier implements ModifierTrai
             var statsIdOptional = context.getHook(ToolHooks.TOOL_MATERIALS).getStatTypes(context.getDefinition()).stream().findFirst();
             statsIdOptional.ifPresent(materialStatsId -> context.getMaterials().getList().stream().findFirst().ifPresent(material -> {
                 MaterialRegistry.getInstance().getTraits(material.getId(), materialStatsId).forEach(entry->{
-                    if (!MODIFIER_BLACK_LIST.equals(entry.getId())){
+                    if (!MODIFIER_BLACK_LIST.contains(entry.getId())){
                         builder.add(new ModifierEntry(entry.getId(),entry.getLevel()*2));
                     }
                 });

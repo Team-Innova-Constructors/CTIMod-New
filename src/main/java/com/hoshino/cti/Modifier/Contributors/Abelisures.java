@@ -24,7 +24,7 @@ import slimeknights.tconstruct.library.modifiers.hook.interaction.InteractionSou
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-import java.util.Collection;
+import java.util.List;
 
 public class Abelisures extends ArmorModifier {
     {
@@ -33,7 +33,7 @@ public class Abelisures extends ArmorModifier {
     }
 
     private void DeathEvent(LivingDeathEvent event) {
-        if (event.getEntity().hasEffect(CtiEffects.Abel.get()) && event.getEntity() instanceof Player player) {
+        if (event.getEntity() instanceof Player player && !player.level.isClientSide && player.hasEffect(CtiEffects.Abel.get())) {
             player.setHealth(1);
             event.setCanceled(true);
         }
@@ -50,17 +50,18 @@ public class Abelisures extends ArmorModifier {
 
     private void WhenEffectExpire(MobEffectEvent.Expired event) {
         if (event.getEffectInstance().getEffect() == CtiEffects.Abel.get() && event.getEntity() instanceof ServerPlayer player) {
-            Collection<MobEffectInstance> Effect = player.getActiveEffects();
-            for (int i = 0; i < Effect.size(); i++) {
-                MobEffectInstance effect = Effect.stream().toList().get(i);
+            LivingEntity mob = player.getLastHurtMob();
+            if (mob == null) return;
+            boolean teleported = false;
+            for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {
                 MobEffect harm = effect.getEffect();
-                LivingEntity mob = player.getLastHurtMob();
                 if (harm.getCategory() == MobEffectCategory.HARMFUL) {
-                    if (mob != null) {
+                    if (!teleported) {
                         SuperpositionHandler.backToSpawn(player);
-                        player.removeEffect(harm);
-                        EffectUtil.refreshEffect(mob, new MobEffectInstance(harm, 400, 0), EffectUtil.AddReason.FORCE, mob);
+                        teleported = true;
                     }
+                    player.removeEffect(harm);
+                    EffectUtil.refreshEffect(mob, new MobEffectInstance(harm, 400, 0), EffectUtil.AddReason.FORCE, mob);
                 }
             }
         }

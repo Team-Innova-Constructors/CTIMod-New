@@ -1,5 +1,6 @@
 package com.hoshino.cti.content.entityTicker;
 
+import com.hoshino.cti.content.entityTicker.tickers.ReflectTicker;
 import com.hoshino.cti.mixin.EntityAccessor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -49,6 +50,7 @@ public class EntityTickerManager {
         if (entity.isRemoved()) {
             TICKER_MAP.remove(uuid);
             PLAYER_SPECIFIC_TICKER_MAP.remove(uuid);
+            ReflectTicker.DAMAGE_MAP.remove(uuid);
             return true;
         }
         CompoundTag rawData = ((EntityAccessor) entity).cti$getRawPersistentData();
@@ -133,6 +135,7 @@ public class EntityTickerManager {
         }
         TICKER_MAP.clear();
         PLAYER_SPECIFIC_TICKER_MAP.clear();
+        ReflectTicker.DAMAGE_MAP.clear();
     }
 
     public static void load(Entity entity) {

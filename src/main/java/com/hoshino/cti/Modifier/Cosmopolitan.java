@@ -25,6 +25,7 @@ public class Cosmopolitan extends BattleModifier {
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
+        if (world.isClientSide || tool.getDamage() <= 0) return;
         ToolDamageUtil.repair(tool, 100);
     }
 }

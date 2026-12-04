@@ -4,6 +4,7 @@ import dev.xkmc.l2hostility.content.item.curio.core.CurseCurioItem;
 import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
 import dev.xkmc.l2hostility.init.data.LangData;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -31,15 +32,19 @@ public class GossipOfRatatoskr extends CurseCurioItem {
     @Override
     public void inventoryTick(ItemStack stack, Level levelIn, Entity entityIn, int itemSlot, boolean isSelected) {
         super.inventoryTick(stack, levelIn, entityIn, itemSlot, isSelected);
-        if (entityIn instanceof LivingEntity living) {
+        if (!levelIn.isClientSide && entityIn instanceof LivingEntity living && entityIn.tickCount % 20 == 0) {
             int a = DifficultyLevel.ofAny(living);
-            stack.getOrCreateTag().putInt(NAME, a);
+            CompoundTag tag = stack.getTag();
+            if (tag == null || tag.getInt(NAME) != a) {
+                stack.getOrCreateTag().putInt(NAME, a);
+            }
         }
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> list, TooltipFlag flag) {
-        int total = stack.getOrCreateTag().getInt(NAME);
+        CompoundTag tag = stack.getTag();
+        int total = tag != null ? tag.getInt(NAME) : 0;
         double b = Mth.clamp(1 - (double) total / 8000, 0, 1);
         if (b != 0) {
             list.add(Component.translatable("cti.tooltip.item.gossip_of_ratatoskr.desc1").withStyle(ChatFormatting.RED));

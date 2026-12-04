@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -164,20 +165,46 @@ public class LCManaBurstModifier extends Modifier implements LeftClickModifierHo
         }
     }
 
+    private record BurstTooltipCache(int playerId, int tickBucket, float power, float efficiency, double attackDamage,
+                                     List<ModifierEntry> modifiers, int mana, int perEntity, int perBlock, int minLoss, float lossPerTick) {}
+
+    private static final ThreadLocal<BurstTooltipCache> TOOLTIP_CACHE = new ThreadLocal<>();
+
     @Override
     public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag) {
-        if (player!=null) {
-            var burst = getBurst(player, (ToolStack) tool);
+        if (player != null && tool instanceof ToolStack toolStack) {
+            int tickBucket = player.tickCount / 10;
+            float power = toolStack.getStats().get(CtiToolStats.POWER);
+            float efficiency = toolStack.getStats().get(CtiToolStats.EFFICIENCY);
+            double attackDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            List<ModifierEntry> modifiers = toolStack.getModifiers().getModifiers();
+            BurstTooltipCache cached = TOOLTIP_CACHE.get();
+            if (cached == null
+                    || cached.playerId != player.getId()
+                    || cached.tickBucket != tickBucket
+                    || Float.compare(cached.power, power) != 0
+                    || Float.compare(cached.efficiency, efficiency) != 0
+                    || Double.compare(cached.attackDamage, attackDamage) != 0
+                    || !cached.modifiers.equals(modifiers)) {
+                var burst = getBurst(player, toolStack);
+                IManaBurstExtra extra = (IManaBurstExtra) burst;
+                cached = new BurstTooltipCache(
+                        player.getId(), tickBucket, power, efficiency, attackDamage, List.copyOf(modifiers),
+                        burst.getMana(), extra.cti$getPerConsumption(), extra.cti$getPerBlockConsumption(),
+                        burst.getMinManaLoss(), burst.getManaLossPerTick()
+                );
+                TOOLTIP_CACHE.set(cached);
+            }
             tooltip.add(Component.translatable("tooltip.cti.mana_per_burst")
-                    .append(""+burst.getMana()).withStyle(Style.EMPTY.withColor(0x73F5FF)));
+                    .append("" + cached.mana).withStyle(Style.EMPTY.withColor(0x73F5FF)));
             tooltip.add(Component.translatable("tooltip.cti.mana_per_entity")
-                    .append(""+((IManaBurstExtra)burst).cti$getPerConsumption()).withStyle(Style.EMPTY.withColor(0x71D7FF)));
+                    .append("" + cached.perEntity).withStyle(Style.EMPTY.withColor(0x71D7FF)));
             tooltip.add(Component.translatable("tooltip.cti.mana_per_block")
-                    .append(""+((IManaBurstExtra)burst).cti$getPerBlockConsumption()).withStyle(Style.EMPTY.withColor(0x71B2FF)));
+                    .append("" + cached.perBlock).withStyle(Style.EMPTY.withColor(0x71B2FF)));
             tooltip.add(Component.translatable("tooltip.cti.burst_time_before_loss")
-                    .append(""+burst.getMinManaLoss())
+                    .append("" + cached.minLoss)
                     .append(Component.translatable("tooltip.cti.burst_mana_loss"))
-                    .append(burst.getManaLossPerTick()+"mana").withStyle(s->s.withColor(0x4192FF)));
+                    .append(cached.lossPerTick + "mana").withStyle(s -> s.withColor(0x4192FF)));
         }
     }
 }

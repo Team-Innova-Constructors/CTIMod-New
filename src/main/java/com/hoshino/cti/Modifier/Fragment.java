@@ -45,6 +45,7 @@ public class Fragment extends Modifier implements OnAttackedModifierHook, Invent
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
+        if (level.isClientSide) return;
         if(livingEntity.tickCount%20==0){
             int lastFragmentTime = iToolStackView.getPersistentData().getInt(FRAGMENT_COOLDOWN);
             if(lastFragmentTime>0){
@@ -56,7 +57,7 @@ public class Fragment extends Modifier implements OnAttackedModifierHook, Invent
     @Override
     public void onAttacked(IToolStackView iToolStackView, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float v, boolean b) {
         var entity=equipmentContext.getEntity();
-        if(!(entity instanceof Player))return;
+        if(!(entity instanceof Player) || entity.level.isClientSide)return;
         if(equipmentSlot!=EquipmentSlot.CHEST)return;
         if(damageSource instanceof EntityDamageSource entityDamageSource&&entityDamageSource.isThorns())return;
         int lastFragmentTime = iToolStackView.getPersistentData().getInt(FRAGMENT_COOLDOWN);

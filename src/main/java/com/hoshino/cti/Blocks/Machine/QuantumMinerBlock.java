@@ -42,7 +42,9 @@ public class QuantumMinerBlock extends BaseEntityBlock {
             if (blockEntity instanceof QuantumMinerEntity entity && entity.getBlockState().is(CtiBlock.quantum_miner.get())) {
                 entity.dropItem();
             }
-            blockEntity.setRemoved();
+            if (blockEntity != null) {
+                blockEntity.setRemoved();
+            }
         }
         super.onRemove(state, level, blockPos, newState, isMoving);
     }

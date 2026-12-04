@@ -1,16 +1,21 @@
 package com.hoshino.cti.netwrok.packet;
 
 import com.hoshino.cti.api.interfaces.IMachineHeatExchangerProvider;
+import com.hoshino.cti.client.ClientPacketHandler;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
-import slimeknights.mantle.client.SafeClientAccess;
 
 import java.util.function.Supplier;
 
@@ -21,30 +26,31 @@ import java.util.function.Supplier;
 public class PHeatSyncS2C {
     public final CompoundTag heatNbt;
     public final BlockPos blockPos;
+    public final ResourceKey<Level> dimension;
 
-    public PHeatSyncS2C(CompoundTag heatNbt, BlockPos blockPos) {
+    public PHeatSyncS2C(CompoundTag heatNbt, BlockPos blockPos, ResourceKey<Level> dimension) {
         this.heatNbt = heatNbt;
         this.blockPos = blockPos;
+        this.dimension = dimension;
     }
 
     public PHeatSyncS2C(FriendlyByteBuf buf) {
         this.heatNbt = buf.readNbt();
         this.blockPos = buf.readBlockPos();
+        this.dimension = buf.readResourceKey(Registry.DIMENSION_REGISTRY);
     }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeNbt(heatNbt);
         buf.writeBlockPos(blockPos);
+        buf.writeResourceKey(dimension);
     }
 
     public void handle(Supplier<NetworkEvent.Context> supplier) {
-        var level = SafeClientAccess.getLevel();
-        if (level != null && heatNbt != null) {
-            var be = level.getBlockEntity(blockPos);
-            if (be instanceof IMachineHeatExchangerProvider provider) {
-                provider.getHeatExchanger().deserializeNBT(heatNbt);
-            }
-        }
+        NetworkEvent.Context ctx = supplier.get();
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                ClientPacketHandler.handleHeatSync(this.heatNbt, this.blockPos, this.dimension)));
+        ctx.setPacketHandled(true);
     }
 
     public static void syncHeatToClient(BlockEntity blockEntity) {
@@ -52,7 +58,7 @@ public class PHeatSyncS2C {
                 && blockEntity.getLevel() instanceof ServerLevel serverLevel) {
             LevelChunk chunk = serverLevel.getChunkAt(blockEntity.getBlockPos());
             CtiPacketHandler.INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> chunk),
-                    new PHeatSyncS2C(provider.getHeatExchanger().serializeNBT(), blockEntity.getBlockPos()));
+                    new PHeatSyncS2C(provider.getHeatExchanger().serializeNBT(), blockEntity.getBlockPos(), serverLevel.dimension()));
         }
     }
 }

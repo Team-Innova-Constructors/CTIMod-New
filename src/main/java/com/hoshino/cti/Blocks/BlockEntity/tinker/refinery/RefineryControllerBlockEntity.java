@@ -58,6 +58,7 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
     }
     public static final String KEY_AIR = "air";
     public float lastPressure = 0;
+    private int lastSyncedAir = Integer.MIN_VALUE;
     public Map<Item,RefineryRecipeCache> cacheMap = new HashMap<>();
 
 
@@ -157,7 +158,12 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
         super.serverTick(level, pos, state);
         this.machineAirHandler.tick(this);
         if (level.getGameTime() % 20 == 0) {
-            PAirHandlerSyncS2C.syncAirToClient(this);
+            int currentAir = this.machineAirHandler.getAir();
+            if (currentAir != this.lastSyncedAir) {
+                this.lastSyncedAir = currentAir;
+                PAirHandlerSyncS2C.syncAirToClient(this);
+                setChangedFast();
+            }
             long now = level.getGameTime();
             this.cacheMap.entrySet().removeIf(entry -> entry.getValue() == null || now - entry.getValue().timeStamp() > 100);
         }

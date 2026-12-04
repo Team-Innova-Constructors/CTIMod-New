@@ -1,8 +1,6 @@
 package com.hoshino.cti.client.renderer.projectile;
 
 import com.hoshino.cti.Entity.Projectiles.TinkerRailgunProjectile;
-import com.hoshino.cti.netwrok.CtiPacketHandler;
-import com.hoshino.cti.netwrok.packet.PRailgunC2S;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
 import net.minecraft.client.renderer.MultiBufferSource;

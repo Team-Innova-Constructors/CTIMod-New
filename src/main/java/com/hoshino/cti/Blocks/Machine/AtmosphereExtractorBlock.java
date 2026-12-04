@@ -67,7 +67,9 @@ public class AtmosphereExtractorBlock extends BaseEntityBlock {
             if (blockEntity instanceof AtmosphereExtractorEntity entity && entity.getBlockState().is(CtiBlock.atmosphere_extractor.get())) {
                 entity.dropItem();
             }
-            blockEntity.setRemoved();
+            if (blockEntity != null) {
+                blockEntity.setRemoved();
+            }
         }
         super.onRemove(state, level, blockPos, newState, isMoving);
     }

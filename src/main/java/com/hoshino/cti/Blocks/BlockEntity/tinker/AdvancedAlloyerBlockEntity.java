@@ -211,21 +211,32 @@ public class AdvancedAlloyerBlockEntity extends MantleBlockEntity implements ITa
                 var pos = blockEntity.getBlockPos();
                 var level = blockEntity.getLevel();
                 if (level == null) return;
+                boolean allLoaded = true;
                 for (Direction direction : Direction.values()) {
                     if (direction == Direction.DOWN) continue;
                     var fetchPos = pos.relative(direction);
+                    if (!level.isLoaded(fetchPos)) {
+                        allLoaded = false;
+                        continue;
+                    }
                     var be = level.getBlockEntity(fetchPos);
                     if (be instanceof SmelteryInputOutputBlockEntity.SmelteryFluidIO fluidIO) {
                         var masterPos = fluidIO.getMasterPos();
-                        if (masterPos != null && level.getBlockEntity(masterPos) instanceof HeatingStructureBlockEntity heating) {
-                            this.smelteryAlloyTank = new SmelteryAlloyTank(heating.getTank());
-                            if (fluidIO instanceof DuctBlockEntity duct)
-                                this.fluidFilter = fluid -> duct.getItemHandler().getFluid().isFluidEqual(fluid);
-                            break;
+                        if (masterPos != null) {
+                            if (!level.isLoaded(masterPos)) {
+                                allLoaded = false;
+                                continue;
+                            }
+                            if (level.getBlockEntity(masterPos) instanceof HeatingStructureBlockEntity heating) {
+                                this.smelteryAlloyTank = new SmelteryAlloyTank(heating.getTank());
+                                if (fluidIO instanceof DuctBlockEntity duct)
+                                    this.fluidFilter = fluid -> duct.getItemHandler().getFluid().isFluidEqual(fluid);
+                                break;
+                            }
                         }
                     }
                 }
-                shouldUpdate = false;
+                shouldUpdate = !allLoaded;
             }
         }
 
@@ -235,6 +246,7 @@ public class AdvancedAlloyerBlockEntity extends MantleBlockEntity implements ITa
             }
             this.shouldUpdate = true;
             this.smelteryAlloyTank = null;
+            this.fluidFilter = null;
         }
     }
 }

@@ -47,9 +47,11 @@ public class StellarBlade extends EtSTBaseModifier {
         Player player = event.getEntity();
         if (player == null || !player.level.isClientSide) return;
         ItemStack mainHand = player.getMainHandItem();
-        if (mainHand.getItem() instanceof IModifiable && player.getAttackStrengthScale(0.5f) > 0.8f
-                && ToolStack.from(mainHand).getModifierLevel(CtiModifiers.stellar_blade.get()) > 0) {
-            CtiPacketHandler.sendToServer(new PStellarBlade());
+        if (mainHand.getItem() instanceof IModifiable && player.getAttackStrengthScale(0.5f) > 0.8f) {
+            ToolStack tool = ToolStack.from(mainHand);
+            if (!tool.isBroken() && tool.getModifierLevel(CtiModifiers.stellar_blade.get()) > 0) {
+                CtiPacketHandler.sendToServer(new PStellarBlade());
+            }
         }
     }
 
@@ -129,7 +131,7 @@ public class StellarBlade extends EtSTBaseModifier {
         ItemStack mainHand = player.getMainHandItem();
         if (!(mainHand.getItem() instanceof IModifiable)) return;
         ToolStack tool = ToolStack.from(mainHand);
-        if (tool.getModifierLevel(CtiModifiers.stellar_blade.get()) <= 0) return;
+        if (tool.isBroken() || tool.getModifierLevel(CtiModifiers.stellar_blade.get()) <= 0) return;
         Entity entity = getNearestLiEnt(16f, player, player.level);
         if (entity instanceof LivingEntity target) {
             player.resetAttackStrengthTicker();

@@ -26,7 +26,6 @@ public class CtiPacketHandler {
         INSTANCE.messageBuilder(PPressureValueSync.class, id++, NetworkDirection.PLAY_TO_CLIENT).decoder(PPressureValueSync::new).encoder(PPressureValueSync::toByte).consumerMainThread(PPressureValueSync::handle).add();
         INSTANCE.messageBuilder(PStellarBlade.class, id++, NetworkDirection.PLAY_TO_SERVER).decoder(PStellarBlade::new).encoder(PStellarBlade::toByte).consumerMainThread(PStellarBlade::handle).add();
         INSTANCE.messageBuilder(PRailgunItemS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT).decoder(PRailgunItemS2C::new).encoder(PRailgunItemS2C::toByte).consumerMainThread(PRailgunItemS2C::handle).add();
-        INSTANCE.messageBuilder(PRailgunC2S.class, id++, NetworkDirection.PLAY_TO_SERVER).decoder(PRailgunC2S::new).encoder(PRailgunC2S::toByte).consumerMainThread(PRailgunC2S::handle).add();
         INSTANCE.messageBuilder(PLeftClickEmptyC2S.class, id++, NetworkDirection.PLAY_TO_SERVER).decoder(PLeftClickEmptyC2S::new).encoder(PLeftClickEmptyC2S::toByte).consumerMainThread(PLeftClickEmptyC2S::handle).add();
         INSTANCE.messageBuilder(ServerCursePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(ServerCursePacket::new)

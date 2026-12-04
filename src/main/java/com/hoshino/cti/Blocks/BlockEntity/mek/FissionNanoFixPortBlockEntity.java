@@ -30,6 +30,7 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
         MAX_FIX_COUNT = 1000;
     }
     public IItemHandler itemHandler = null;
+    private LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.empty();
 
     @Override
     protected boolean onUpdateServer(FissionReactorMultiblockData multiblock) {
@@ -114,9 +115,22 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
     }
 
     @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.itemHandlerCap.invalidate();
+        this.itemHandlerCap = LazyOptional.empty();
+    }
+
+    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
-        if (capability== ForgeCapabilities.ITEM_HANDLER&&getMultiblock()!=null) {
-            return getStructure()!=null?LazyOptional.of(this::getItemHandler).cast():super.getCapability(capability);
+        if (capability == ForgeCapabilities.ITEM_HANDLER && getMultiblock() != null) {
+            if (getStructure() != null) {
+                if (!this.itemHandlerCap.isPresent()) {
+                    this.itemHandlerCap = LazyOptional.of(this::getItemHandler);
+                }
+                return this.itemHandlerCap.cast();
+            }
+            return super.getCapability(capability, side);
         }
         return super.getCapability(capability, side);
     }

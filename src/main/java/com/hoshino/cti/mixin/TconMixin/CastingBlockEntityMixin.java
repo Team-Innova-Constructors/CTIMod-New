@@ -95,7 +95,9 @@ public abstract class CastingBlockEntityMixin extends TableBlockEntity implement
                 //避免无法输出时产生卡顿，每1秒检测一次
                 cti$ejectCD=20;
                 for (Direction side : entity.ejectSides()) {
-                    var receiver = level.getBlockEntity(getBlockPos().relative(side));
+                    BlockPos targetPos = getBlockPos().relative(side);
+                    if (!level.isLoaded(targetPos)) continue;
+                    var receiver = level.getBlockEntity(targetPos);
                     if (receiver!=null) receiver.getCapability(ForgeCapabilities.ITEM_HANDLER,side.getOpposite()).ifPresent(handler->{
                         for (int i = 0; i < handler.getSlots(); i++) {
                             if (handler.insertItem(i,output,true).isEmpty()){
@@ -111,6 +113,7 @@ public abstract class CastingBlockEntityMixin extends TableBlockEntity implement
             }
         }
         if (currentRecipe == null) {
+            if (icscb != null) icscb.onServerTickEnd();
             return;
         }
         FluidStack currentFluid = tank.getFluid();
@@ -145,7 +148,9 @@ public abstract class CastingBlockEntityMixin extends TableBlockEntity implement
                         AtomicBoolean inserted = new AtomicBoolean(false);
                         if (sides.isEmpty()) setItem(OUTPUT, output);
                         else for (Direction side : sides) {
-                            var receiver = level.getBlockEntity(blockPos.relative(side));
+                            BlockPos targetPos = blockPos.relative(side);
+                            if (!level.isLoaded(targetPos)) continue;
+                            var receiver = level.getBlockEntity(targetPos);
                             if (receiver!=null) receiver.getCapability(ForgeCapabilities.ITEM_HANDLER,side.getOpposite()).ifPresent(handler->{
                                 for (int i = 0; i < handler.getSlots(); i++) {
                                     if (handler.insertItem(i,output,true).isEmpty()){

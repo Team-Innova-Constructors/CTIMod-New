@@ -153,11 +153,14 @@ public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier 
     @Override
     public void tick() {
         super.tick();
-        if (this.tickCount > 200) {
+        if (!this.level.isClientSide && this.tickCount > 200) {
             this.discard();
+            return;
         }
         if (this.getWaitTime() > 0) {
-            this.setWaitTime(this.getWaitTime() - 1);
+            if (!this.level.isClientSide) {
+                this.setWaitTime(this.getWaitTime() - 1);
+            }
             return;
         }
         commonTick();

@@ -42,7 +42,7 @@ public class CreativeEnergyCell16kBE extends AENetworkBlockEntity implements IAE
     }
 
     public double extractAEPower(double amt, Actionable mode, PowerMultiplier pm) {
-        return getAEMaxPower();
+        return Math.min(amt, getAEMaxPower());
     }
 
     public int getPriority() {

@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
@@ -40,10 +41,10 @@ public class StarHitPacket {
             ItemStack mainHand = sender.getMainHandItem();
             if (!(mainHand.getItem() instanceof IModifiable)) return;
             var view = ToolStack.from(mainHand);
-            if (view.getModifierLevel(CtiModifiers.STAR_DARGON_HIT_STATIC_MODIFIER.getId()) <= 0) return;
+            if (view.isBroken() || view.getModifierLevel(CtiModifiers.STAR_DARGON_HIT_STATIC_MODIFIER.getId()) <= 0) return;
             var serverLevel = sender.getLevel();
             var mob = serverLevel.getEntity(mobUUID);
-            if (!(mob instanceof LivingEntity living) || !living.isAlive() || mob.distanceToSqr(sender) > 3600.0D) return;
+            if (!(mob instanceof LivingEntity living) || mob instanceof Player || mob == sender || !living.isAlive() || mob.distanceToSqr(sender) > 3600.0D) return;
             int starDust = view.getPersistentData().getInt(StarDragonHit.STAR_DUST);
             int waitTick = StarDragonHit.getFreezeTick(view);
             if (waitTick > 0) {

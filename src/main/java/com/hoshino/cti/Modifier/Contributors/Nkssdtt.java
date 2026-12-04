@@ -36,16 +36,17 @@ public class Nkssdtt extends NoLevelsModifier implements InventoryTickModifierHo
     public static final ResourceLocation NKSSTK_COOLDOWN = Cti.getResource("nkssdtt_cooldown");
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level1, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if (!(livingEntity instanceof Player player)) return;
+        if (level1.isClientSide || !(livingEntity instanceof Player player)) return;
         var data = iToolStackView.getPersistentData();
         var time = player.getPersistentData().getInt("nksswait");
         var string = data.getString(NKSSTK);
-        var cooldownTime=data.getInt(NKSSTK_COOLDOWN);
-        if(cooldownTime>0&&player.tickCount%20==0){
-            data.putInt(NKSSTK_COOLDOWN,cooldownTime-1);
+        var cooldownTime = data.getInt(NKSSTK_COOLDOWN);
+        if (cooldownTime > 0 && player.tickCount % 20 == 0) {
+            data.putInt(NKSSTK_COOLDOWN, cooldownTime - 1);
         }
-        if(time==5){
-            player.setDeltaMovement(new Vec3(0,2,0));
+        if (time == 5) {
+            player.setDeltaMovement(new Vec3(0, 2, 0));
+            player.hurtMarked = true;
         }
         if (!b1) return;
         if (time > 1) {
@@ -53,24 +54,31 @@ public class Nkssdtt extends NoLevelsModifier implements InventoryTickModifierHo
             return;
         } else if (time == 1) {
             player.setDeltaMovement(0, -2, 0);
+            player.hurtMarked = true;
             player.getPersistentData().putInt("nksswait", 0);
             return;
         }
         if (string.isEmpty()) return;
-        var uuid = UUID.fromString(string);
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(string);
+        } catch (IllegalArgumentException ignored) {
+            data.remove(NKSSTK);
+            return;
+        }
         if (level1 instanceof ServerLevel level) {
             var entity = level.getEntities().get(uuid);
-            if (entity instanceof LivingEntity lv) {
-                if (lv.isAlive()) {
-                    ToolAttackUtil.attackEntity(itemStack,player,entity);
-                    lv.hurt(DamageSource.playerAttack(player),lv.getMaxHealth() * 0.4f);
-                    player.level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), CtiSounds.farewell_gift.get(), SoundSource.AMBIENT, 1, 1);
-                    player.level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.AMBIENT, 1, 1);
-                    level.sendParticles(ParticleTypes.CRIT, entity.getX(), entity.getY(0.5), entity.getZ(), 10, 0.1, 0, 0.1, 0.2);
-                    level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY(0.5), entity.getZ(), 20, 0.1, 0, 0.1, 0.2);
-                    data.remove(NKSSTK);
-                    player.swing(InteractionHand.MAIN_HAND, true);
-                } else data.remove(NKSSTK);
+            if (entity instanceof LivingEntity lv && lv.isAlive()) {
+                ToolAttackUtil.attackEntity(itemStack, player, entity);
+                lv.hurt(DamageSource.playerAttack(player), lv.getMaxHealth() * 0.4f);
+                player.level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), CtiSounds.farewell_gift.get(), SoundSource.AMBIENT, 1, 1);
+                player.level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.AMBIENT, 1, 1);
+                level.sendParticles(ParticleTypes.CRIT, entity.getX(), entity.getY(0.5), entity.getZ(), 10, 0.1, 0, 0.1, 0.2);
+                level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY(0.5), entity.getZ(), 20, 0.1, 0, 0.1, 0.2);
+                data.remove(NKSSTK);
+                player.swing(InteractionHand.MAIN_HAND, true);
+            } else {
+                data.remove(NKSSTK);
             }
         }
     }

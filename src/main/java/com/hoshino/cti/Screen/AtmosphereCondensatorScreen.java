@@ -172,6 +172,7 @@ public class AtmosphereCondensatorScreen extends AbstractContainerScreen<Atmosph
                 }
             }
         }
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private static void drawTextureWithMasking(Matrix4f matrix, float xCoord, float yCoord, TextureAtlasSprite textureSprite, long maskTop, int maskRight, float zLevel) {

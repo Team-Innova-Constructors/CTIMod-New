@@ -45,9 +45,11 @@ public class GelCloudEntity extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        var visualRadius = radius*Math.min(1,this.tickCount/10f);
-        this.tickCount++;
-        if (tickCount>200) this.discard();
+        var visualRadius = radius * Math.min(1, this.tickCount / 10f);
+        if (!this.level.isClientSide && this.tickCount > 200) {
+            this.discard();
+            return;
+        }
         if (!this.isRemoved()){
             if (this.tickCount%10==0&&!level.isClientSide&&this.damage>0&&this.getOwner() instanceof LivingEntity living){
                 this.level.getEntitiesOfClass(LivingEntity.class,new AABB(this.getX()-visualRadius,this.getY()-1,this.getZ()-visualRadius, this.getX()+visualRadius,this.getY()+1,this.getZ()+visualRadius),entity->

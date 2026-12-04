@@ -18,7 +18,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class OxygenS {
     public static final Map<UUID, Integer> OXYGEN_TICK_MAP = new ConcurrentHashMap<>();
-    public static void checkAndRecoverOxygen(ServerPlayer serverPlayer){
+    private static final ModifierId[] OXYGEN_IMMUNE_MODIFIERS = new ModifierId[]{
+            new ModifierId("tinkers_ingenuity:unmatched"),
+            new ModifierId("cti:starbless"),
+            new ModifierId("cti:eventually"),
+            new ModifierId("cti:all"),
+    };
+
+    public static void checkAndRecoverOxygen(ServerPlayer serverPlayer) {
         UUID uuid = serverPlayer.getUUID();
         int current = OxygenS.OXYGEN_TICK_MAP.getOrDefault(uuid, 0);
         if (current > 0) {
@@ -30,25 +37,20 @@ public class OxygenS {
             }
         }
     }
-    public static boolean checkNeedOxygen(ServerPlayer serverPlayer) {
-        if(serverPlayer.isCreative())return false;
-        ModifierId[] modifierIDs=new ModifierId[]{
-                new ModifierId("tinkers_ingenuity:unmatched"),
-                new ModifierId("cti:starbless"),
-                new ModifierId("cti:eventually"),
-                new ModifierId("cti:all"),
-        };
 
-        for(ModifierId modifierId:modifierIDs){
-            if(GetModifierLevel.equipHasModifierLevel(serverPlayer,modifierId)){
+    public static boolean checkNeedOxygen(ServerPlayer serverPlayer) {
+        if (serverPlayer.isCreative() || serverPlayer.isSpectator()) return false;
+
+        for (ModifierId modifierId : OXYGEN_IMMUNE_MODIFIERS) {
+            if (GetModifierLevel.equipHasModifierLevel(serverPlayer, modifierId)) {
                 return false;
             }
         }
-        if(SuperpositionHandler.hasCurio(serverPlayer, EnigmaticItems.ENIGMATIC_ITEM)||SuperpositionHandler.hasCurio(serverPlayer, EnigmaticItems.THE_CUBE)){
+        if (SuperpositionHandler.hasCurio(serverPlayer, EnigmaticItems.ENIGMATIC_ITEM) || SuperpositionHandler.hasCurio(serverPlayer, EnigmaticItems.THE_CUBE)) {
             return false;
         }
         for (ItemStack stack : serverPlayer.getInventory().armor) {
-            if (stack.getTags().toList().contains(CtiTagkey.OXYGEN_REGEN)) {
+            if (!stack.isEmpty() && stack.is(CtiTagkey.OXYGEN_REGEN)) {
                 return false;
             }
         }

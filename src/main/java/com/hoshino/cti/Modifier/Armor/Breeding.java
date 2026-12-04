@@ -14,7 +14,7 @@ import java.util.List;
 public class Breeding extends EtSTBaseModifier {
     @Override
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
-        if (holder != null && isCorrectSlot) {
+        if (!level.isClientSide && holder != null && isCorrectSlot) {
             List<Animal> list = holder.level.getEntitiesOfClass(Animal.class, new AABB(holder.blockPosition()).inflate(modifier.getLevel() * 5));
             for (Animal animal : list) {
                 if (animal != null) {

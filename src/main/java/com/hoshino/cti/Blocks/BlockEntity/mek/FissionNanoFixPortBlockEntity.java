@@ -30,6 +30,7 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
         MAX_FIX_COUNT = 1000;
     }
     public IItemHandler itemHandler = null;
+    private LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.empty();
 
     @Override
     protected boolean onUpdateServer(FissionReactorMultiblockData multiblock) {
@@ -38,6 +39,7 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
             if (multiblock.reactorDamage > -MAX_FIX_COUNT && fixCount > 0) {
                 fixCount -= 1;
                 multiblock.reactorDamage -= 1;
+                setChanged();
             }
         }
         return needsPacket;
@@ -76,8 +78,10 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
                         if (needed>0){
                             needed = Math.min(needed,remain.getCount());
                             remain.shrink(needed);
-                            if (!simulate)
-                                fixCount+=needed*FIX_COUNT_PER_ITEM;
+                            if (!simulate) {
+                                fixCount += needed * FIX_COUNT_PER_ITEM;
+                                setChanged();
+                            }
                         }
                     }
                     return remain;
@@ -86,11 +90,12 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
                 @Override
                 public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
                     var stack = ItemStack.EMPTY;
-                    if (fixCount>FIX_COUNT_PER_ITEM&&slot==0){
-                        amount = Math.min(amount,fixCount/FIX_COUNT_PER_ITEM);
-                        stack = new ItemStack(CtiItem.NANOMACHINE.get(),amount);
-                        if (!simulate){
-                            fixCount-=amount*FIX_COUNT_PER_ITEM;
+                    if (fixCount >= FIX_COUNT_PER_ITEM && slot == 0) {
+                        amount = Math.min(amount, fixCount / FIX_COUNT_PER_ITEM);
+                        stack = new ItemStack(CtiItem.NANOMACHINE.get(), amount);
+                        if (!simulate) {
+                            fixCount -= amount * FIX_COUNT_PER_ITEM;
+                            setChanged();
                         }
                     }
                     return stack;
@@ -110,9 +115,22 @@ public class FissionNanoFixPortBlockEntity extends TileEntityFissionReactorCasin
     }
 
     @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.itemHandlerCap.invalidate();
+        this.itemHandlerCap = LazyOptional.empty();
+    }
+
+    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
-        if (capability== ForgeCapabilities.ITEM_HANDLER&&getMultiblock()!=null) {
-            return getStructure()!=null?LazyOptional.of(this::getItemHandler).cast():super.getCapability(capability);
+        if (capability == ForgeCapabilities.ITEM_HANDLER && getMultiblock() != null) {
+            if (getStructure() != null) {
+                if (!this.itemHandlerCap.isPresent()) {
+                    this.itemHandlerCap = LazyOptional.of(this::getItemHandler);
+                }
+                return this.itemHandlerCap.cast();
+            }
+            return super.getCapability(capability, side);
         }
         return super.getCapability(capability, side);
     }

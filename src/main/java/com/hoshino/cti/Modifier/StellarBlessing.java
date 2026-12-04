@@ -13,54 +13,60 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import static com.c2h6s.etshtinker.etshtinker.EtSHrnd;
 
 public class StellarBlessing extends EtSTBaseModifier {
-
-    public static float cachedDamage = 0;
+    private static final ThreadLocal<Float> CACHED_DAMAGE = ThreadLocal.withInitial(() -> 0f);
 
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
-        if (cachedDamage>0){
-            Entity entity = context.getTarget();
-            LivingEntity attacker = context.getAttacker();
-            if (entity instanceof LivingEntity living) {
-                if (living.isOnFire()) {
-                    living.invulnerableTime = 0;
-                    living.hurt(DamageSource.explosion(attacker), damage);
-                    living.invulnerableTime = 0;
-                    living.hurt(DamageSource.FREEZE, damage);
-                    living.setSecondsOnFire(0);
-                    living.forceAddEffect(new MobEffectInstance(CoreMobEffects.CHILLED.get(), 255, 255, false, false), attacker);
-                } else if (living.hasEffect(CoreMobEffects.CHILLED.get()) || living.isInPowderSnow) {
-                    living.invulnerableTime = 0;
-                    living.hurt(DamageSource.explosion(attacker), damage);
-                    living.invulnerableTime = 0;
-                    living.hurt(DamageSource.LAVA, damage);
-                    living.setIsInPowderSnow(false);
-                    living.setSecondsOnFire(255);
-                } else switch (EtSHrnd().nextInt(2)) {
-                    case 0 -> {
+        try {
+            if (context.getAttacker().level.isClientSide) return;
+            if (CACHED_DAMAGE.get() > 0 && damage > 0) {
+                Entity entity = context.getTarget();
+                LivingEntity attacker = context.getAttacker();
+                if (entity instanceof LivingEntity living) {
+                    if (living.isOnFire()) {
                         living.invulnerableTime = 0;
                         living.hurt(DamageSource.explosion(attacker), damage);
                         living.invulnerableTime = 0;
                         living.hurt(DamageSource.FREEZE, damage);
                         living.setSecondsOnFire(0);
                         living.forceAddEffect(new MobEffectInstance(CoreMobEffects.CHILLED.get(), 255, 255, false, false), attacker);
-                    }
-                    case 1 -> {
+                    } else if (living.hasEffect(CoreMobEffects.CHILLED.get()) || living.isInPowderSnow) {
                         living.invulnerableTime = 0;
                         living.hurt(DamageSource.explosion(attacker), damage);
                         living.invulnerableTime = 0;
                         living.hurt(DamageSource.LAVA, damage);
                         living.setIsInPowderSnow(false);
                         living.setSecondsOnFire(255);
+                    } else switch (EtSHrnd().nextInt(2)) {
+                        case 0 -> {
+                            living.invulnerableTime = 0;
+                            living.hurt(DamageSource.explosion(attacker), damage);
+                            living.invulnerableTime = 0;
+                            living.hurt(DamageSource.FREEZE, damage);
+                            living.setSecondsOnFire(0);
+                            living.forceAddEffect(new MobEffectInstance(CoreMobEffects.CHILLED.get(), 255, 255, false, false), attacker);
+                        }
+                        case 1 -> {
+                            living.invulnerableTime = 0;
+                            living.hurt(DamageSource.explosion(attacker), damage);
+                            living.invulnerableTime = 0;
+                            living.hurt(DamageSource.LAVA, damage);
+                            living.setIsInPowderSnow(false);
+                            living.setSecondsOnFire(255);
+                        }
                     }
                 }
             }
+        } finally {
+            CACHED_DAMAGE.remove();
         }
     }
 
     @Override
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback) {
-        cachedDamage = damage;
+        if (!context.getAttacker().level.isClientSide) {
+            CACHED_DAMAGE.set(damage);
+        }
         return knockback;
     }
 }

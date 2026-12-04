@@ -72,14 +72,14 @@ public interface OnHoldingPreventDeathHook {
      */
     record  FirstMerger(Collection<OnHoldingPreventDeathHook> modules) implements OnHoldingPreventDeathHook {
         @Override
-        public float onHoldingPreventDeath(LivingEntity livingEntity,IToolStackView tool, ModifierEntry modifier, EquipmentContext context, EquipmentSlot slotType, DamageSource source) {
+        public float onHoldingPreventDeath(LivingEntity livingEntity, IToolStackView tool, ModifierEntry modifier, EquipmentContext context, EquipmentSlot slotType, DamageSource source) {
             for (OnHoldingPreventDeathHook module : modules) {
-                float remainHealth = module.onHoldingPreventDeath(livingEntity,tool, modifier, context, slotType, source);
-                if(remainHealth>1){
+                float remainHealth = module.onHoldingPreventDeath(livingEntity, tool, modifier, context, slotType, source);
+                if (remainHealth > 0) {
                     return remainHealth;
                 }
             }
-            return Float.MIN_VALUE;
+            return 0f;
         }
 
         @Override
@@ -103,11 +103,16 @@ public interface OnHoldingPreventDeathHook {
      * @return the float
      */
     static float onHoldingPreventDeath(ModuleHook<OnHoldingPreventDeathHook> hook, EquipmentContext context, DamageSource source, LivingEntity livingEntity) {
+        boolean bypassInvul = source.isBypassInvul();
         for (EquipmentSlot slotType : EquipmentSlot.values()) {
             IToolStackView toolStack = context.getToolInSlot(slotType);
             if (toolStack != null && !toolStack.isBroken()) {
                 for (ModifierEntry entry : toolStack.getModifierList()) {
-                    float healthRemain = entry.getHook(hook).onHoldingPreventDeath(livingEntity,toolStack, entry, context, slotType, source);
+                    OnHoldingPreventDeathHook preventHook = entry.getHook(hook);
+                    if (bypassInvul && !preventHook.canIgnorePassInvul()) {
+                        continue;
+                    }
+                    float healthRemain = preventHook.onHoldingPreventDeath(livingEntity, toolStack, entry, context, slotType, source);
                     if (healthRemain > 0) {
                         return healthRemain;
                     }
@@ -124,12 +129,14 @@ public interface OnHoldingPreventDeathHook {
      * @param context the context
      * @return the boolean
      */
-    static boolean canIgnorePassInvul(ModuleHook<OnHoldingPreventDeathHook> hook, EquipmentContext context){
+    static boolean canIgnorePassInvul(ModuleHook<OnHoldingPreventDeathHook> hook, EquipmentContext context) {
         for (EquipmentSlot slotType : EquipmentSlot.values()) {
             IToolStackView toolStack = context.getToolInSlot(slotType);
             if (toolStack != null && !toolStack.isBroken()) {
                 for (ModifierEntry entry : toolStack.getModifierList()) {
-                    return entry.getHook(hook).canIgnorePassInvul();
+                    if (entry.getHook(hook).canIgnorePassInvul()) {
+                        return true;
+                    }
                 }
             }
         }

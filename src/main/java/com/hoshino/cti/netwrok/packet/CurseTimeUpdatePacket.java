@@ -1,7 +1,9 @@
 package com.hoshino.cti.netwrok.packet;
 
-import com.hoshino.cti.client.hud.CurseInfoHud;
+import com.hoshino.cti.client.ClientPacketHandler;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -26,10 +28,8 @@ public class CurseTimeUpdatePacket {
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> {
-            CurseInfoHud.setCurseLevel(curseLevel);
-            CurseInfoHud.setRemainingCurseTime(curseTime);
-        });
+        context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> ClientPacketHandler.handleCurseTimeUpdate(curseLevel, curseTime)));
         return true;
     }
 }

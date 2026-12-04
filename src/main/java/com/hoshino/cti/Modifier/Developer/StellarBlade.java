@@ -8,12 +8,14 @@ import com.hoshino.cti.netwrok.packet.PStellarBlade;
 import com.hoshino.cti.register.CtiEntity;
 import com.hoshino.cti.register.CtiItem;
 import com.hoshino.cti.register.CtiModifiers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.NamespacedNBT;
@@ -41,7 +44,15 @@ public class StellarBlade extends EtSTBaseModifier {
     }
 
     private void LeftClick(PlayerInteractEvent.LeftClickEmpty event) {
-        CtiPacketHandler.sendToServer(new PStellarBlade());
+        Player player = event.getEntity();
+        if (player == null || !player.level.isClientSide) return;
+        ItemStack mainHand = player.getMainHandItem();
+        if (mainHand.getItem() instanceof IModifiable && player.getAttackStrengthScale(0.5f) > 0.8f) {
+            ToolStack tool = ToolStack.from(mainHand);
+            if (!tool.isBroken() && tool.getModifierLevel(CtiModifiers.stellar_blade.get()) > 0) {
+                CtiPacketHandler.sendToServer(new PStellarBlade());
+            }
+        }
     }
 
     @Override
@@ -53,7 +64,7 @@ public class StellarBlade extends EtSTBaseModifier {
 
     @Override
     public boolean modifierOnProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
-        if (attacker instanceof Player player && target != null && projectile instanceof AbstractArrow arrow && !(target instanceof Player)) {
+        if (attacker instanceof Player player && !player.level.isClientSide && target != null && projectile instanceof AbstractArrow arrow && !(target instanceof Player)) {
             int c = 0;
             while (c < EtSHrnd().nextInt(4) + 2) {
                 Level level = player.level;
@@ -86,7 +97,7 @@ public class StellarBlade extends EtSTBaseModifier {
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback) {
         Player player = context.getPlayerAttacker();
         Entity entity = context.getTarget();
-        if (player != null && entity instanceof LivingEntity target && !context.isExtraAttack() && !(target instanceof Player)) {
+        if (player != null && !player.level.isClientSide && entity instanceof LivingEntity target && !context.isExtraAttack() && !(target instanceof Player)) {
             int c = 0;
             while (c < EtSHrnd().nextInt(4) + 2) {
                 Level level = player.level;
@@ -116,9 +127,14 @@ public class StellarBlade extends EtSTBaseModifier {
     }
 
     public static void summonStars(@NotNull Player player) {
+        if (player.level.isClientSide || player.getAttackStrengthScale(0.5f) < 0.8f) return;
+        ItemStack mainHand = player.getMainHandItem();
+        if (!(mainHand.getItem() instanceof IModifiable)) return;
+        ToolStack tool = ToolStack.from(mainHand);
+        if (tool.isBroken() || tool.getModifierLevel(CtiModifiers.stellar_blade.get()) <= 0) return;
         Entity entity = getNearestLiEnt(16f, player, player.level);
-        ToolStack tool = ToolStack.from(player.getItemInHand(player.getUsedItemHand()));
-        if (entity instanceof LivingEntity target && tool.getModifierLevel(CtiModifiers.stellar_blade.get()) > 0) {
+        if (entity instanceof LivingEntity target) {
+            player.resetAttackStrengthTicker();
             int c = 0;
             while (c < EtSHrnd().nextInt(4) + 2) {
                 Level level = player.level;
@@ -139,7 +155,7 @@ public class StellarBlade extends EtSTBaseModifier {
                 fallenStars.setOwner(player);
                 float damage = tool.getStats().get(ToolStats.ATTACK_DAMAGE);
                 for (ModifierEntry modifiers : tool.getModifierList()) {
-                    damage = modifiers.getHook(ModifierHooks.MELEE_DAMAGE).getMeleeDamage(tool, modifiers, new ToolAttackContext(player, player, player.getUsedItemHand(), target, target, false, 0, true), tool.getStats().get(ToolStats.ATTACK_DAMAGE), damage);
+                    damage = modifiers.getHook(ModifierHooks.MELEE_DAMAGE).getMeleeDamage(tool, modifiers, new ToolAttackContext(player, player, InteractionHand.MAIN_HAND, target, target, false, 0, true), tool.getStats().get(ToolStats.ATTACK_DAMAGE), damage);
                 }
                 fallenStars.baseDamage = damage;
                 fallenStars.setDeltaMovement(vec3);

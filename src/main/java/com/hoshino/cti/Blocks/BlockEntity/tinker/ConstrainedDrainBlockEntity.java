@@ -50,7 +50,7 @@ public class ConstrainedDrainBlockEntity extends DrainBlockEntity {
         setChangedFast();
         if (level != null && !level.isClientSide()) {
             BlockState state = getBlockState();
-            level.sendBlockUpdated(worldPosition, state, state, 48);
+            level.sendBlockUpdated(worldPosition, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE | net.minecraft.world.level.block.Block.UPDATE_SUPPRESS_DROPS);
         }
     }
 

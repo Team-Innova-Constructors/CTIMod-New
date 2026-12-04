@@ -10,8 +10,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerLevel.class)
 public class ServerLevelMixin {
-    @Inject(method = "tickNonPassenger",at = @At(value = "HEAD"),cancellable = true)
-    public void tickEntityTicker(Entity entity, CallbackInfo ci){
-        if(!EntityTickerManager.tick(entity)) ci.cancel();
+    @Inject(method = "tickNonPassenger", at = @At(value = "HEAD"), cancellable = true)
+    public void tickEntityTicker(Entity entity, CallbackInfo ci) {
+        if (!EntityTickerManager.tick(entity)) ci.cancel();
+    }
+
+    @Inject(method = "tickPassenger", at = @At(value = "HEAD"), cancellable = true)
+    private void cti$tickPassengerEntityTicker(Entity vehicle, Entity passenger, CallbackInfo ci) {
+        if (passenger.isRemoved() || passenger.getVehicle() != vehicle) {
+            EntityTickerManager.tick(passenger);
+            return;
+        }
+        if (!EntityTickerManager.tick(passenger)) {
+            ci.cancel();
+        }
     }
 }

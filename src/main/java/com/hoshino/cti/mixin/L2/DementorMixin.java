@@ -39,6 +39,7 @@ public class DementorMixin extends LegendaryTrait {
      */
     @Overwrite
     public void onCreateSource(int level, LivingEntity attacker, LivingAttackEvent event) {
+        if (!(event.getSource() instanceof EntityDamageSource)) return;
         if (event.getSource().getMsgId().equals("mobattackreflect")) return;
         if (event.getSource().getMsgId().equals("dispell")) return;
         if (event.getSource().getMsgId().equals("dementor")) return;
@@ -48,6 +49,7 @@ public class DementorMixin extends LegendaryTrait {
 
     @Override
     public void postHurtImpl(int level, LivingEntity attacker, LivingEntity target) {
+        if (target.level.isClientSide) return;
         if (ExHurtHelper.shouldHurt(target)) {
             var source = new EntityDamageSource("dementor", attacker);
             var mobLevel = DifficultyLevel.ofAny(attacker);

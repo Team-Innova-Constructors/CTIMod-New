@@ -11,6 +11,7 @@ import me.desht.pneumaticcraft.api.PNCCapabilities;
 import me.desht.pneumaticcraft.api.PneumaticRegistry;
 import me.desht.pneumaticcraft.api.heat.IHeatExchangerLogic;
 import me.desht.pneumaticcraft.api.pressure.PressureTier;
+import me.desht.pneumaticcraft.api.tileentity.IAirHandlerMachine;
 import me.desht.pneumaticcraft.common.capabilities.MachineAirHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,6 +72,8 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
 
     /** 当前实体熔炼倍率（每 tick 实时刷新）。默认 1 倍。 */
     private int entityMeltingMultiplier = 1;
+    private int lastSyncedAir = Integer.MIN_VALUE;
+    private double lastSyncedTemp = Double.NaN;
 
     /** 自定义实体熔炼模块，在原版逻辑基础上按倍率放大产物数量。
      *  物品实体的吸取能力被刻意关闭（传一个总是返回输入栈的 no-op 插入函数），
@@ -89,6 +92,7 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
     /** 热交换器：存储温度，随炉子体积增大热容，并向外通过导热件热交换。 */
     protected final IHeatExchangerLogic heatExchanger = PneumaticRegistry.getInstance().getHeatRegistry().makeHeatExchangerLogic();
     private final LazyOptional<IHeatExchangerLogic> heatCap = LazyOptional.of(() -> heatExchanger);
+    private final LazyOptional<IAirHandlerMachine> airCap = LazyOptional.of(() -> machineAirHandler);
 
     public SoulForgeControllerBlockEntity(BlockPos pos, BlockState state) {
         super(CtiBlockEntityType.SOUL_FORGE.get(), pos, state, NAME);
@@ -127,8 +131,18 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
         machineAirHandler.tick(this);
         heatExchanger.tick();
         if (level.getGameTime() % 10 == 0) {
-            PAirHandlerSyncS2C.syncAirToClient(this);
-            PHeatSyncS2C.syncHeatToClient(this);
+            int currentAir = machineAirHandler.getAir();
+            if (currentAir != lastSyncedAir) {
+                lastSyncedAir = currentAir;
+                PAirHandlerSyncS2C.syncAirToClient(this);
+                setChangedFast();
+            }
+            double currentTemp = heatExchanger.getTemperature();
+            if (Double.isNaN(lastSyncedTemp) || Math.abs(currentTemp - lastSyncedTemp) >= 0.05) {
+                lastSyncedTemp = currentTemp;
+                PHeatSyncS2C.syncHeatToClient(this);
+                setChangedFast();
+            }
         }
     }
 
@@ -255,7 +269,7 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
             return LazyOptional.empty();
         }
         if (capability == PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY) {
-            return LazyOptional.of(() -> machineAirHandler).cast();
+            return airCap.cast();
         }
         if (capability == PNCCapabilities.HEAT_EXCHANGER_CAPABILITY) {
             return heatCap.cast();
@@ -266,6 +280,7 @@ public class SoulForgeControllerBlockEntity extends HeatingStructureBlockEntity 
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
+        airCap.invalidate();
         heatCap.invalidate();
     }
 }

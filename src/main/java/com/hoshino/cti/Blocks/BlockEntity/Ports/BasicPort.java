@@ -23,6 +23,26 @@ public class BasicPort extends BlockEntity {
     }
 
     public void tick(){
-        if (this.controllerPos!=null&&this.level!=null&&!(this.level.getBlockEntity(this.controllerPos) instanceof MachineTile)) this.controllerPos=null;
+        if (this.level == null || this.level.isClientSide) return;
+        if (this.controllerPos != null && this.level.isLoaded(this.controllerPos) && !(this.level.getBlockEntity(this.controllerPos) instanceof MachineTile)) {
+            this.controllerPos = null;
+            setChanged();
+        }
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag pTag) {
+        super.saveAdditional(pTag);
+        if (this.controllerPos != null) {
+            pTag.putLong("controllerPos", this.controllerPos.asLong());
+        }
+    }
+
+    @Override
+    public void load(net.minecraft.nbt.CompoundTag pTag) {
+        super.load(pTag);
+        if (pTag.contains("controllerPos")) {
+            this.controllerPos = BlockPos.of(pTag.getLong("controllerPos"));
+        }
     }
 }

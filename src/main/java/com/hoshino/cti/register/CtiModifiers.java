@@ -342,6 +342,7 @@ public class CtiModifiers {
     public static final StaticModifier<FierySlashModifier> FIERY_SLASH = MODIFIERS.register("fiery_slash", FierySlashModifier::new);
 
     public static final StaticModifier<Immortal> IMMORTAL_STATIC_MODIFIER = MODIFIERS.register("immortal", Immortal::new);
+    public static final StaticModifier<Full> FULL_STATIC_MODIFIER = MODIFIERS.register("full", Full::new);
     public static final StaticModifier<RangedLimited> RANGED_LIMITED = MODIFIERS.register("ranged_limited", RangedLimited::new);
 
 

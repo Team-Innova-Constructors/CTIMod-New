@@ -41,7 +41,7 @@ public class ModuleSolarRechargingUnitMixin {
                 float brightness = WorldUtils.getSunBrightness(player.level, 1.0F);
                 FloatingLong production = peakOutput.multiply(brightness);
                 if (needsRainCheck && (player.level.isRaining() || player.level.isThundering())) {
-                    production = production.timesEqual(RAIN_MULTIPLIER);
+                    production = production.multiply(RAIN_MULTIPLIER);
                 }
                 energyContainer.insert(production.multiply(module.getInstalledCount()), Action.EXECUTE, AutomationType.MANUAL);
             }

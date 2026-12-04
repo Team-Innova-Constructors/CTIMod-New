@@ -63,22 +63,25 @@ public class TriangleTheory extends BattleModifier {
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity entity, int index, boolean b, boolean b1, ItemStack itemStack) {
-        if (entity instanceof ServerPlayer player) {
-            ModDataNBT data = iToolStackView.getPersistentData();
-            int i = 0;
-            for (ItemStack stack : player.getInventory().armor) {
-                if (stack.getItem() instanceof ModifiableArmorItem) {
-                    ToolStack tool = ToolStack.from(stack);
-                    ModDataNBT a = tool.getPersistentData();
-                    int c = tool.getModifierLevel(this);
-                    if (c > 0) {
-                        i += a.getInt(triangle_theory_time);
-                    }
+        if (!b1 || !(entity instanceof ServerPlayer player)) {
+            return;
+        }
+        ModDataNBT data = iToolStackView.getPersistentData();
+        if (data.getInt(triangle_theory_time) <= 0) {
+            return;
+        }
+        int i = 0;
+        for (ItemStack stack : player.getInventory().armor) {
+            if (stack.getItem() instanceof ModifiableArmorItem) {
+                ToolStack tool = ToolStack.from(stack);
+                int c = tool.getModifierLevel(this);
+                if (c > 0) {
+                    i += tool.getPersistentData().getInt(triangle_theory_time);
                 }
             }
-            if (i>=3){
-                data.putInt(triangle_theory_time,0);
-            }
+        }
+        if (i >= 3) {
+            data.putInt(triangle_theory_time, 0);
         }
     }
 }

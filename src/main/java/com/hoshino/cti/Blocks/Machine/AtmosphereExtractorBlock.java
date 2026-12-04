@@ -67,7 +67,9 @@ public class AtmosphereExtractorBlock extends BaseEntityBlock {
             if (blockEntity instanceof AtmosphereExtractorEntity entity && entity.getBlockState().is(CtiBlock.atmosphere_extractor.get())) {
                 entity.dropItem();
             }
-            blockEntity.setRemoved();
+            if (blockEntity != null) {
+                blockEntity.setRemoved();
+            }
         }
         super.onRemove(state, level, blockPos, newState, isMoving);
     }
@@ -75,7 +77,7 @@ public class AtmosphereExtractorBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CtiBlockEntityType.Atmosphere_extractor.get(), AtmosphereExtractorEntity::tick);
+        return level.isClientSide ? null : createTickerHelper(type, CtiBlockEntityType.Atmosphere_extractor.get(), AtmosphereExtractorEntity::tick);
     }
 
     @Override

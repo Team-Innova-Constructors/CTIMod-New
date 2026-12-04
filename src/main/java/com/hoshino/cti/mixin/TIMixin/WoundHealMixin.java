@@ -16,10 +16,11 @@ public class WoundHealMixin {
     @Inject(method = "onTakeAttack",at = @At(value = "HEAD"), cancellable = true)
     public void set(IToolStackView tool, int level, EquipmentContext context, EquipmentSlot slotType, DamageSource source, float amount, boolean isDirectDamage, CallbackInfo ci){
         var living =context.getEntity();
-        if(!(living instanceof Player player)){
-            ci.cancel();
-            return;
+        if (living instanceof Player player) {
+            if (!player.level.isClientSide) {
+                player.heal(player.getMaxHealth() * 0.12f);
+            }
         }
-        player.heal(player.getMaxHealth() * 0.12f);
+        ci.cancel();
     }
 }

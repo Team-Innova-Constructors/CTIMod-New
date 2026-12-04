@@ -32,7 +32,7 @@ public class VoidArcEntity extends BasicHurtingFieldEntity {
 
     @Override
     public boolean shouldHurt() {
-        return super.shouldHurt()&&this.tickCount%Math.max(5,20/getLvl())==0;
+        return super.shouldHurt() && this.tickCount % Math.max(5, 20 / Math.max(1, getLvl())) == 0;
     }
 
     @Override

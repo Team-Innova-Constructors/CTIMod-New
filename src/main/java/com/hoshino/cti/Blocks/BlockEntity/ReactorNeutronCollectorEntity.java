@@ -41,6 +41,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -56,8 +57,10 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS;
-                    case 1 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS;
+                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS & 0xFFFF;
+                    case 1 -> (ReactorNeutronCollectorEntity.this.PROGRESS >>> 16) & 0xFFFF;
+                    case 2 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS & 0xFFFF;
+                    case 3 -> (ReactorNeutronCollectorEntity.this.MAX_PROGRESS >>> 16) & 0xFFFF;
                     default -> 0;
                 };
             }
@@ -65,15 +68,16 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
             @Override
             public void set(int index, int value) {
                 switch (index) {
-                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS = value;
-                    case 1 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS = value;
+                    case 0 -> ReactorNeutronCollectorEntity.this.PROGRESS = (ReactorNeutronCollectorEntity.this.PROGRESS & 0xFFFF0000) | (value & 0xFFFF);
+                    case 1 -> ReactorNeutronCollectorEntity.this.PROGRESS = (ReactorNeutronCollectorEntity.this.PROGRESS & 0x0000FFFF) | ((value & 0xFFFF) << 16);
+                    case 2 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS = (ReactorNeutronCollectorEntity.this.MAX_PROGRESS & 0xFFFF0000) | (value & 0xFFFF);
+                    case 3 -> ReactorNeutronCollectorEntity.this.MAX_PROGRESS = (ReactorNeutronCollectorEntity.this.MAX_PROGRESS & 0x0000FFFF) | ((value & 0xFFFF) << 16);
                 }
-                ;
             }
 
             @Override
             public int getCount() {
-                return 2;
+                return 4;
             }
         };
     }
@@ -210,6 +214,12 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
         nbt.put("inventory", itemStackHandler.serializeNBT());
         nbt.put("energy_store", ENERGY_STORAGE.serializeNBT());
         nbt.putInt("reactor_neutron_collector.progress", this.PROGRESS);
+        if (this.lastOutput != null) {
+            var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(this.lastOutput);
+            if (key != null) {
+                nbt.putString("reactor_neutron_collector.last_output", key.toString());
+            }
+        }
         super.saveAdditional(nbt);
     }
 
@@ -218,6 +228,11 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
         itemStackHandler.deserializeNBT(nbt.getCompound("inventory"));
         ENERGY_STORAGE.deserializeNBT(nbt.get("energy_store"));
         this.PROGRESS = nbt.getInt("reactor_neutron_collector.progress");
+        if (nbt.contains("reactor_neutron_collector.last_output")) {
+            this.lastOutput = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(nbt.getString("reactor_neutron_collector.last_output")));
+        } else {
+            this.lastOutput = null;
+        }
         super.load(nbt);
     }
 
@@ -240,16 +255,18 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
 
 
     public static void tick(Level level, BlockPos blockPos, BlockState state, ReactorNeutronCollectorEntity entity) {
-        if (level.isClientSide) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
             return;
         }
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(entity.ENERGY_STORAGE.getEnergyStored(), entity.getBlockPos()));
+        entity.syncEnergyIfNeeded(serverLevel, entity.ENERGY_STORAGE.getEnergyStored());
         if (!state.is(CtiBlock.reactor_neutron_collector.get())) {
             return;
         }
-        for (Direction direction : List.of(Direction.DOWN, Direction.UP, Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH)) {
+        for (Direction direction : Direction.values()) {
             if (entity.ENERGY_STORAGE.getEnergyStored() > 0) {
-                BlockEntity energyContainer = level.getBlockEntity(entity.getBlockPos().relative(direction));
+                BlockPos neighborPos = entity.getBlockPos().relative(direction);
+                if (!level.isLoaded(neighborPos)) continue;
+                BlockEntity energyContainer = level.getBlockEntity(neighborPos);
                 if (energyContainer != null && energyContainer.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).isPresent()) {
                     IEnergyStorage storage = energyContainer.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).orElse(null);
                     int amount = Math.min(storage.receiveEnergy(entity.ENERGY_STORAGE.getEnergyStored(), true), entity.ENERGY_STORAGE.extractEnergy(entity.ENERGY_STORAGE.getEnergyStored(), true));
@@ -264,9 +281,15 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
         boolean good = level.dimension().equals(DimensionConstants.IONIZED_GLACIO);
 
         Direction direction = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        BlockEntity inputContainer = level.getBlockEntity(blockPos.relative(direction.getClockWise()));
-        BlockEntity outputContainer = level.getBlockEntity(blockPos.relative(direction.getCounterClockWise()));
-        BlockEntity itemContainer = level.getBlockEntity(blockPos.above());
+        BlockPos inputPos = blockPos.relative(direction.getClockWise());
+        BlockPos outputPos = blockPos.relative(direction.getCounterClockWise());
+        BlockPos itemPos = blockPos.above();
+        if (!level.isLoaded(inputPos) || !level.isLoaded(outputPos) || !level.isLoaded(itemPos)) {
+            return;
+        }
+        BlockEntity inputContainer = level.getBlockEntity(inputPos);
+        BlockEntity outputContainer = level.getBlockEntity(outputPos);
+        BlockEntity itemContainer = level.getBlockEntity(itemPos);
         if (itemContainer == null || outputContainer == null || inputContainer == null) {
             return;
         }
@@ -305,76 +328,113 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
             SodiumAmplifier *= 2f;
             chanceConsume *= 0.75f;
         }
-        GasStack drain = GasStack.EMPTY;
-        GasStack insert = GasStack.EMPTY;
-        for (int a = 0; a < inputHandler.getTanks(); a++) {
-            GasStack stack = inputHandler.getChemicalInTank(a);
-            if (stack.getType() == heatedSodium) {
-                drain = new GasStack(heatedSodium, (long) Math.min(entity.BASE_SODIUM_PERTICK * SodiumAmplifier, stack.getAmount()));
-                GasStack gasStack = inputHandler.extractChemical(drain, Action.SIMULATE);
-                if (gasStack.getAmount() > 0) {
-                    drain = gasStack;
-                    canInput = true;
-                    break;
-                } else {
-                    drain = GasStack.EMPTY;
+        boolean needProgress = entity.PROGRESS < entity.MAX_PROGRESS_STORAGE;
+        boolean needEnergy = entity.ENERGY_STORAGE.getEnergyStored() < entity.ENERGY_STORAGE.getMaxEnergyStored();
+        if (needProgress || needEnergy) {
+            GasStack drain = GasStack.EMPTY;
+            GasStack insert = GasStack.EMPTY;
+            for (int a = 0; a < inputHandler.getTanks(); a++) {
+                GasStack stack = inputHandler.getChemicalInTank(a);
+                if (stack.getType() == heatedSodium) {
+                    drain = new GasStack(heatedSodium, (long) Math.min(entity.BASE_SODIUM_PERTICK * SodiumAmplifier, stack.getAmount()));
+                    GasStack gasStack = inputHandler.extractChemical(drain, Action.SIMULATE);
+                    if (gasStack.getAmount() > 0) {
+                        drain = gasStack;
+                        canInput = true;
+                        break;
+                    } else {
+                        drain = GasStack.EMPTY;
+                    }
                 }
             }
-        }
-        for (int a = 0; a < outputHandler.getTanks(); a++) {
-            if (drain.isEmpty()) {
-                break;
-            }
-            GasStack stack = outputHandler.getChemicalInTank(a);
-            if (stack.getType() == sodium || stack.isEmpty()) {
-                insert = new GasStack(sodium, Math.min(drain.getAmount(), outputHandler.getTankCapacity(a) - stack.getAmount()));
-                GasStack gasStack = inputHandler.insertChemical(insert, Action.SIMULATE);
-                if (gasStack.getAmount() > 0) {
-                    insert = gasStack;
-                    canOutput = true;
+            for (int a = 0; a < outputHandler.getTanks(); a++) {
+                if (drain.isEmpty()) {
                     break;
-                } else {
+                }
+                GasStack stack = outputHandler.getChemicalInTank(a);
+                if (stack.getType() == sodium || stack.isEmpty()) {
+                    insert = new GasStack(sodium, Math.min(drain.getAmount(), outputHandler.getTankCapacity(a) - stack.getAmount()));
+                    if (!insert.isEmpty()) {
+                        GasStack remainder = outputHandler.insertChemical(insert, Action.SIMULATE);
+                        long accepted = insert.getAmount() - remainder.getAmount();
+                        if (accepted > 0) {
+                            insert = new GasStack(sodium, accepted);
+                            canOutput = true;
+                            break;
+                        }
+                    }
                     insert = GasStack.EMPTY;
                 }
             }
+            if (canInput && canOutput) {
+                long amount = Math.min(drain.getAmount(), insert.getAmount());
+                drain.setAmount(amount);
+                insert.setAmount(amount);
+                float fe = Math.min(Integer.MAX_VALUE, (float) amount / (float) entity.BASE_SODIUM_PERTICK);
+                inputHandler.extractChemical(drain, Action.EXECUTE);
+                outputHandler.insertChemical(insert, Action.EXECUTE);
+                if (needEnergy) {
+                    entity.ENERGY_STORAGE.receiveEnergy((int) (entity.getEnergyPerTick() * fe), false);
+                }
+                if (needProgress) {
+                    entity.PROGRESS = (int) Math.min(entity.MAX_PROGRESS_STORAGE, (long) entity.PROGRESS + amount);
+                    if (EtSHrnd().nextInt(100) == 1) {
+                        if (!notConsume && EtSHrnd().nextDouble() <= chanceConsume) {
+                            entity.itemStackHandler.extractItem(0, 1, false);
+                        }
+                    }
+                }
+                entity.setChanged();
+            }
         }
-        if (!canInput || !canOutput) {
-            return;
-        }
-        long amount = Math.min(drain.getAmount(), insert.getAmount());
-        drain.setAmount(amount);
-        insert.setAmount(amount);
-        float fe = Math.min(Integer.MAX_VALUE, (float) amount / (float) entity.BASE_SODIUM_PERTICK);
-        inputHandler.extractChemical(drain, Action.EXECUTE);
-        outputHandler.insertChemical(insert, Action.EXECUTE);
-        if (entity.PROGRESS < entity.MAX_PROGRESS_STORAGE) {
-            entity.ENERGY_STORAGE.receiveEnergy((int) (entity.getEnergyPerTick() * fe), false);
-            entity.PROGRESS = (int) Math.min(entity.MAX_PROGRESS_STORAGE,(long)entity.PROGRESS + amount);
-            if (EtSHrnd().nextInt(100)==1) {
-                if (!notConsume && EtSHrnd().nextDouble() <= chanceConsume) {
-                    entity.itemStackHandler.extractItem(0, 1, false);
+        if (entity.PROGRESS >= entity.MAX_PROGRESS && !output.isEmpty()) {
+            int unitCount = Math.max(1, output.getCount());
+            int availableUnits = entity.PROGRESS / entity.MAX_PROGRESS;
+            int maxBatchUnits = Math.max(1, output.getMaxStackSize() / unitCount);
+            int insertedUnits = 0;
+            while (availableUnits > 0) {
+                int batchUnits = Math.min(availableUnits, maxBatchUnits);
+                ItemStack toInsert = output.copy();
+                toInsert.setCount(batchUnits * unitCount);
+                if (ItemHandlerHelper.insertItemStacked(itemHandler, toInsert, true).isEmpty()) {
+                    ItemHandlerHelper.insertItemStacked(itemHandler, toInsert, false);
+                    insertedUnits += batchUnits;
+                    availableUnits -= batchUnits;
+                } else if (batchUnits > 1) {
+                    boolean anyInserted = false;
+                    for (int u = 0; u < batchUnits; u++) {
+                        ItemStack single = output.copy();
+                        if (ItemHandlerHelper.insertItemStacked(itemHandler, single, true).isEmpty()) {
+                            ItemHandlerHelper.insertItemStacked(itemHandler, single, false);
+                            insertedUnits++;
+                            availableUnits--;
+                            anyInserted = true;
+                        } else {
+                            break;
+                        }
+                    }
+                    if (!anyInserted) {
+                        break;
+                    }
+                } else {
+                    break;
                 }
             }
-            entity.setChanged();
-        }
-        if (entity.PROGRESS >= entity.MAX_PROGRESS) {
-            var count = output.getCount()*(entity.PROGRESS/entity.MAX_PROGRESS);
-            var stackOut = new ItemStack(output.getItem(),count);
-            for (int a = 0; a < itemHandler.getSlots(); a++) {
-                stackOut = itemHandler.insertItem(a,stackOut,false);
-            }
-            if (stackOut.getCount()<count){
-                float remains = (float) (count - stackOut.getCount()) /output.getCount();
-                entity.PROGRESS-= (int) (entity.MAX_PROGRESS*Math.ceil(remains));
+            if (insertedUnits > 0) {
+                entity.PROGRESS -= entity.MAX_PROGRESS * insertedUnits;
+                entity.setChanged();
             }
         }
 
     }
 
     public static ReactorNeutronCollectorRecipe getRecipe(Level level, ItemStack stack) {
-        List<ReactorNeutronCollectorRecipe> list = List.copyOf(RecipeMap.NeutronRecipeList);
-        for (ReactorNeutronCollectorRecipe recipe : list) {
-            if (recipe.getCatalyst().is(stack.getItem())) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        for (ReactorNeutronCollectorRecipe recipe : RecipeMap.NeutronRecipeList) {
+            ItemStack catalyst = recipe.getCatalyst();
+            if (catalyst.is(stack.getItem()) && stack.getCount() >= catalyst.getCount()) {
                 return recipe;
             }
         }
@@ -384,7 +444,9 @@ public class ReactorNeutronCollectorEntity extends GeneralMachineEntity implemen
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos()));
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && this.level != null) {
+            CtiPacketHandler.sendToPlayer(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos(), this.level.dimension()), serverPlayer);
+        }
         return new ReactorNeutronCollectorMenu(i, inventory, this, this.DATA);
     }
 

@@ -56,7 +56,7 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
         var player=context.getPlayerAttacker();
         var target=context.getLivingTarget();
-        if(player==null||target==null)return;
+        if (player == null || target == null || player.level.isClientSide) return;
         if(target instanceof Player)return;
         if(target instanceof TargetDummyEntity)return;
         if(target.isDeadOrDying())return;
@@ -79,8 +79,8 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
     @Override
     public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage) {
         var player=context.getPlayerAttacker();
-        if(player!=null){
-            DAMAGE_SHOULD_BE.put(player.getUUID(),damage+850 * modifier.getLevel());
+        if (player != null && !player.level.isClientSide) {
+            DAMAGE_SHOULD_BE.put(player.getUUID(), damage + 850 * modifier.getLevel());
         }
         return damage+850 * modifier.getLevel();
     }
@@ -95,7 +95,7 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
 
     @Override
     public boolean onProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
-        if(attacker instanceof Player player&&target!=null){
+        if (attacker instanceof Player player && !player.level.isClientSide && target != null) {
             if(persistentData.getInt(STAR_DUST)>10){
                 persistentData.putInt(STAR_DUST,persistentData.getInt(STAR_DUST)-10);
                 float damageShouldBe=DAMAGE_SHOULD_BE.getOrDefault(player.getUUID(),1000f);
@@ -114,7 +114,7 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if(livingEntity.tickCount%20!=0)return;
+        if (level.isClientSide || livingEntity.tickCount % 20 != 0) return;
         if(getFreezeTick(iToolStackView)>0){
             setFreezeTick(iToolStackView,getFreezeTick(iToolStackView)-1);
         }

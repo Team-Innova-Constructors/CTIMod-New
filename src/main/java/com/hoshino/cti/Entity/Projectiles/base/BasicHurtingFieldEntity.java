@@ -39,8 +39,10 @@ public class BasicHurtingFieldEntity extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        this.tickCount++;
-        if (tickCount>getMaxTicks()) this.discard();
+        if (!this.level.isClientSide && this.tickCount > getMaxTicks()) {
+            this.discard();
+            return;
+        }
         if (!this.isRemoved()){
             if (shouldHurt()){
                 this.level.getEntitiesOfClass(LivingEntity.class,getRange(), this::canHitEntity)

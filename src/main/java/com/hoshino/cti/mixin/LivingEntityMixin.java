@@ -13,6 +13,7 @@ import net.mehvahdjukaar.dummmmmmy.common.TargetDummyEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -79,18 +80,23 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
     @Inject(at = @At(value = "HEAD"), method = "aiStep", cancellable = true)
     public void StopAi(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity.getPersistentData().getInt("emp") > 0) {
-            entity.getPersistentData().putInt("emp", entity.getPersistentData().getInt("emp") - 1);
-            if (entity.getPersistentData().getInt("emp") <= 0) {
-                entity.getPersistentData().remove("emp");
+        CompoundTag raw = ((EntityAccessor) entity).cti$getRawPersistentData();
+        if (raw != null) {
+            int emp = raw.getInt("emp");
+            if (emp > 0) {
+                if (emp - 1 <= 0) {
+                    raw.remove("emp");
+                } else {
+                    raw.putInt("emp", emp - 1);
+                }
+                ci.cancel();
             }
-            ci.cancel();
         }
     }
 
-    @Inject(method = "setAbsorptionAmount",at = @At("HEAD"))
-    public void crashWhenOverAbsorb(float pAbsorptionAmount, CallbackInfo ci){
-        if (this.absorptionAmount<5000&&pAbsorptionAmount>=5000)
+    @Inject(method = "setAbsorptionAmount", at = @At("HEAD"))
+    public void crashWhenOverAbsorb(float pAbsorptionAmount, CallbackInfo ci) {
+        if (this.absorptionAmount < 5000 && pAbsorptionAmount >= 5000)
             throw new RuntimeException("Abnormal Absorption amount");
     }
 
@@ -102,11 +108,14 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
         if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
             return;
         }
-        if (!(entity instanceof Player) && entity != null && entity.getPersistentData().getBoolean("vulnerable")) {
-            entity.invulnerableTime = 0;
+        if (!(entity instanceof Player)) {
+            CompoundTag raw = ((EntityAccessor) entity).cti$getRawPersistentData();
+            if (raw != null && raw.getBoolean("vulnerable")) {
+                entity.invulnerableTime = 0;
+            }
         }
         if (!level.isClientSide) {
-            if (level.getGameTime() % 10 == 0) {
+            if ((level.getGameTime() + entity.getId()) % 10 == 0) {
                 EnvironmentalHandler.livingTick(entity);
             }
         }
@@ -116,10 +125,10 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
     public void FreezeTick(CallbackInfo callbackInfo) {
         LivingEntity entity = ((LivingEntity) (Object) this);
         Level level = entity.level;
-        if (!level.isClientSide) {
-            if (getFrozenResistance(entity) > 0.5 && entity instanceof Player) {
-                entity.setIsInPowderSnow(false);
-                entity.setTicksFrozen(-10);
+        if (!level.isClientSide && entity instanceof Player && getFrozenResistance(entity) > 0.5f) {
+            entity.setIsInPowderSnow(false);
+            if (entity.getTicksFrozen() > 0) {
+                entity.setTicksFrozen(0);
             }
         }
     }
@@ -130,9 +139,10 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
         if(living instanceof Player player){
             if(GetModifierLevel.equipHasModifierLevel(player, CtiModifiers.eventually.getId())){
                 cir.setReturnValue(false);
+                return;
             }
         }
-        else if (source instanceof IEnvironmentalSource) {
+        if (source instanceof IEnvironmentalSource) {
             cir.setReturnValue(EnvironmentalHandler.hurtEntity(living, source, amount));
         }
     }
@@ -140,7 +150,7 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
     @Unique
     public void cti$actuallyHurt(DamageSource pDamageSource, float pDamageAmount) {
         LivingEntity living =(LivingEntity) (Object) this;
-        pDamageAmount = StrictDamageProcess.getStrictDamageForEntity(living,pDamageAmount);
+        pDamageAmount = StrictDamageProcess.getStrictDamageForEntity(living,pDamageAmount,pDamageSource);
         ForgeHooks.onLivingHurt(living, pDamageSource, pDamageAmount);
         if (pDamageAmount > 0.0F && pDamageAmount < 3.4028235E37F && pDamageSource.getEntity() instanceof ServerPlayer) {
             ((ServerPlayer) pDamageSource.getEntity()).awardStat(Stats.CUSTOM.get(Stats.DAMAGE_DEALT_ABSORBED), Math.round(pDamageAmount * 10.0F));
@@ -283,10 +293,14 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
         LivingEntity living = (LivingEntity)(Object) this;
         if (living instanceof TargetDummyEntity) return;
         LivingEntityAccessor accessor = (LivingEntityAccessor) living;
+        if (living.isRemoved() || accessor.getDead()) {
+            return;
+        }
         if (ForgeHooks.onLivingDeath(living, pDamageSource)&&!bypassRespawn) {
             return;
         }
         if (living instanceof ServerPlayer player){
+            accessor.setDead(true);
             ServerPlayerAccessor playerAccessor = (ServerPlayerAccessor) player;
             living.gameEvent(GameEvent.ENTITY_DIE);
             boolean flag = player.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);

@@ -2,6 +2,11 @@ package com.hoshino.cti.client.event;
 
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.client.cache.EjianClient;
+import com.hoshino.cti.client.cache.ExposedDelay;
+import com.hoshino.cti.client.cache.SevenCurse;
+import com.hoshino.cti.client.hud.CurseInfoHud;
+import com.hoshino.cti.client.hud.EnvironmentalHud;
+import com.hoshino.cti.client.hud.EnvironmentalPlayerData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -36,6 +41,7 @@ public class EjianClientEvents {
             return;
         }
         EjianClient.tick();
+        ClientEventHandler.updateClientRenderFlags();
     }
 
     @SubscribeEvent
@@ -79,5 +85,15 @@ public class EjianClientEvents {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         EjianClient.clear();
+        ClientEventHandler.resetClientRenderFlags();
+        EnvironmentalPlayerData.reset();
+        EnvironmentalHud.resetCache();
+        CurseInfoHud.setCurseLevel(0);
+        CurseInfoHud.setRemainingCurseTime(0);
+        SevenCurse.setPunishTime(0);
+        SevenCurse.setPunishFre(0);
+        SevenCurse.setResoluteTime(0);
+        ExposedDelay.setExposedTick(0);
+        ExposedDelay.setTextureIndex(0);
     }
 }

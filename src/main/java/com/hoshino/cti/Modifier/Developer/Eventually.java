@@ -47,7 +47,7 @@ public class Eventually extends Modifier implements MeleeDamageModifierHook, Mel
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
         var target = context.getLivingTarget();
         var player = context.getPlayerAttacker();
-        if (target != null && player != null) {
+        if (target != null && player != null && !player.level.isClientSide) {
             if (target instanceof Player) {
                 return;
             }
@@ -71,6 +71,9 @@ public class Eventually extends Modifier implements MeleeDamageModifierHook, Mel
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
+        if (!isCorrectSlot) {
+            return;
+        }
         if (entity instanceof Player player) {
             if (GetModifierLevel.equipHasModifierLevel(entity, this.getId())) {
                 double x = player.getX();
@@ -79,16 +82,17 @@ public class Eventually extends Modifier implements MeleeDamageModifierHook, Mel
                 List<Mob> mobbbb = player.level.getEntitiesOfClass(Mob.class, new AABB(x + 10, y + 10, z + 10, x - 10, y - 10, z - 10));
                 for (Mob targets : mobbbb) {
                     if (targets != null && !targets.getType().getCategory().isFriendly() && targets.tickCount > 20) {
-                        if (targets instanceof Slime slime) {
-                            slime.setSize(1, false);
-                        }
-                        BlockPos posA = player.getOnPos();
-                        StarDragonHit.runSpecialKill(targets, player, true);
-                        player.level.playSound(null, posA, SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1F, 1F);
-                        if (player instanceof ServerPlayer serverPlayer) {
-                            serverPlayer.getLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, targets.getX(), targets.getY() + targets.getBbHeight(), targets.getZ(), 40, 0.25, 0.5, 0.25, 0.25);
-                        }
-                        if (player.level.isClientSide && mobbbb.size() < 20) {
+                        if (!player.level.isClientSide) {
+                            if (targets instanceof Slime slime) {
+                                slime.setSize(1, false);
+                            }
+                            BlockPos posA = player.getOnPos();
+                            StarDragonHit.runSpecialKill(targets, player, true);
+                            player.level.playSound(null, posA, SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1F, 1F);
+                            if (player instanceof ServerPlayer serverPlayer) {
+                                serverPlayer.getLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, targets.getX(), targets.getY() + targets.getBbHeight(), targets.getZ(), 40, 0.25, 0.5, 0.25, 0.25);
+                            }
+                        } else if (mobbbb.size() < 20) {
                             Vec3 center = player.position();
                             float tpi = (float) (Math.PI * 2);
                             Vec3 v0 = new Vec3(0, 10, 0);

@@ -48,23 +48,23 @@ public class EnergyInputPortBE extends BasicPort{
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap) {
-        if (cap==ForgeCapabilities.ENERGY) return this.energyOptional.cast();
-        return super.getCapability(cap);
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @org.jetbrains.annotations.Nullable net.minecraft.core.Direction side) {
+        if (cap == ForgeCapabilities.ENERGY) return this.energyOptional.cast();
+        return super.getCapability(cap, side);
     }
 
     @Override
     public void tick() {
         super.tick();
         if (this.level == null || this.level.isClientSide) return;
-        if (this.controllerPos != null) {
-            BlockEntity controller = this.level.getBlockEntity(this.worldPosition);
+        if (this.controllerPos != null && this.level.isLoaded(this.controllerPos)) {
+            BlockEntity controller = this.level.getBlockEntity(this.controllerPos);
             if (controller != null) {
-                controller.getCapability(ForgeCapabilities.ENERGY).filter(IEnergyStorage::canExtract).ifPresent(energyHandler -> {
-                    int receive = Math.min(energyHandler.receiveEnergy(this.energyStorage.getEnergyStored(), true),this.energyStorage.extractEnergy(this.energyStorage.getEnergyStored(),true));
+                controller.getCapability(ForgeCapabilities.ENERGY).filter(IEnergyStorage::canReceive).ifPresent(energyHandler -> {
+                    int receive = Math.min(energyHandler.receiveEnergy(this.energyStorage.getEnergyStored(), true), this.energyStorage.extractEnergy(this.energyStorage.getEnergyStored(), true));
                     if (receive > 0) {
                         energyHandler.receiveEnergy(receive, false);
-                        this.energyStorage.extractEnergy(receive,false);
+                        this.energyStorage.extractEnergy(receive, false);
                     }
                 });
             }

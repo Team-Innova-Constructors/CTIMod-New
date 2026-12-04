@@ -21,51 +21,44 @@ import java.util.function.Consumer;
 
 @Mixin(value = IafDragonDestructionManager.class,remap = false)
 public class IafDragonDestructionManagerMixin {
-    @Unique private static Level cti$level = null;
-    @Unique private static EntityDragonBase cti$dragon = null;
-    @Unique private static boolean cti$canBreakBlocks = false;
+    @Unique private static final ThreadLocal<Level> cti$level = new ThreadLocal<>();
+    @Unique private static final ThreadLocal<EntityDragonBase> cti$dragon = new ThreadLocal<>();
+    @Unique private static final ThreadLocal<Boolean> cti$canBreakBlocks = ThreadLocal.withInitial(() -> Boolean.FALSE);
     @Shadow private static void attackBlock(Level level, EntityDragonBase dragon, BlockPos position) {}
 
     @Inject(method = "destroyAreaBreath",at = @At(value = "INVOKE", target = "Lnet/minecraftforge/event/ForgeEventFactory;getMobGriefingEvent(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;)Z",shift = At.Shift.BY,by = 2),locals = LocalCapture.CAPTURE_FAILHARD)
     private static void fetchArgs(Level level, BlockPos center, EntityDragonBase dragon, CallbackInfo ci, int statusDuration, float damageScale, double damageRadius, boolean canBreakBlocks){
-        cti$level=level;
-        cti$dragon = dragon;
-        cti$canBreakBlocks = canBreakBlocks;
+        cti$level.set(level);
+        cti$dragon.set(dragon);
+        cti$canBreakBlocks.set(canBreakBlocks);
     }
-    @Inject(method = "destroyAreaBreath",at = @At("TAIL"))
+    @Inject(method = "destroyAreaBreath",at = @At("RETURN"))
     private static void discardArgs(Level level, BlockPos center, EntityDragonBase dragon, CallbackInfo ci){
-        cti$level=null;
-        cti$dragon = null;
-        cti$canBreakBlocks = false;
+        cti$level.remove();
+        cti$dragon.remove();
+        cti$canBreakBlocks.remove();
+    }
+    @Unique
+    private static void cti$processBreathPos(BlockPos position) {
+        Level level = cti$level.get();
+        EntityDragonBase dragon = cti$dragon.get();
+        if (level != null && dragon != null && level.isLoaded(position)) {
+            BlockState state = level.getBlockState(position);
+            if (state.hasBlockEntity() && level.getBlockEntity(position) instanceof TileEntityDragonforgeInput forge && ((TamableAnimal) dragon).isTame()) {
+                forge.onHitWithFlame();
+                return;
+            }
+            if (Boolean.TRUE.equals(cti$canBreakBlocks.get()) && DragonUtils.canGrief(dragon) && level.getRandom().nextBoolean()) {
+                attackBlock(level, dragon, position);
+            }
+        }
     }
     @ModifyArg(method = "destroyAreaBreath",at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;forEach(Ljava/util/function/Consumer;)V",ordinal = 0))
     private static Consumer<BlockPos> rejectFuelingForge(Consumer<BlockPos> action){
-        return position ->{
-            if (cti$level!=null&&cti$dragon!=null) {
-                if (cti$level.getBlockEntity(position) instanceof TileEntityDragonforgeInput forge&&((TamableAnimal)cti$dragon).isTame()) {
-                    forge.onHitWithFlame();
-                    return;
-                }
-
-                if (cti$canBreakBlocks && DragonUtils.canGrief(cti$dragon) && cti$level.getRandom().nextBoolean()) {
-                    attackBlock(cti$level, cti$dragon, position);
-                }
-            }
-        };
+        return IafDragonDestructionManagerMixin::cti$processBreathPos;
     }
     @ModifyArg(method = "destroyAreaBreath",at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;forEach(Ljava/util/function/Consumer;)V",ordinal = 1))
     private static Consumer<BlockPos> rejectFuelingForge2(Consumer<BlockPos> action){
-        return position ->{
-            if (cti$level!=null&&cti$dragon!=null) {
-                if (cti$level.getBlockEntity(position) instanceof TileEntityDragonforgeInput forge&&((TamableAnimal)cti$dragon).isTame()) {
-                    forge.onHitWithFlame();
-                    return;
-                }
-
-                if (cti$canBreakBlocks && DragonUtils.canGrief(cti$dragon) && cti$level.getRandom().nextBoolean()) {
-                    attackBlock(cti$level, cti$dragon, position);
-                }
-            }
-        };
+        return IafDragonDestructionManagerMixin::cti$processBreathPos;
     }
 }

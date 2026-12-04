@@ -35,22 +35,26 @@ public class BreakBlockPacket {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player == null) return;
+            SoyoKeyCategory[] categories = SoyoKeyCategory.values();
+            if (msg.categoryIndex < 0 || msg.categoryIndex >= categories.length) return;
             Level level = player.level;
             BlockPos pos = msg.pos;
-            if (player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) < 64 && level.getBlockState(pos).is(CtiBlock.qi_yao_matrix.get())) {
-                SoyoKeyCategory category = SoyoKeyCategory.values()[msg.categoryIndex];
+            if (!level.isLoaded(pos)) return;
+            if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 64 && level.getBlockState(pos).is(CtiBlock.qi_yao_matrix.get())) {
+                SoyoKeyCategory category = categories[msg.categoryIndex];
+                ItemStack mainHand = player.getMainHandItem();
+                if (!player.getAbilities().instabuild) {
+                    if (!(mainHand.getItem() instanceof SoyoKey key) || key.getSoyoKeyCategory() != category || mainHand.isEmpty()) {
+                        return;
+                    }
+                    mainHand.shrink(1);
+                }
                 level.removeBlock(pos, false);
                 for (RandomReward reward : category.getReward()) {
                     ItemStack stack = reward.roll(player.getRandom());
                     ItemEntity itemEntity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
                     itemEntity.setDeltaMovement(level.random.nextGaussian() * 0.05D, 0.2D, level.random.nextGaussian() * 0.05D);
                     level.addFreshEntity(itemEntity);
-                }
-                if (!player.getAbilities().instabuild) {
-                    ItemStack mainHand = player.getMainHandItem();
-                    if (mainHand.getItem() instanceof SoyoKey key && key.getSoyoKeyCategory() == category) {
-                        mainHand.shrink(1);
-                    }
                 }
                 level.levelEvent(2001, pos, Block.getId(CtiBlock.qi_yao_matrix.get().defaultBlockState()));
             }

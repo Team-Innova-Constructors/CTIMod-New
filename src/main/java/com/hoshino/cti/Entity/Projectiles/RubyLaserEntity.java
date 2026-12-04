@@ -81,7 +81,7 @@ public class RubyLaserEntity extends Projectile {
     @Override
     public void tick() {
         if (!this.level.isClientSide) {
-            if (this.firstTick&&this.getOwner() instanceof Player player) {
+            if (this.firstTick && this.tool != null && this.getOwner() instanceof Player player) {
                 this.tickCount = 0;
                 Vec3 initialPos = new Vec3(this.getX(),this.getY(),this.getZ());
                 double distance =this.getDataLength();
@@ -90,26 +90,30 @@ public class RubyLaserEntity extends Projectile {
                 Vec3 step = direction.scale(scale*0.5);
                 this.setDeltaMovement(step);
                 Vec3 end = null;
-                HitResult hitResult = this.level.clip(new ClipContext(initialPos,initialPos.add(direction.scale(distance)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,null));
-                for (double i = 0; i <= distance; i += scale*0.5) {
-                    Vec3 pos = initialPos.add(direction.scale(i));
-                    AABB aabb = new AABB(pos.x-scale*0.5,pos.y-scale*0.5,pos.z-scale*0.5,pos.x+scale*0.5,pos.y+scale*0.5,pos.z+scale*0.5);
-                    aabb.expandTowards(step);
-                    List<Entity> entities = this.level.getEntitiesOfClass(Entity.class,aabb,this::canHitEntity);
-                    for (Entity entity:entities){
-                        if (entity instanceof LivingEntity living){
-                            if (player.hasEffect(CtiEffects.OVERHEAT.get()))
-                                AttackUtil.attackEntity(tool,player, InteractionHand.MAIN_HAND,entity,()->1,false, EquipmentSlot.MAINHAND,true, (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE)*2f),0.75f);
-                            inflictBurnt(player,living,tool,burnt);
-                            var burnt = EntityTickerManager.getInstancePlayerSpecific(living,player.getUUID()).getTicker(CtiEntityTickers.FIERY.get());
-                            if (burnt!=null){
-                                Fiery.burntDamage(living,player,burnt.level);
+                HitResult hitResult = this.level.clip(new ClipContext(initialPos, initialPos.add(direction.scale(distance)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+                AABB fullBeamBox = new AABB(initialPos, initialPos.add(direction.scale(distance))).inflate(scale);
+                List<Entity> candidates = this.level.getEntitiesOfClass(Entity.class, fullBeamBox, this::canHitEntity);
+                if (!candidates.isEmpty()) {
+                    for (double i = 0; i <= distance; i += scale * 0.5) {
+                        Vec3 pos = initialPos.add(direction.scale(i));
+                        AABB aabb = new AABB(pos.x - scale * 0.5, pos.y - scale * 0.5, pos.z - scale * 0.5, pos.x + scale * 0.5, pos.y + scale * 0.5, pos.z + scale * 0.5).expandTowards(step);
+                        for (Entity entity : candidates) {
+                            if (entity instanceof LivingEntity living && this.canHitEntity(entity) && entity.getBoundingBox().intersects(aabb)) {
+                                if (player.hasEffect(CtiEffects.OVERHEAT.get()))
+                                    AttackUtil.attackEntity(tool, player, InteractionHand.MAIN_HAND, entity, () -> 1, false, EquipmentSlot.MAINHAND, true, (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 2f), 0.75f);
+                                inflictBurnt(player, living, tool, burnt);
+                                var burnt = EntityTickerManager.getInstancePlayerSpecific(living, player.getUUID()).getTicker(CtiEntityTickers.FIERY.get());
+                                if (burnt != null) {
+                                    Fiery.burntDamage(living, player, burnt.level);
+                                }
+                                if (hitResult.getType() != HitResult.Type.ENTITY) hitResult = new EntityHitResult(living, pos.add(step.scale(0.5)));
+                                piercedEntityList.add(entity.getId());
                             }
-                            if (hitResult.getType() != HitResult.Type.ENTITY) hitResult = new EntityHitResult(living,pos.add(step.scale(0.5)));
-                            piercedEntityList.add(entity.getId());
                         }
+                        end = pos.add(step.scale(0.5));
                     }
-                    end = pos.add(step.scale(0.5));
+                } else {
+                    end = initialPos.add(direction.scale(distance)).add(step.scale(0.5));
                 }
                 if (hitResult.getType()== HitResult.Type.MISS){
                     Vec3 path = direction.scale(distance);

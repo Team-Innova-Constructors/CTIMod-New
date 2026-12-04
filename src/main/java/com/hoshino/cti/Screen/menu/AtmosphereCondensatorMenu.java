@@ -23,7 +23,7 @@ public class AtmosphereCondensatorMenu extends GeneralMachineMenu {
     private final ContainerData data;
 
     protected AtmosphereCondensatorMenu(int id, Inventory inventory, FriendlyByteBuf buf) {
-        this(id, inventory, inventory.player.level.getBlockEntity(buf.readBlockPos()), new SimpleContainerData(4));
+        this(id, inventory, inventory.player.level.getBlockEntity(buf.readBlockPos()), new SimpleContainerData(2));
     }
 
     public AtmosphereCondensatorMenu(int id, Inventory inventory, BlockEntity entity, ContainerData data) {

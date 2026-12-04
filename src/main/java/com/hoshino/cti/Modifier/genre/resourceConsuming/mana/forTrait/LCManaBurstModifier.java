@@ -81,18 +81,19 @@ public class LCManaBurstModifier extends Modifier implements LeftClickModifierHo
 
     @Override
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback) {
-        if (tool.getModifierLevel(CtiModifiers.FAR_SIGHTS.get())<=0&&!context.isExtraAttack()&&context.isFullyCharged()&&context.getAttacker() instanceof Player player&&!(player instanceof FakePlayer)){
+        if (tool.getModifierLevel(CtiModifiers.FAR_SIGHTS.get()) <= 0 && !context.isExtraAttack() && context.isFullyCharged() && context.getAttacker() instanceof Player player && !player.level.isClientSide && !(player instanceof FakePlayer)) {
             var burst = getBurst(player, (ToolStack) tool);
-            if (consumeManaForBurst((ToolStack) tool,burst.getMana(),player)) launchBurst(tool, player, burst);
+            if (consumeManaForBurst((ToolStack) tool, burst.getMana(), player)) launchBurst(tool, player, burst);
         }
         return knockback;
     }
 
-    public static boolean consumeManaForBurst(ToolStack tool,int amount,Player player){
-        if (tool.getModifierLevel(CtiModifiers.SLIMY_MANA.getId())>0){
+    public static boolean consumeManaForBurst(ToolStack tool, int amount, Player player) {
+        if (tool.getModifierLevel(CtiModifiers.SLIMY_MANA.getId()) > 0) {
             var overslime = TinkerModifiers.overslime.get();
-            if (overslime.getShield(tool)>amount*0.005f){
-                overslime.addOverslime(tool,tool.getModifier(CtiModifiers.SLIMY_MANA.getId()), (int) Math.ceil(amount*0.005f));
+            int cost = (int) Math.ceil(amount * 0.005f);
+            if (overslime.getShield(tool) >= cost) {
+                overslime.addOverslime(tool, tool.getModifier(CtiModifiers.SLIMY_MANA.getId()), -cost);
                 return true;
             }
         }
@@ -154,7 +155,7 @@ public class LCManaBurstModifier extends Modifier implements LeftClickModifierHo
 
     @Override
     public void afterPlasmaSlashHit(ToolStack tool, LivingEntity target, PlasmaSlashEntity slash, boolean isCritical, float slashDamage) {
-        if (tool.getModifierLevel(CtiModifiers.FAR_SIGHTS.get())<=0&&slash.getOwner() instanceof Player player&&slash.hitList.isEmpty()){
+        if (tool.getModifierLevel(CtiModifiers.FAR_SIGHTS.get()) <= 0 && slash.getOwner() instanceof Player player && !player.level.isClientSide && slash.hitList.isEmpty()) {
             var burst = getBurst(player, tool);
             if (ManaItemHandler.instance().requestManaExactForTool(tool.createStack(),player,burst.getMana(),true)
                     ||(tool.getVolatileData().getBoolean(KEY_MANA_RESONANCE)&&isSpellManaEnough(player, (int) Math.ceil(burst.getMana()*0.5f)))){

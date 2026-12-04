@@ -29,22 +29,29 @@ public class ModuleTargetMixin {
     public Direction face;
 
     /**
-     * @author
-     * @reason 修复路由器不更新AE2设备的Cap导致刷物品
+     * @author firefly
+     * @reason 修复路由器不更新AE2设备的Cap导致刷物品，并避免未加载区块强制加载与非AE2方块每tick重复查询BlockEntity
      */
     @Overwrite
     private LazyOptional<IItemHandler> getItemHandlerFor(Level w) {
+        if (w == null) {
+            return LazyOptional.empty();
+        }
         BlockPos pos = gPos.pos();
+        if (!w.isLoaded(pos)) {
+            cachedItemCap = LazyOptional.empty();
+            return cachedItemCap;
+        }
+        if (cachedItemCap.isPresent()) {
+            return cachedItemCap;
+        }
         BlockEntity te = w.getBlockEntity(pos);
-        if (te instanceof AEBaseBlockEntity)
+        if (te instanceof AEBaseBlockEntity) {
             return te.getCapability(ForgeCapabilities.ITEM_HANDLER, face);
-        if (!cachedItemCap.isPresent()) {
-            if (w == null || !w.isLoaded(pos)) {
-                cachedItemCap = LazyOptional.empty();
-            } else {
-                cachedItemCap = te == null ? LazyOptional.empty() : te.getCapability(ForgeCapabilities.ITEM_HANDLER, face);
-            }
-            if (cachedItemCap.isPresent()) cachedItemCap.addListener(c -> cachedItemCap = LazyOptional.empty());
+        }
+        cachedItemCap = te == null ? LazyOptional.empty() : te.getCapability(ForgeCapabilities.ITEM_HANDLER, face);
+        if (cachedItemCap.isPresent()) {
+            cachedItemCap.addListener(c -> cachedItemCap = LazyOptional.empty());
         }
         return cachedItemCap;
     }

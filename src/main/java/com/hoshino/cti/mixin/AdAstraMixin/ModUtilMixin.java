@@ -1,17 +1,21 @@
 package com.hoshino.cti.mixin.AdAstraMixin;
 
 import com.hoshino.cti.Modifier.Base.OxygenConsumeModifier;
+import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
 import com.hoshino.cti.library.modifier.OxygenS;
+import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.BiomeUtil;
 import com.hoshino.cti.util.CtiTagkey;
 import earth.terrarium.ad_astra.common.util.ModUtils;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -19,36 +23,52 @@ import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
-import java.util.List;
-
-import static com.c2h6s.etshtinker.etshtinker.EtSHrnd;
-
 @Mixin(value = ModUtils.class, remap = false)
 public abstract class ModUtilMixin {
+    @Unique
+    private static float cti$deterministicDisorderedGravity(LivingEntity living) {
+        long bucket = living.level.getGameTime() / 5L;
+        long seed = bucket * 0x9E3779B97F4A7C15L ^ living.getUUID().getLeastSignificantBits();
+        seed = (seed ^ (seed >>> 30)) * 0xBF58476D1CE4E5B9L;
+        seed = (seed ^ (seed >>> 27)) * 0x94D049BB133111EBL;
+        seed = seed ^ (seed >>> 31);
+        float unit = ((seed >>> 40) & 0xFFFFFF) / (float) (1 << 24);
+        return unit * 4.0f - 1.0f;
+    }
+
+    @Unique
+    private static boolean cti$shouldConsumeOxygenNow(LivingEntity entity) {
+        long now = entity.level.getGameTime();
+        CompoundTag raw = ((EntityAccessor) entity).cti$getRawPersistentData();
+        if (raw != null && raw.getLong("cti_last_oxy_tick") == now) {
+            return false;
+        }
+        entity.getPersistentData().putLong("cti_last_oxy_tick", now);
+        return true;
+    }
+
     @Inject(method = "getEntityGravity", at = @At("TAIL"), cancellable = true)
     private static void getEntityGravity(Entity entity, CallbackInfoReturnable<Float> callbackInfo) {
         float gravity = callbackInfo.getReturnValueF();
-        if (gravity != 1.0F) {
-            if (entity instanceof LivingEntity living) {
-
-                for (ItemStack stack : List.of(living.getItemBySlot(EquipmentSlot.HEAD), living.getItemBySlot(EquipmentSlot.CHEST), living.getItemBySlot(EquipmentSlot.FEET), living.getItemBySlot(EquipmentSlot.LEGS))) {
-                    if (stack.getItem() instanceof IModifiable && ToolStack.from(stack).getModifierLevel(CtiModifiers.gravity_normalizer.get()) > 0) {
-                        callbackInfo.setReturnValue(1f);
-                    } else if (stack.getTags().toList().contains(CtiTagkey.ENVIRONMENT_ADV)) {
-                        callbackInfo.setReturnValue(1f);
-                    }
+        if (gravity != 1.0F && entity instanceof LivingEntity living) {
+            for (EquipmentSlot slot : EnvironmentalHandler.ARMOR_SLOTS) {
+                ItemStack stack = living.getItemBySlot(slot);
+                if (stack.isEmpty()) continue;
+                if (stack.is(CtiTagkey.ENVIRONMENT_ADV)) {
+                    callbackInfo.setReturnValue(1f);
+                    break;
+                }
+                if (stack.getItem() instanceof IModifiable && ToolStack.from(stack).getModifierLevel(CtiModifiers.gravity_normalizer.get()) > 0) {
+                    callbackInfo.setReturnValue(1f);
+                    break;
                 }
             }
         }
         if (entity instanceof LivingEntity living) {
             if (BiomeUtil.getBiomeKey(living.level.getBiome(living.blockPosition())) == BiomeUtil.DISORDERED_ZONE) {
-                if (living.level.getGameTime() % 5 == 0) {
-                    living.getPersistentData().putFloat("cti.rnd_gravity", EtSHrnd().nextFloat() * 4 - 1);
-                }
-                callbackInfo.setReturnValue(living.getPersistentData().getFloat("cti.rnd_gravity"));
+                callbackInfo.setReturnValue(cti$deterministicDisorderedGravity(living));
             }
         }
-
     }
 
     @Inject(method = "armourIsOxygenated", at = @At("TAIL"), cancellable = true)
@@ -56,22 +76,32 @@ public abstract class ModUtilMixin {
         boolean oxygenated = callbackInfo.getReturnValueZ();
         if (!oxygenated) {
             ItemStack stack = entity.getItemBySlot(EquipmentSlot.HEAD);
+            if (stack.isEmpty()) return;
             if (stack.getItem() instanceof IModifiable) {
                 ToolStack tool = ToolStack.from(stack);
                 for (ModifierEntry entry : tool.getModifierList()) {
                     if (entry.getModifier() instanceof OxygenConsumeModifier modifier) {
-                        if (!entity.level.isClientSide) {
+                        if (entity.level.isClientSide) {
+                            if (modifier.tankHasOxygen(entity, entry) || modifier.hasOxygen(tool, entry)) {
+                                callbackInfo.setReturnValue(true);
+                                return;
+                            }
+                        } else {
                             if (modifier.tankHasOxygen(entity, entry)) {
-                                modifier.consumeTankOxygen(entity, entry);
-                                if(entity instanceof ServerPlayer serverPlayer){
-                                    OxygenS.checkAndRecoverOxygen(serverPlayer);
+                                if (cti$shouldConsumeOxygenNow(entity)) {
+                                    modifier.consumeTankOxygen(entity, entry);
+                                    if (entity instanceof ServerPlayer serverPlayer) {
+                                        OxygenS.checkAndRecoverOxygen(serverPlayer);
+                                    }
                                 }
                                 callbackInfo.setReturnValue(true);
                                 return;
                             } else if (modifier.hasOxygen(tool, entry)) {
-                                modifier.consumeOxygen(tool, entry);
-                                if(entity instanceof ServerPlayer serverPlayer){
-                                    OxygenS.checkAndRecoverOxygen(serverPlayer);
+                                if (cti$shouldConsumeOxygenNow(entity)) {
+                                    modifier.consumeOxygen(tool, entry);
+                                    if (entity instanceof ServerPlayer serverPlayer) {
+                                        OxygenS.checkAndRecoverOxygen(serverPlayer);
+                                    }
                                 }
                                 callbackInfo.setReturnValue(true);
                                 return;
@@ -79,10 +109,9 @@ public abstract class ModUtilMixin {
                         }
                     }
                 }
-            } else if (stack.getTags().toList().contains(CtiTagkey.OXYGEN_REGEN)) {
+            } else if (stack.is(CtiTagkey.OXYGEN_REGEN)) {
                 callbackInfo.setReturnValue(true);
             }
         }
-
     }
 }

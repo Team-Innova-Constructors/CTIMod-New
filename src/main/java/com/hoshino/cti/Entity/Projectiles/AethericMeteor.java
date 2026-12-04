@@ -30,7 +30,7 @@ public class AethericMeteor extends Projectile{
         super(pEntityType, pLevel);
     }
     public AethericMeteor(Level level, double x, double y, double z, Vec3 movement) {
-        this(CtiEntity.FRIENDLY_METEOR.get(), level);
+        this(CtiEntity.AETHERIC_METEOR.get(), level);
         this.setPos(x, y, z);
         this.setDeltaMovement(movement);
     }
@@ -47,8 +47,10 @@ public class AethericMeteor extends Projectile{
     @Override
     public void tick() {
         super.tick();
-        this.tickCount++;
-        if (this.tickCount > 1200) this.discard();
+        if (!this.level.isClientSide && this.tickCount > 1200) {
+            this.discard();
+            return;
+        }
         if (this.getDeltaMovement().length() > 1) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
         }
@@ -64,11 +66,9 @@ public class AethericMeteor extends Projectile{
         }
         if (hitresult.getType() != HitResult.Type.MISS) {
             this.onHit(hitresult);
-        }
-        if (this.onGround) {
+        } else if (this.onGround && !this.isRemoved()) {
             this.onHit(new BlockHitResult(this.position(), Direction.UP, this.blockPosition().below(), false));
         }
-        super.tick();
     }
 
     @Override
@@ -81,8 +81,8 @@ public class AethericMeteor extends Projectile{
                 ItemEntity entity = new ItemEntity(serverLevel, this.getX(), this.getY(), this.getZ(), new ItemStack(TIItems.STAR_ALLOY_INGOT.get()));
                 serverLevel.addFreshEntity(entity);
             }
+            this.discard();
         }
-        this.discard();
     }
 
     @Override
@@ -97,7 +97,7 @@ public class AethericMeteor extends Projectile{
                 ItemEntity entity = new ItemEntity(serverLevel, this.getX(), this.getY(), this.getZ(), new ItemStack(TIItems.STAR_ALLOY_INGOT.get()));
                 serverLevel.addFreshEntity(entity);
             }
+            this.discard();
         }
-        this.discard();
     }
 }

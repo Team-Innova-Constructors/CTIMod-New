@@ -22,15 +22,16 @@ public class PLeftClickEmptyC2S {
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier){
-        NetworkEvent.Context context =supplier.get();
-        ServerPlayer serverPlayer = context.getSender();
-        if (serverPlayer!=null) {
-            ItemStack stack =serverPlayer.getItemInHand(InteractionHand.MAIN_HAND);
-            EquipmentSlot slot = EquipmentSlot.MAINHAND;
-            context.enqueueWork(() -> {
-                LeftClickModifierHook.handleLeftClick(stack,serverPlayer,slot);
-            });
-        }
+        NetworkEvent.Context context = supplier.get();
+        context.enqueueWork(() -> {
+            ServerPlayer serverPlayer = context.getSender();
+            if (serverPlayer != null) {
+                ItemStack stack = serverPlayer.getItemInHand(InteractionHand.MAIN_HAND);
+                if (stack.getItem() instanceof slimeknights.tconstruct.library.tools.item.IModifiable) {
+                    LeftClickModifierHook.handleLeftClick(stack, serverPlayer, EquipmentSlot.MAINHAND);
+                }
+            }
+        });
         return true;
     }
 }

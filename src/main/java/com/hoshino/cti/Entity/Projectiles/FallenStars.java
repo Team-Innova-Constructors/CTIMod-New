@@ -75,7 +75,7 @@ public class FallenStars extends ItemProjectile {
             vec3 = getUnitizedVec3(vec3).scale(trackVelo);
             vec3 = initVec.add(vec3);
             if (getMold(vec3) >= 1.5) {
-                vec3.scale(1.5 / getMold(vec3));
+                vec3 = vec3.scale(1.5 / getMold(vec3));
             }
             if (getMold(vec3) >= 0.1) {
                 if (this.environmental == CtiItem.star_frozen.get()) {
@@ -93,43 +93,46 @@ public class FallenStars extends ItemProjectile {
             }
             this.setDeltaMovement(vec3);
         }
-        if (time > 300) {
+        if (!world1.isClientSide && time > 300) {
             this.remove(RemovalReason.DISCARDED);
+            return;
         }
         this.setPos(this.getX() + this.getDeltaMovement().x, this.getY() + this.getDeltaMovement().y, this.getZ() + this.getDeltaMovement().z);
-        List<LivingEntity> ls = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.25));
-        if (!ls.isEmpty()) {
-            ls.addAll(this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(5)));
-            for (LivingEntity living : ls) {
-                if (living != null && living != this.getOwner() && !hitList.contains(living) && !(living instanceof Player)) {
-                    if (this.getOwner() instanceof Player player) {
-                        living.invulnerableTime = 0;
-                        living.hurt(getSource(player, living), this.baseDamage);
-                        if (world1 instanceof ServerLevel serverLevel) {
-                            serverLevel.sendParticles(ParticleTypes.EXPLOSION, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 1, 0, 0, 0, 0);
-                            if (this.environmental == CtiItem.star_frozen.get()) {
-                                serverLevel.sendParticles(CoreParticles.FROST.get(), living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
-                            }
-                            if (this.environmental == CtiItem.star_pressure.get()) {
-                                serverLevel.sendParticles(ParticleTypes.SMOKE, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
-                            }
-                            if (this.environmental == CtiItem.star_ionize.get()) {
-                                serverLevel.sendParticles(etshtinkerParticleType.electric.get(), living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
-                            }
-                            if (this.environmental == CtiItem.star_blaze.get()) {
-                                serverLevel.sendParticles(ParticleTypes.FLAME, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
+        if (!world1.isClientSide) {
+            List<LivingEntity> ls = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.25));
+            if (!ls.isEmpty()) {
+                ls.addAll(this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(5)));
+                for (LivingEntity living : ls) {
+                    if (living != null && living != this.getOwner() && !hitList.contains(living) && !(living instanceof Player)) {
+                        if (this.getOwner() instanceof Player player) {
+                            living.invulnerableTime = 0;
+                            living.hurt(getSource(player, living), this.baseDamage);
+                            if (world1 instanceof ServerLevel serverLevel) {
+                                serverLevel.sendParticles(ParticleTypes.EXPLOSION, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 1, 0, 0, 0, 0);
+                                if (this.environmental == CtiItem.star_frozen.get()) {
+                                    serverLevel.sendParticles(CoreParticles.FROST.get(), living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
+                                }
+                                if (this.environmental == CtiItem.star_pressure.get()) {
+                                    serverLevel.sendParticles(ParticleTypes.SMOKE, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
+                                }
+                                if (this.environmental == CtiItem.star_ionize.get()) {
+                                    serverLevel.sendParticles(etshtinkerParticleType.electric.get(), living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
+                                }
+                                if (this.environmental == CtiItem.star_blaze.get()) {
+                                    serverLevel.sendParticles(ParticleTypes.FLAME, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 10, 0.05, 0.05, 0.05, 0.25);
+                                }
                             }
                         }
-                    }
-                    if (this.time < 299) {
-                        this.time = 299;
+                        if (this.time < 299) {
+                            this.time = 299;
+                        }
                     }
                 }
+                if (this.getOwner() instanceof Player player) {
+                    this.playSound(SoundEvents.FIREWORK_ROCKET_BLAST_FAR);
+                }
+                hitList.addAll(ls);
             }
-            if (this.getOwner() instanceof Player player) {
-                this.playSound(SoundEvents.FIREWORK_ROCKET_BLAST_FAR);
-            }
-            hitList.addAll(ls);
         }
         super.tick();
     }

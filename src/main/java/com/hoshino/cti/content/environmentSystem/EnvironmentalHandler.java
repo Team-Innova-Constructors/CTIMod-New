@@ -3,6 +3,7 @@ package com.hoshino.cti.content.environmentSystem;
 import cofh.core.init.CoreParticles;
 import com.c2h6s.etshtinker.init.etshtinkerParticleType;
 import com.hoshino.cti.Capabilitiess.*;
+import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.util.ILivingEntityMixin;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.PFrozenValueSync;
@@ -31,12 +32,15 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.hoshino.cti.util.BiomeUtil.*;
 import static com.hoshino.cti.util.BiomeUtil.getBiomePressureLevel;
 
 public class EnvironmentalHandler {
     public static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private static final ConcurrentHashMap<UUID, float[]> LAST_SYNCED = new ConcurrentHashMap<>();
     //四种环境危害的CompoundTag键名
     public static final String IONIZE_AMOUNT = "environmental.ionize";
     public static final String SCORCH_AMOUNT = "environmental.scorch";
@@ -47,6 +51,30 @@ public class EnvironmentalHandler {
     public static final float baseDamage = 10;
     //百分比伤害的危害基础百分比
     public static final float baseMultiplier = 0.05f;
+
+    public static void clearSyncCache(UUID playerUuid) {
+        if (playerUuid != null) {
+            LAST_SYNCED.remove(playerUuid);
+        }
+    }
+
+    private static boolean shouldSync(float[] cached, int offset, float val, float build) {
+        if (Float.compare(cached[offset], val) != 0 || Float.compare(cached[offset + 1], build) != 0) {
+            cached[offset] = val;
+            cached[offset + 1] = build;
+            return true;
+        }
+        return false;
+    }
+
+    private static float[] getOrInitSyncState(UUID uuid) {
+        return LAST_SYNCED.computeIfAbsent(uuid, k -> new float[]{
+                Float.NaN, Float.NaN,
+                Float.NaN, Float.NaN,
+                Float.NaN, Float.NaN,
+                Float.NaN, Float.NaN
+        });
+    }
 
 
     //为了避免环境伤害被减免，使用自定义的伤害方法
@@ -87,29 +115,29 @@ public class EnvironmentalHandler {
                 pressureLevel = -2F;
             }
             if (living.isAlive()){
+                float[] syncState = living instanceof ServerPlayer sp ? getOrInitSyncState(sp.getUUID()) : null;
                 int value = getScorchValue(living);
                 int volume = getEnvironmentalVolume(living);
                 float baseBuildUp = volume/100f;
-                int maxValue = (int)(scorchLevel *4)* getEnvironmentalVolume(living)/4;
+                int maxValue = (int)(scorchLevel *4)* volume /4;
                 float baseDecrease = volume/100f;
                 float toAdd = 0;
                 if (scorchLevel >0&& value <maxValue){
                     toAdd = Math.max(1,baseBuildUp* scorchLevel);
                     int added =(int) Math.min(maxValue- value,toAdd);
                     addScorchValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PScorchValueSync((float) (value * 100) /volume, toAdd*100/volume), player);
-                    }
+                    value += added;
                 }else if (scorchLevel <=0&& value >0){
                     toAdd = Math.min(-1, baseDecrease*scorchLevel);
                     int added =(int) Math.max(-value,toAdd);
                     addScorchValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PScorchValueSync((float) (value * 100) /volume, toAdd*100/volume), player);
-                    }
-                } else {
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PScorchValueSync((float) (value * 100) /volume, toAdd*100/volume), player);
+                    value += added;
+                }
+                if (living instanceof ServerPlayer player) {
+                    float syncVal = (float) (value * 100) / volume;
+                    float syncBuild = toAdd * 100 / volume;
+                    if (shouldSync(syncState, 0, syncVal, syncBuild)) {
+                        CtiPacketHandler.sendToPlayer(new PScorchValueSync(syncVal, syncBuild), player);
                     }
                 }
 
@@ -121,19 +149,18 @@ public class EnvironmentalHandler {
                     toAdd = Math.max(1,baseBuildUp* frozenLevel);
                     int added =(int) Math.min(maxValue- value,toAdd);
                     addFrozenValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PFrozenValueSync((float) (value * 100) /volume, toAdd *100/volume), player);
-                    }
+                    value += added;
                 }else if (frozenLevel <=0&& value >0){
                     toAdd = Math.min(-1, baseDecrease*frozenLevel);
                     int added =(int) Math.max(-value,toAdd);
                     addFrozenValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PFrozenValueSync((float) (value * 100) /volume, toAdd *100/volume), player);
-                    }
-                } else {
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PFrozenValueSync((float) (value * 100) /volume, toAdd *100/volume), player);
+                    value += added;
+                }
+                if (living instanceof ServerPlayer player) {
+                    float syncVal = (float) (value * 100) / volume;
+                    float syncBuild = toAdd * 100 / volume;
+                    if (shouldSync(syncState, 2, syncVal, syncBuild)) {
+                        CtiPacketHandler.sendToPlayer(new PFrozenValueSync(syncVal, syncBuild), player);
                     }
                 }
 
@@ -145,19 +172,18 @@ public class EnvironmentalHandler {
                     toAdd = Math.max(1,baseBuildUp* pressureLevel);
                     int added =(int) Math.min(maxValue- value,toAdd);
                     addPressureValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PPressureValueSync((float) (value * 100) /volume, toAdd *100/volume), player);
-                    }
+                    value += added;
                 }else if (pressureLevel <=0&& value >0){
                     toAdd = Math.min(-1, baseDecrease*pressureLevel);
                     int added =(int) Math.max(-value,toAdd);
                     addPressureValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PPressureValueSync((float) (value * 100) /volume, toAdd *100/volume), player);
-                    }
-                } else {
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PPressureValueSync((float) (value * 100) /volume, toAdd *100/volume), player);
+                    value += added;
+                }
+                if (living instanceof ServerPlayer player) {
+                    float syncVal = (float) (value * 100) / volume;
+                    float syncBuild = toAdd * 100 / volume;
+                    if (shouldSync(syncState, 4, syncVal, syncBuild)) {
+                        CtiPacketHandler.sendToPlayer(new PPressureValueSync(syncVal, syncBuild), player);
                     }
                 }
 
@@ -169,19 +195,18 @@ public class EnvironmentalHandler {
                     toAdd = Math.max(1,baseBuildUp* ionizeLevel);
                     int added =(int) Math.min(maxValue- value,Math.max(1,baseBuildUp* ionizeLevel));
                     addIonizeValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PIonizeValueSync((float) (value * 100) /volume, toAdd*100/volume), player);
-                    }
+                    value += added;
                 }else if (ionizeLevel <=0&& value >0){
                     toAdd = Math.min(-1, baseDecrease*ionizeLevel);
                     int added =(int) Math.max(-value,Math.min(-1, baseDecrease*ionizeLevel));
                     addIonizeValue(living,added);
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PIonizeValueSync((float) (value * 100) /volume, toAdd*100/volume), player);
-                    }
-                } else {
-                    if (living instanceof ServerPlayer player) {
-                        CtiPacketHandler.sendToPlayer(new PIonizeValueSync((float) (value * 100) /volume, toAdd*100/volume), player);
+                    value += added;
+                }
+                if (living instanceof ServerPlayer player) {
+                    float syncVal = (float) (value * 100) / volume;
+                    float syncBuild = toAdd * 100 / volume;
+                    if (shouldSync(syncState, 6, syncVal, syncBuild)) {
+                        CtiPacketHandler.sendToPlayer(new PIonizeValueSync(syncVal, syncBuild), player);
                     }
                 }
 
@@ -192,7 +217,7 @@ public class EnvironmentalHandler {
                     hurtEntity(living,EDamageSource.pressure(true,10),Float.MAX_VALUE);
                 }
 
-                float harmLevel = (float) getScorchValue(living)/getEnvironmentalVolume(living);
+                float harmLevel = (float) getScorchValue(living)/volume;
                 if (harmLevel>0.5){
                     hurtEntity(living,EDamageSource.scorched(true,(int) harmLevel),harmLevel*baseDamage);
                     postScorchEffect(harmLevel,living);
@@ -200,7 +225,7 @@ public class EnvironmentalHandler {
                         serverLevel.sendParticles(ParticleTypes.FLAME, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), (int) (harmLevel * 10), 0, 0, 0, 0.25);
                     }
                 }
-                harmLevel = (float) getFrozenValue(living)/getEnvironmentalVolume(living);
+                harmLevel = (float) getFrozenValue(living)/volume;
                 if (harmLevel>0.25){
                     hurtEntity(living,EDamageSource.frozen(true,(int) harmLevel),harmLevel*baseDamage*0.5f);
                     postFrozenEffect(harmLevel,living);
@@ -208,7 +233,7 @@ public class EnvironmentalHandler {
                         serverLevel.sendParticles(CoreParticles.FROST.get(), living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), (int) (harmLevel * 10), 0, 0, 0, 0.25);
                     }
                 }
-                harmLevel = (float) getPressureValue(living)/getEnvironmentalVolume(living);
+                harmLevel = (float) getPressureValue(living)/volume;
                 if (harmLevel>0.1){
                     hurtEntity(living,EDamageSource.pressure(true,(int) harmLevel),harmLevel*baseMultiplier*5*living.getMaxHealth());
                     postPressureEffect(harmLevel,living);
@@ -216,7 +241,7 @@ public class EnvironmentalHandler {
                         serverLevel.sendParticles(ParticleTypes.SMOKE, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), (int) (harmLevel * 10), 0, 0, 0, 0.25);
                     }
                 }
-                harmLevel = (float) getIonizeValue(living)/getEnvironmentalVolume(living);
+                harmLevel = (float) getIonizeValue(living)/volume;
                 if (harmLevel>0.1){
                     hurtEntity(living,EDamageSource.ionize(true,(int) harmLevel),harmLevel*baseMultiplier*living.getMaxHealth());
                     postIonizeEffect(harmLevel,living);
@@ -265,16 +290,20 @@ public class EnvironmentalHandler {
     }
 
     public static int getScorchValue(@NotNull LivingEntity living) {
-        return living.getPersistentData().getInt(SCORCH_AMOUNT);
+        CompoundTag nbt = ((EntityAccessor) living).cti$getRawPersistentData();
+        return nbt != null ? nbt.getInt(SCORCH_AMOUNT) : 0;
     }
     public static int getFrozenValue(@NotNull LivingEntity living) {
-        return living.getPersistentData().getInt(FROZEN_AMOUNT);
+        CompoundTag nbt = ((EntityAccessor) living).cti$getRawPersistentData();
+        return nbt != null ? nbt.getInt(FROZEN_AMOUNT) : 0;
     }
     public static int getIonizeValue(@NotNull LivingEntity living) {
-        return living.getPersistentData().getInt(IONIZE_AMOUNT);
+        CompoundTag nbt = ((EntityAccessor) living).cti$getRawPersistentData();
+        return nbt != null ? nbt.getInt(IONIZE_AMOUNT) : 0;
     }
     public static int getPressureValue(@NotNull LivingEntity living) {
-        return living.getPersistentData().getInt(PRESSURE_AMOUNT);
+        CompoundTag nbt = ((EntityAccessor) living).cti$getRawPersistentData();
+        return nbt != null ? nbt.getInt(PRESSURE_AMOUNT) : 0;
     }
     public static boolean isEnvironmentalSafe(@NotNull LivingEntity living){
         return getScorchValue(living)<0&&getFrozenValue(living)<0&&getIonizeValue(living)<0&&getPressureValue(living)<0;
@@ -292,10 +321,11 @@ public class EnvironmentalHandler {
         }
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = living.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
             Optional<IElectricShielding> shielding = getCapability(stack, ctiCapabilities.ELECTRIC_SHIELDING, null).resolve();
             if (shielding.isPresent()) {
                 resist += shielding.get().getElectricShieldinng();
-            } else if (stack.getTags().toList().contains(CtiTagkey.ENVIRONMENT_ADV)) {
+            } else if (stack.is(CtiTagkey.ENVIRONMENT_ADV)) {
                 resist += 10f;
             }
         }
@@ -310,12 +340,13 @@ public class EnvironmentalHandler {
         }
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = living.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
             Optional<IScorchShielding> shielding = getCapability(stack, ctiCapabilities.SCORCH_SHIELDING, null).resolve();
             if (shielding.isPresent()) {
                 resist += shielding.get().getScorchShieldinng();
-            } else if (stack.getTags().toList().contains(CtiTagkey.PRESSURE_MINOR)) {
+            } else if (stack.is(CtiTagkey.PRESSURE_MINOR)) {
                 resist += 0.3f;
-            } else if (stack.getTags().toList().contains(CtiTagkey.ENVIRONMENT_ADV)) {
+            } else if (stack.is(CtiTagkey.ENVIRONMENT_ADV)) {
                 resist += 10f;
             }
         }
@@ -330,12 +361,13 @@ public class EnvironmentalHandler {
         }
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = living.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
             Optional<IFreezeShielding> shielding = getCapability(stack, ctiCapabilities.FREEZE_SHIELDING, null).resolve();
             if (shielding.isPresent()) {
                 resist += shielding.get().getFreezeShieldinng();
-            } else if (stack.getTags().toList().contains(CtiTagkey.PRESSURE_MINOR)) {
+            } else if (stack.is(CtiTagkey.PRESSURE_MINOR)) {
                 resist += 0.5f;
-            } else if (stack.getTags().toList().contains(CtiTagkey.ENVIRONMENT_ADV)) {
+            } else if (stack.is(CtiTagkey.ENVIRONMENT_ADV)) {
                 resist += 10f;
             }
         }
@@ -350,12 +382,13 @@ public class EnvironmentalHandler {
         }
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = living.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
             Optional<IPressureShielding> shielding = getCapability(stack, ctiCapabilities.PRESSURE_SHIELDING, null).resolve();
             if (shielding.isPresent()) {
                 resist += shielding.get().getPressureShielding();
-            } else if (stack.getTags().toList().contains(CtiTagkey.PRESSURE_MINOR)) {
+            } else if (stack.is(CtiTagkey.PRESSURE_MINOR)) {
                 resist += 0.5f;
-            } else if (stack.getTags().toList().contains(CtiTagkey.ENVIRONMENT_ADV)) {
+            } else if (stack.is(CtiTagkey.ENVIRONMENT_ADV)) {
                 resist += 10f;
             }
         }

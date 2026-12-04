@@ -268,6 +268,7 @@ public class CtiBlock {
 
                 @Override
                 public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
+                    super.neighborChanged(pState, pLevel, pPos, pBlock, pFromPos, pIsMoving);
                     var be = pLevel.getBlockEntity(pPos);
                     if (be instanceof SoulBrickHeatConductorBlockEntity entity&&!pLevel.isClientSide)
                         entity.initializeHeatExchangers(pLevel,pPos);

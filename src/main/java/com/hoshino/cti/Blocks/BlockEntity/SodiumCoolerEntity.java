@@ -157,9 +157,11 @@ public class SodiumCoolerEntity extends GeneralMachineEntity {
         if (!state.is(CtiBlock.sodium_cooler_block.get())) {
             return;
         }
-        for (Direction direction : List.of(Direction.DOWN, Direction.UP, Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH)) {
+        for (Direction direction : Direction.values()) {
             if (entity.ENERGY_STORAGE.getEnergyStored() > 0) {
-                BlockEntity energyContainer = level.getBlockEntity(entity.getBlockPos().relative(direction));
+                BlockPos neighborPos = entity.getBlockPos().relative(direction);
+                if (!level.isLoaded(neighborPos)) continue;
+                BlockEntity energyContainer = level.getBlockEntity(neighborPos);
                 if (energyContainer != null && energyContainer.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).isPresent()) {
                     IEnergyStorage storage = energyContainer.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).orElse(null);
                     int amount = Math.min(storage.receiveEnergy(entity.ENERGY_STORAGE.getEnergyStored(), true), entity.ENERGY_STORAGE.extractEnergy(entity.ENERGY_STORAGE.getEnergyStored(), true));
@@ -174,8 +176,13 @@ public class SodiumCoolerEntity extends GeneralMachineEntity {
             return;
         }
         Direction direction = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        BlockEntity inputContainer = level.getBlockEntity(blockPos.relative(direction.getClockWise()));
-        BlockEntity outputContainer = level.getBlockEntity(blockPos.relative(direction.getCounterClockWise()));
+        BlockPos inputPos = blockPos.relative(direction.getClockWise());
+        BlockPos outputPos = blockPos.relative(direction.getCounterClockWise());
+        if (!level.isLoaded(inputPos) || !level.isLoaded(outputPos)) {
+            return;
+        }
+        BlockEntity inputContainer = level.getBlockEntity(inputPos);
+        BlockEntity outputContainer = level.getBlockEntity(outputPos);
         if (outputContainer == null || inputContainer == null) {
             return;
         }
@@ -213,14 +220,16 @@ public class SodiumCoolerEntity extends GeneralMachineEntity {
             GasStack stack = outputHandler.getChemicalInTank(a);
             if (stack.getType() == Waste || stack.isEmpty()) {
                 insert = new GasStack(Waste, Math.min(drain.getAmount(), outputHandler.getTankCapacity(a) - stack.getAmount()));
-                GasStack gasStack = inputHandler.insertChemical(insert, Action.SIMULATE);
-                if (gasStack.getAmount() > 0) {
-                    insert = gasStack;
-                    canOutput = true;
-                    break;
-                } else {
-                    insert = GasStack.EMPTY;
+                if (!insert.isEmpty()) {
+                    GasStack remainder = outputHandler.insertChemical(insert, Action.SIMULATE);
+                    long accepted = insert.getAmount() - remainder.getAmount();
+                    if (accepted > 0) {
+                        insert = new GasStack(Waste, accepted);
+                        canOutput = true;
+                        break;
+                    }
                 }
+                insert = GasStack.EMPTY;
             }
         }
         if (!canInput || !canOutput) {

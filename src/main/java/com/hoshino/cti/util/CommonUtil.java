@@ -137,12 +137,12 @@ public class CommonUtil {
     public static float getPlayerAttackDelay(Player player){
         float delay = player.getCurrentItemAttackStrengthDelay();
         var itemStack = player.getMainHandItem();
-        if (itemStack.getItem() instanceof IModifiable){
+        if (itemStack.getItem() instanceof IModifiable && player.hasEffect(CtiEffects.OVERHEAT.get())){
             ToolStack tool = ToolStack.from(itemStack);
-            if (player.hasEffect(CtiEffects.OVERHEAT.get())&&tool.getModifierLevel(CtiModifiers.THERMAL_THRUST.getId())>0) {
+            if (tool.getModifierLevel(CtiModifiers.THERMAL_THRUST.getId())>0) {
                 AtomicInteger elementalReleaseLv = new AtomicInteger(0);
                 player.getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap->elementalReleaseLv.set(cap.get(ElementalRelease.KEY_ELEMENTAL_RELEASE,0)));
-                return 20f / GenreManager.calculateElementalRelease(elementalReleaseLv.get(), (float) player.getAttributeValue(Attributes.ATTACK_SPEED), (float) (player.getAttributeValue(CtiAttributes.BURNT_ATTACK_SPEED.get())*0.8f+player.getAttributeValue(Attributes.ATTACK_SPEED)*0.2f));
+                delay = 20f / GenreManager.calculateElementalRelease(elementalReleaseLv.get(), (float) player.getAttributeValue(Attributes.ATTACK_SPEED), (float) (player.getAttributeValue(CtiAttributes.BURNT_ATTACK_SPEED.get())*0.8f+player.getAttributeValue(Attributes.ATTACK_SPEED)*0.2f));
             }
         }
         if (delay < 10) {
@@ -177,10 +177,21 @@ public class CommonUtil {
         }
     }
 
-    public static boolean validateEquipmentChange(ItemStack original,ItemStack replacement){
+    public static boolean validateEquipmentChange(ItemStack original, ItemStack replacement) {
+        if (!original.is(replacement.getItem())) {
+            return true;
+        }
+        boolean origMod = original.getItem() instanceof IModifiable;
+        boolean replMod = replacement.getItem() instanceof IModifiable;
+        if (!origMod && !replMod) {
+            return false;
+        }
+        if (origMod != replMod) {
+            return true;
+        }
         var toolOriginal = ToolStack.from(original);
         var toolReplacement = ToolStack.from(replacement);
-        return !original.is(replacement.getItem())||(toolOriginal.getModifierList()!=toolReplacement.getModifierList());
+        return !Objects.equals(toolOriginal.getModifiers(), toolReplacement.getModifiers());
     }
     public static boolean validateSlot(EquipmentSlot slot,ItemStack itemStack){
         if (!(itemStack.getItem() instanceof IModifiable)) return false;

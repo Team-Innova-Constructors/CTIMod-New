@@ -20,6 +20,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -156,6 +157,7 @@ public class QuantumMinerEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag nbt) {
         nbt.put("inventory", itemStackHandler.serializeNBT());
         nbt.put("energy_store", ENERGY_STORAGE.serializeNBT());
+        nbt.putInt("quantum_miner.progress", this.PROGRESS);
         super.saveAdditional(nbt);
     }
 
@@ -163,6 +165,7 @@ public class QuantumMinerEntity extends BlockEntity {
     public void load(CompoundTag nbt) {
         itemStackHandler.deserializeNBT(nbt.getCompound("inventory"));
         ENERGY_STORAGE.deserializeNBT(nbt.get("energy_store"));
+        this.PROGRESS = nbt.getInt("quantum_miner.progress");
         super.load(nbt);
     }
 
@@ -187,63 +190,63 @@ public class QuantumMinerEntity extends BlockEntity {
         if (level.isClientSide) {
             return;
         }
-        if (entity.itemStackHandler.getStackInSlot(0).isEmpty() || entity.itemStackHandler.getStackInSlot(0).getCount() == 0) {
+        if (entity.ENERGY_STORAGE.getEnergyStored() < entity.BASE_ENERGY_PERTICK) {
             return;
         }
-        if (entity.itemStackHandler.getStackInSlot(0).getItem() != CtiItem.compressed_singularity.get()) {
+        if (entity.PROGRESS <= 0) {
+            ItemStack catalyst = entity.itemStackHandler.extractItem(0, 1, true);
+            if (catalyst.isEmpty() || !catalyst.is(CtiItem.compressed_singularity.get())) {
+                return;
+            }
+        }
+        BlockPos abovePos = blockPos.above();
+        if (!level.isLoaded(abovePos)) {
+            return;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(abovePos);
+        if (blockEntity == null) {
+            return;
+        }
+        LazyOptional<IItemHandler> optional = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER);
+        IItemHandler handler = optional.orElse(EMPTY);
+        if (handler == EMPTY) {
             return;
         }
         ItemStack output = getOutPut(level);
         if (output.isEmpty()) {
             return;
         }
-        if (entity.ENERGY_STORAGE.getEnergyStored() < entity.BASE_ENERGY_PERTICK) {
+        if (!ItemHandlerHelper.insertItemStacked(handler, output.copy(), true).isEmpty()) {
             return;
         }
-        if (entity.PROGRESS <= 0 && !entity.itemStackHandler.extractItem(0, 1, true).isEmpty() && entity.itemStackHandler.extractItem(0, 1, true).is(CtiItem.compressed_singularity.get())) {
-            entity.itemStackHandler.extractItem(0, 1, false);
+        if (entity.PROGRESS <= 0) {
+            ItemStack consumed = entity.itemStackHandler.extractItem(0, 1, false);
+            if (consumed.isEmpty() || !consumed.is(CtiItem.compressed_singularity.get())) {
+                return;
+            }
             entity.PROGRESS += 20;
         }
-        BlockEntity blockEntity = level.getBlockEntity(blockPos.above());
-        if (blockEntity != null) {
-            LazyOptional<IItemHandler> optional = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER);
-            IItemHandler Handler = optional.orElse(EMPTY);
-            if (Handler != EMPTY && entity.PROGRESS > 0) {
-                int slotAmount = Handler.getSlots();
-                boolean checkoutput = false;
-                int effectiveSlot = 0;
-                for (int a = 0; a < slotAmount; a++) {
-                    if ((Handler.getStackInSlot(a).isEmpty() || (Handler.getStackInSlot(a).is(output.getItem()) && Handler.getStackInSlot(a).getCount() + output.getCount() <= Handler.getSlotLimit(a))) && Handler.isItemValid(a, output)) {
-                        checkoutput = true;
-                        effectiveSlot = a;
-                    }
-                }
-                if (!checkoutput) {
-                    return;
-                }
-                Handler.insertItem(effectiveSlot, output, false);
-                entity.ENERGY_STORAGE.extractEnergy(entity.BASE_ENERGY_PERTICK, false);
-                entity.PROGRESS--;
-                entity.setChanged();
-            }
-        }
+        ItemHandlerHelper.insertItemStacked(handler, output.copy(), false);
+        entity.ENERGY_STORAGE.extractEnergy(entity.BASE_ENERGY_PERTICK, false);
+        entity.PROGRESS--;
+        entity.setChanged();
     }
 
     public static ItemStack getOutPut(Level level) {
-        List<QuantumMinerRecipe> list = List.copyOf(RecipeMap.MinerRecipeList);
+        List<QuantumMinerRecipe> list = RecipeMap.MinerRecipeList;
         if (list.isEmpty()) {
             return ItemStack.EMPTY;
         }
         int length = list.size();
         QuantumMinerRecipe recipe = list.get(EtSHrnd().nextInt(length));
-        ItemStack stack = recipe.getResultItem();
+        ItemStack stack = recipe.getResultItem().copy();
         int count = (int) recipe.getChance();
         if (count == 0 && EtSHrnd().nextFloat() > recipe.getChance()) {
             stack = ItemStack.EMPTY;
         } else {
             float chance = recipe.getChance() - count;
             count += EtSHrnd().nextFloat() > chance ? -1 : 0;
-            stack.setCount(stack.getCount() + count);
+            stack.setCount(Math.max(1, stack.getCount() + count));
         }
         return stack;
     }

@@ -16,12 +16,14 @@ import com.hoshino.cti.Modifier.genre.insatiable.ReplacedWellTrained;
 import com.hoshino.cti.content.elementalSystem.ElementalDamageSource;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.*;
 import com.hoshino.cti.util.CurseUtil;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import net.mehvahdjukaar.dummmmmmy.common.TargetDummyEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -93,15 +95,18 @@ public class CommonLivingEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         if (event.player instanceof ServerPlayer player && SuperpositionHandler.hasCurio(player, EnigmaticItems.THE_CUBE)) {
-            Collection<MobEffectInstance> harmeffect = player.getActiveEffects();
-            for (int i = 0; i < harmeffect.size(); i++) {
-                MobEffectInstance effect = harmeffect.stream().toList().get(i);
+            boolean hasHarmful = false;
+            for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {
                 MobEffect harm = effect.getEffect();
                 if (harm.getCategory() == MobEffectCategory.HARMFUL) {
                     player.removeEffect(harm);
-                    player.kill();
+                    hasHarmful = true;
                 }
+            }
+            if (hasHarmful) {
+                player.kill();
             }
         }
     }
@@ -143,17 +148,10 @@ public class CommonLivingEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onEffectApplyHigh(MobEffectEvent.Applicable event) {
         if (event.getEffectInstance().getEffect().getCategory() == MobEffectCategory.HARMFUL) {
-            if (event.getEntity() instanceof Player player && (SuperpositionHandler.hasCurio(player, EnigmaticItems.THE_CUBE)))
+            if (event.getEntity() instanceof Player player && (SuperpositionHandler.hasCurio(player, EnigmaticItems.THE_CUBE))) {
                 event.setResult(Event.Result.DENY);
-            else if (EntityTickerManager.getInstance(event.getEntity()).hasTicker(CtiEntityTickers.ORACLE.get())) {
-                var activeEffects = event.getEntity().activeEffects;
-                var effect = event.getEffectInstance().getEffect();
-                MobEffectInstance instance = activeEffects.get(effect);
-                if (instance != null) {
-                    instance.update(event.getEffectInstance());
-                    event.getEntity().onEffectUpdated(instance, true, null);
-                } else activeEffects.put(effect, event.getEffectInstance());
-                event.getEntity().onEffectAdded(activeEffects.get(effect), null);
+            } else if (EntityTickerManager.getInstance(event.getEntity()).hasTicker(CtiEntityTickers.ORACLE.get())) {
+                event.setResult(Event.Result.ALLOW);
             }
             event.getEntity().getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap -> {
                 if (cap.get(FixedPurify.KEY_PURIFY, 0) > 0) event.setResult(Event.Result.DENY);
@@ -283,7 +281,10 @@ public class CommonLivingEvents {
         int fre = CurseUtil.getDeathFrequency(player);
         int time = CurseUtil.getPunishTime(player);
         if (time == 0) return;
-        event.setAmount(event.getAmount() / Math.max(fre - 3, 0));
+        int divisor = fre - 3;
+        if (divisor > 0) {
+            event.setAmount(event.getAmount() / divisor);
+        }
     }
 
     @SubscribeEvent
@@ -316,21 +317,33 @@ public class CommonLivingEvents {
     @SubscribeEvent
     public static void NKSSreloadTick(LivingEvent.LivingTickEvent event) {
         var entity = event.getEntity();
-        int reload = entity.getPersistentData().getInt("nksszs_reload");
+        if (entity.level.isClientSide) return;
+        CompoundTag rawData = ((EntityAccessor) entity).cti$getRawPersistentData();
+        if (rawData == null) return;
+        int reload = rawData.getInt("nksszs_reload");
         if (reload > 0) {
-            entity.getPersistentData().putInt("nksszs_reload", reload - 1);
+            if (reload - 1 <= 0) {
+                rawData.remove("nksszs_reload");
+            } else {
+                rawData.putInt("nksszs_reload", reload - 1);
+            }
         }
     }
 
     @SubscribeEvent
     public static void NKSSKillReload(LivingDeathEvent event) {
         var entity = event.getEntity();
-        int reload = entity.getPersistentData().getInt("nksszs_reload");
+        if (entity.level.isClientSide) return;
+        CompoundTag rawData = ((EntityAccessor) entity).cti$getRawPersistentData();
+        int reload = rawData != null ? rawData.getInt("nksszs_reload") : 0;
         if (reload > 0) {
             var killer = event.getSource().getEntity();
             if (killer instanceof Player player) {
-                var view = ToolStack.from(player.getMainHandItem());
-                view.getPersistentData().remove(Nkssdtt.NKSSTK_COOLDOWN);
+                ItemStack mainHand = player.getMainHandItem();
+                if (mainHand.getItem() instanceof IModifiable) {
+                    var view = ToolStack.from(mainHand);
+                    view.getPersistentData().remove(Nkssdtt.NKSSTK_COOLDOWN);
+                }
                 var effect = player.getEffect(CtiEffects.blood_angry.get());
                 if (effect != null) {
                     int level = effect.getAmplifier();
@@ -380,18 +393,23 @@ public class CommonLivingEvents {
 
     @SubscribeEvent
     public static void miziPreventDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        var itemStack = player.getMainHandItem();
-        var view = ToolStack.from(itemStack);
-        var view2 = ToolStack.from(player.getOffhandItem());
-        int currentMizi = view.getPersistentData().getInt(Mz.CurrentMZ);
-        int currentMizi2 = view2.getPersistentData().getInt(Mz.CurrentMZ);
-        if (currentMizi > 0) {
-            prevent(event, player, view, currentMizi);
-            return;
+        if (!(event.getEntity() instanceof Player player) || player.level.isClientSide) return;
+        var mainStack = player.getMainHandItem();
+        if (mainStack.getItem() instanceof IModifiable) {
+            var view = ToolStack.from(mainStack);
+            int currentMizi = view.getPersistentData().getInt(Mz.CurrentMZ);
+            if (currentMizi > 0) {
+                prevent(event, player, view, currentMizi);
+                return;
+            }
         }
-        if (currentMizi2 > 0) {
-            prevent(event, player, view2, currentMizi2);
+        var offStack = player.getOffhandItem();
+        if (offStack.getItem() instanceof IModifiable) {
+            var view2 = ToolStack.from(offStack);
+            int currentMizi2 = view2.getPersistentData().getInt(Mz.CurrentMZ);
+            if (currentMizi2 > 0) {
+                prevent(event, player, view2, currentMizi2);
+            }
         }
     }
 

@@ -47,24 +47,26 @@ public class FriendlyMeteor extends Projectile {
     public void tick() {
         Level world1 = this.getLevel();
         Vec3 initVec = this.getDeltaMovement();
-        List<LivingEntity> ls = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.25));
-        if (!ls.isEmpty()) {
-            boolean hit=false;
-            ls=this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(8));
-            for (LivingEntity living : ls) {
-                if (living != null && living != this.getOwner()&& !(living instanceof Player)&&world1 instanceof ServerLevel serverLevel) {
-                    living.invulnerableTime = 0;
-                    living.hurt(DamageSource.explosion(this.getOwner() instanceof LivingEntity living1 ? living1 : null), this.baseDamage);
-                    serverLevel.sendParticles(ParticleTypes.EXPLOSION, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 1, 0, 0, 0, 0);
-                    CylindricalParticleOptions options = new CylindricalParticleOptions(CoreParticles.BLAST_WAVE.get(), 5, 5, 2f);
-                    serverLevel.sendParticles(options, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 1, 0, 0, 0, 0);
-                    hit = true;
+        if (!world1.isClientSide) {
+            List<LivingEntity> ls = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.25));
+            if (!ls.isEmpty()) {
+                boolean hit = false;
+                ls = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(8));
+                for (LivingEntity living : ls) {
+                    if (living != null && living != this.getOwner() && !(living instanceof Player) && world1 instanceof ServerLevel serverLevel) {
+                        living.invulnerableTime = 0;
+                        living.hurt(DamageSource.explosion(this.getOwner() instanceof LivingEntity living1 ? living1 : null), this.baseDamage);
+                        serverLevel.sendParticles(ParticleTypes.EXPLOSION, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 1, 0, 0, 0, 0);
+                        CylindricalParticleOptions options = new CylindricalParticleOptions(CoreParticles.BLAST_WAVE.get(), 5, 5, 2f);
+                        serverLevel.sendParticles(options, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 1, 0, 0, 0, 0);
+                        hit = true;
+                    }
                 }
-            }
-            if (hit) {
-                this.playSound(SoundEvents.GENERIC_EXPLODE,0.5f,1.2f);
-                this.discard();
-                return;
+                if (hit) {
+                    this.playSound(SoundEvents.GENERIC_EXPLODE, 0.5f, 1.2f);
+                    this.discard();
+                    return;
+                }
             }
         }
         if (this.tickCount >= 2 && world1 instanceof ServerLevel serverLevel) {
@@ -83,12 +85,13 @@ public class FriendlyMeteor extends Projectile {
             vec3 = getUnitizedVec3(vec3).scale(trackVelo);
             vec3 = initVec.add(vec3);
             if (getMold(vec3) >= 1.5) {
-                vec3.scale(1.5 / getMold(vec3));
+                vec3 = vec3.scale(1.5 / getMold(vec3));
             }
             this.setDeltaMovement(vec3);
         }
-        if (this.tickCount > 200) {
+        if (!world1.isClientSide && this.tickCount > 200) {
             this.remove(RemovalReason.DISCARDED);
+            return;
         }
         this.setPos(this.getX() + this.getDeltaMovement().x, this.getY() + this.getDeltaMovement().y, this.getZ() + this.getDeltaMovement().z);
         if (this.tickCount>1){

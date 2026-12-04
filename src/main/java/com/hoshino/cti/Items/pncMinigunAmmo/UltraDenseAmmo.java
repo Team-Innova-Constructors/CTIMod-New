@@ -5,7 +5,8 @@ import me.desht.pneumaticcraft.common.core.ModUpgrades;
 import me.desht.pneumaticcraft.common.item.minigun.AbstractGunAmmoItem;
 import me.desht.pneumaticcraft.common.minigun.Minigun;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
+import slimeknights.mantle.client.SafeClientAccess;
+import slimeknights.mantle.client.TooltipKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -66,7 +67,7 @@ public class UltraDenseAmmo extends AbstractGunAmmoItem {
     }
 
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> list, @NotNull TooltipFlag flag) {
-        if (Screen.hasShiftDown()) {
+        if (SafeClientAccess.getTooltipKey() == TooltipKey.SHIFT) {
             list.add(Component.translatable("cti.tooltip.item.ultradense_ammo").withStyle(ChatFormatting.AQUA));
         } else {
             list.add(Component.translatable("cti.tooltip.item.shift").withStyle(ChatFormatting.AQUA));

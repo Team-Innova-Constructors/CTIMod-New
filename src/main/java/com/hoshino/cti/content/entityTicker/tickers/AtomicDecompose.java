@@ -23,13 +23,17 @@ public class AtomicDecompose extends EntityTicker {
             if (random.nextInt(20)<level-1){
                 entity.invulnerableTime = 0;
                 entity.hurt(ElementalDamageSource.chaotic(player,10),20);
-                ((ServerLevel)player.level).sendParticles(etshtinkerParticleType.atomic_dec.get(),entity.getX(),entity.getY()+0.5*entity.getBbHeight(),entity.getZ(),1,entity.getBbWidth()/2,entity.getBbHeight()/4,entity.getBbWidth()/2,0);
+                if (entity.level instanceof ServerLevel entityLevel) {
+                    entityLevel.sendParticles(etshtinkerParticleType.atomic_dec.get(),entity.getX(),entity.getY()+0.5*entity.getBbHeight(),entity.getZ(),1,entity.getBbWidth()/2,entity.getBbHeight()/4,entity.getBbWidth()/2,0);
+                }
             }
         } else {
             for (int i = 0;i<level/20;i++){
                 entity.invulnerableTime = 0;
                 entity.hurt(ElementalDamageSource.chaotic(player,10),20);
-                ((ServerLevel)player.level).sendParticles(etshtinkerParticleType.atomic_dec.get(),entity.getX(),entity.getY()+0.5*entity.getBbHeight(),entity.getZ(),1,entity.getBbWidth()/2,entity.getBbHeight()/4,entity.getBbWidth()/2,0);
+                if (entity.level instanceof ServerLevel entityLevel) {
+                    entityLevel.sendParticles(etshtinkerParticleType.atomic_dec.get(),entity.getX(),entity.getY()+0.5*entity.getBbHeight(),entity.getZ(),1,entity.getBbWidth()/2,entity.getBbHeight()/4,entity.getBbWidth()/2,0);
+                }
             }
         }
         if (random.nextFloat()<0.25f&&level>0){

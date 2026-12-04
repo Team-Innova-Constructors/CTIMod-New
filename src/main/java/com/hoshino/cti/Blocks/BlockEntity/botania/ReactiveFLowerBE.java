@@ -48,6 +48,7 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
     private int earth = 0;
     private int tickCollecting = 0;
     private List<ElementalType> usedTypes = new ArrayList<>();
+    private LazyOptional<?> wandHudCap = LazyOptional.empty();
 
     public ReactiveFLowerBE(BlockPos pos, BlockState state) {
         super(CtiBlockEntityType.REACTIVE_FLOWER.get(), pos, state);
@@ -64,33 +65,40 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
             }
             return;
         } else {
-            if (burnTime > 0&&perGeneration>0) {
-                var needed = getMaxMana()-getMana();
-                needed = Math.min(needed,perGeneration);
-                needed = Math.min(burnTime,needed);
+            if (burnTime > 0 && perGeneration > 0) {
+                var needed = getMaxMana() - getMana();
+                needed = Math.min(needed, perGeneration);
+                needed = Math.min(burnTime, needed);
                 addMana(needed);
-                burnTime-=needed;
-                burnTime = Math.max(0,burnTime);
+                burnTime -= needed;
+                burnTime = Math.max(0, burnTime);
+                setChanged();
+                if (burnTime == 0) {
+                    sync();
+                }
             }
         }
 
         if (burnTime <= 0) {
-            if (tickCollecting<=40&&usedTypes.size()<4) {
+            if (tickCollecting <= 40 && usedTypes.size() < 4) {
                 if (getMana() < getMaxMana()) {
-                    for (ItemEntity item : getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(getEffectivePos().offset(-RANGE, -RANGE, -RANGE), getEffectivePos().offset(RANGE + 1, RANGE + 1, RANGE + 1)))) {
-                        ItemStack stack = item.getItem();
-                        var type = getElementalType(stack);
-                        if (type != null) {
-                            if (usedTypes.contains(type)) continue;
-                            int i = getElementalValue(stack);
-                            switch (type) {
-                                case ICE -> ice += i;
-                                case BLAZE -> blaze += i;
-                                case EARTH -> earth += i;
-                                case AERIAL -> air += i;
+                    if (tickCollecting % 5 == 0) {
+                        for (ItemEntity item : getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(getEffectivePos().offset(-RANGE, -RANGE, -RANGE), getEffectivePos().offset(RANGE + 1, RANGE + 1, RANGE + 1)))) {
+                            ItemStack stack = item.getItem();
+                            var type = getElementalType(stack);
+                            if (type != null) {
+                                if (usedTypes.contains(type)) continue;
+                                int i = getElementalValue(stack);
+                                switch (type) {
+                                    case ICE -> ice += i;
+                                    case BLAZE -> blaze += i;
+                                    case EARTH -> earth += i;
+                                    case AERIAL -> air += i;
+                                }
+                                usedTypes.add(type);
+                                EntityHelper.shrinkItem(item);
+                                setChanged();
                             }
-                            usedTypes.add(type);
-                            EntityHelper.shrinkItem(item);
                         }
                     }
                     tickCollecting++;
@@ -99,7 +107,7 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
                 tickCollecting = 0;
                 var manaTotal = (Math.min(blaze, ice) * 2) + (Math.min(air, earth) * 2);
                 var manaPerTick = Mth.clamp(manaTotal / 1000, 1, 2000);
-                if (manaTotal>0) {
+                if (manaTotal > 0) {
                     burnTime = manaTotal;
                     perGeneration = manaPerTick;
                     blaze = 0;
@@ -107,9 +115,10 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
                     air = 0;
                     earth = 0;
                     usedTypes.clear();
+                    setChanged();
                     level.playSound(null, getEffectivePos(), BotaniaSounds.endoflame, SoundSource.BLOCKS, 1F, 1F);
-                    if (level instanceof ServerLevel) {
-                        CtiPacketHandler.sendToClient(new PParticleRingS2C(0.5f, 0.05f, Vec3.atCenterOf(getBlockPos()).add(0,0.2,0), etshtinkerParticleType.quark_disassemble.get(), 30));
+                    if (level instanceof ServerLevel serverLevel) {
+                        CtiPacketHandler.sendToChunk(new PParticleRingS2C(0.5f, 0.05f, Vec3.atCenterOf(getBlockPos()).add(0, 0.2, 0), etshtinkerParticleType.quark_disassemble.get(), 30), serverLevel.getChunkAt(getBlockPos()));
                     }
                     sync();
                 }
@@ -139,6 +148,16 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
         super.writeToPacketNBT(cmp);
         cmp.putInt(TAG_BURN_TIME, burnTime);
         cmp.putInt(TAG_PER_GENERATION, perGeneration);
+        cmp.putInt("blaze", blaze);
+        cmp.putInt("ice", ice);
+        cmp.putInt("air", air);
+        cmp.putInt("earth", earth);
+        cmp.putInt("tickCollecting", tickCollecting);
+        int usedMask = 0;
+        for (ElementalType type : usedTypes) {
+            usedMask |= (1 << type.ordinal());
+        }
+        cmp.putInt("usedTypesMask", usedMask);
     }
 
     @Override
@@ -147,6 +166,18 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
 
         burnTime = cmp.getInt(TAG_BURN_TIME);
         perGeneration = cmp.getInt(TAG_PER_GENERATION);
+        blaze = cmp.getInt("blaze");
+        ice = cmp.getInt("ice");
+        air = cmp.getInt("air");
+        earth = cmp.getInt("earth");
+        tickCollecting = cmp.getInt("tickCollecting");
+        usedTypes.clear();
+        int usedMask = cmp.getInt("usedTypesMask");
+        for (ElementalType type : ElementalType.values()) {
+            if ((usedMask & (1 << type.ordinal())) != 0) {
+                usedTypes.add(type);
+            }
+        }
     }
 
     public static int getElementalValue(ItemStack stack) {
@@ -165,9 +196,20 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
     }
 
     @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.wandHudCap.invalidate();
+        this.wandHudCap = LazyOptional.empty();
+    }
+
+    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap== BotaniaForgeClientCapabilities.WAND_HUD)
-            return LazyOptional.of(()->new BindableSpecialFlowerBlockEntity.BindableFlowerWandHud<>(this)).cast();
+        if (cap == BotaniaForgeClientCapabilities.WAND_HUD) {
+            if (!this.wandHudCap.isPresent()) {
+                this.wandHudCap = LazyOptional.of(() -> new BindableSpecialFlowerBlockEntity.BindableFlowerWandHud<>(this));
+            }
+            return this.wandHudCap.cast();
+        }
         return super.getCapability(cap, side);
     }
 

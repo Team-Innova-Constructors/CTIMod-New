@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -252,11 +253,11 @@ public class AtmosphereCondensatorEntity extends GeneralMachineEntity implements
 
 
     public static void tick(Level level, BlockPos blockPos, BlockState state, AtmosphereCondensatorEntity entity) {
-        if (level.isClientSide) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(entity.ENERGY_STORAGE.getEnergyStored(), entity.getBlockPos()));
-        CtiPacketHandler.sendToClient(new PMachineFluidSync(entity.getFluid(), entity.getBlockPos()));
+        entity.syncEnergyIfNeeded(serverLevel, entity.ENERGY_STORAGE.getEnergyStored());
+        entity.syncFluidIfNeeded(serverLevel, entity.getFluid());
         ResourceKey<Biome> biomekey = getBiomeKey(level.getBiome(blockPos));
         if (biomekey == null) {
             return;
@@ -314,8 +315,10 @@ public class AtmosphereCondensatorEntity extends GeneralMachineEntity implements
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        CtiPacketHandler.sendToClient(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos()));
-        CtiPacketHandler.sendToClient(new PMachineFluidSync(this.getFluid(), this.getBlockPos()));
+        if (player instanceof ServerPlayer serverPlayer && this.level != null) {
+            CtiPacketHandler.sendToPlayer(new PMachineEnergySync(this.ENERGY_STORAGE.getEnergyStored(), this.getBlockPos(), this.level.dimension()), serverPlayer);
+            CtiPacketHandler.sendToPlayer(new PMachineFluidSync(this.getFluid(), this.getBlockPos(), this.level.dimension()), serverPlayer);
+        }
         return new AtmosphereCondensatorMenu(i, inventory, this, this.DATA);
     }
 

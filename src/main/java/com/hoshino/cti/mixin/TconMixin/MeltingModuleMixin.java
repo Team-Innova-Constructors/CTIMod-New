@@ -56,19 +56,23 @@ public abstract class MeltingModuleMixin implements ICtiMeltingModule {
 
     @Redirect(method = "setStack",at = @At(value = "INVOKE", target = "Lslimeknights/tconstruct/smeltery/block/entity/module/MeltingModule;findRecipe()Lslimeknights/tconstruct/library/recipe/melting/IMeltingRecipe;"))
     private IMeltingRecipe redirectIfRefinery(MeltingModule module){
-        if (this.parent instanceof RefineryControllerBlockEntity refinery&&refinery.getLevel()!=null){
+        boolean canCache = this.parent instanceof RefineryControllerBlockEntity && this.parent.getLevel() != null && !this.stack.isEmpty() && !this.stack.hasTag();
+        if (canCache) {
+            RefineryControllerBlockEntity refinery = (RefineryControllerBlockEntity) this.parent;
             var item = this.stack.getItem();
             var cache = refinery.cacheMap.get(item);
-            if (cache!=null){
-                refinery.cacheMap.put(item,new RefineryControllerBlockEntity.RefineryRecipeCache(cache.recipe(),refinery.getLevel().getGameTime()));
-                return cache.recipe();
+            if (cache != null) {
+                if (cache.recipe() == null || cache.recipe().matches(module, refinery.getLevel())) {
+                    refinery.cacheMap.put(item, new RefineryControllerBlockEntity.RefineryRecipeCache(cache.recipe(), refinery.getLevel().getGameTime()));
+                    return cache.recipe();
+                }
+                refinery.cacheMap.remove(item);
             }
         }
         var recipe = this.findRecipe();
-        if (this.parent instanceof RefineryControllerBlockEntity refinery&&refinery.getLevel()!=null){
-            var stack = this.stack;
-            if (!stack.isEmpty())
-                refinery.cacheMap.put(stack.getItem(),new RefineryControllerBlockEntity.RefineryRecipeCache(recipe,refinery.getLevel().getGameTime()));
+        if (canCache) {
+            RefineryControllerBlockEntity refinery = (RefineryControllerBlockEntity) this.parent;
+            refinery.cacheMap.put(this.stack.getItem(), new RefineryControllerBlockEntity.RefineryRecipeCache(recipe, refinery.getLevel().getGameTime()));
         }
         return recipe;
     }

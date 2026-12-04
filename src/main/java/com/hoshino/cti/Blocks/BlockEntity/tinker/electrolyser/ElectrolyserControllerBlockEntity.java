@@ -34,8 +34,11 @@ import slimeknights.tconstruct.smeltery.block.entity.multiblock.HeatingStructure
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 电解炉控制器(阴极/阳极)
@@ -70,6 +73,15 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
 
     /** 执行电解后的点亮倒计时 */
     private int activeTicks = 0;
+
+    /** 结构内电子传导孔坐标缓存（结构更新或首次加载时惰性构建，避免每4tick全三维立方体遍历） */
+    private List<BlockPos> cachedElectronPorts = List.of();
+    private boolean electronPortsDirty = true;
+
+    /** 阳极炉同tick内 simulate -> execute 周期缓存，避免同一tick重复 prepareCycle */
+    @Nullable
+    private ElectrolysisCycle cachedAnodeCycle = null;
+    private long cachedAnodeTick = -1L;
 
     public ElectrolyserControllerBlockEntity(BlockPos pos, BlockState state, ElectrodeSide side) {
         this(side.isCathode() ? CtiBlockEntityType.ELECTROLYSER_CATHODE.get() : CtiBlockEntityType.ELECTROLYSER_ANODE.get(), pos, state, side);
@@ -159,12 +171,16 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (targets.isEmpty()) {
             return;
         }
-        // 先模拟分发,必须能全部发送
+        // 先模拟分发,必须能全部发送(同一接收者实例按引用去重,避免多传导孔指向同一阳极时重复simulate)
         int remaining = cycle.electrons();
-        List<Integer> acceptedAmounts = new ArrayList<>();
+        Map<IElectronAcceptor, Integer> acceptedMap = new IdentityHashMap<>();
         for (ElectronTarget target : targets) {
-            int accepted = target.acceptor().acceptElectrons(remaining, true);
-            acceptedAmounts.add(accepted);
+            IElectronAcceptor acceptor = target.acceptor();
+            if (acceptor == null || acceptedMap.containsKey(acceptor)) {
+                continue;
+            }
+            int accepted = acceptor.acceptElectrons(remaining, true);
+            acceptedMap.put(acceptor, accepted);
             remaining -= accepted;
             if (remaining == 0) {
                 break;
@@ -174,10 +190,10 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
             return;
         }
         // 电子能全部发送,真正发送并执行配方
-        for (int i = 0; i < acceptedAmounts.size(); i++) {
-            int accepted = acceptedAmounts.get(i);
+        for (Map.Entry<IElectronAcceptor, Integer> entry : acceptedMap.entrySet()) {
+            int accepted = entry.getValue();
             if (accepted > 0) {
-                targets.get(i).acceptor().acceptElectrons(accepted, false);
+                entry.getKey().acceptElectrons(accepted, false);
             }
         }
         executeCycle(cycle);
@@ -190,14 +206,47 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (side != ElectrodeSide.ANODE || level == null || level.isClientSide || structure == null || count <= 0) {
             return 0;
         }
-        ElectrolysisCycle cycle = prepareCycle();
+        long now = level.getGameTime();
+        ElectrolysisCycle cycle;
+        if (!simulate && cachedAnodeCycle != null && cachedAnodeTick == now) {
+            cycle = cachedAnodeCycle;
+            cachedAnodeCycle = null;
+            cachedAnodeTick = -1L;
+        } else {
+            cycle = prepareCycle();
+        }
         if (cycle == null || cycle.electrons() > count) {
             return 0;
         }
-        if (!simulate) {
+        if (simulate) {
+            cachedAnodeCycle = cycle;
+            cachedAnodeTick = now;
+        } else {
             executeCycle(cycle);
         }
         return cycle.electrons();
+    }
+
+    private List<BlockPos> getElectronPortPositions() {
+        if (structure == null || level == null) {
+            return List.of();
+        }
+        if (electronPortsDirty) {
+            List<BlockPos> ports = new ArrayList<>();
+            AtomicBoolean allLoaded = new AtomicBoolean(true);
+            structure.forEachContained(pos -> {
+                if (!level.isLoaded(pos)) {
+                    allLoaded.set(false);
+                    return;
+                }
+                if (level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
+                    ports.add(pos.immutable());
+                }
+            });
+            cachedElectronPorts = ports;
+            electronPortsDirty = !allLoaded.get();
+        }
+        return cachedElectronPorts;
     }
 
     /**
@@ -206,18 +255,28 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     private List<ElectronTarget> collectElectronTargets() {
         List<ElectronTarget> targets = new ArrayList<>();
         assert structure != null && level != null;
-        structure.forEachContained(pos -> {
-            if (level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
-                Direction facing = level.getBlockState(pos).getValue(slimeknights.tconstruct.smeltery.block.component.OrientableSmelteryBlock.FACING);
-                var neighbor = level.getBlockEntity(pos.relative(facing));
-                if (neighbor != null) {
-                    var capability = neighbor.getCapability(ctiCapabilities.ELECTRON_ACCEPTOR, facing.getOpposite());
-                    if (capability.isPresent()) {
-                        targets.add(new ElectronTarget(capability.orElse(null)));
-                    }
+        for (BlockPos pos : getElectronPortPositions()) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof ElectronPortBlockEntity)) {
+                electronPortsDirty = true;
+                continue;
+            }
+            BlockState portState = level.getBlockState(pos);
+            if (!portState.hasProperty(slimeknights.tconstruct.smeltery.block.component.OrientableSmelteryBlock.FACING)) {
+                continue;
+            }
+            Direction facing = portState.getValue(slimeknights.tconstruct.smeltery.block.component.OrientableSmelteryBlock.FACING);
+            BlockPos neighborPos = pos.relative(facing);
+            if (!level.isLoaded(neighborPos)) {
+                continue;
+            }
+            var neighbor = level.getBlockEntity(neighborPos);
+            if (neighbor != null) {
+                var capability = neighbor.getCapability(ctiCapabilities.ELECTRON_ACCEPTOR, facing.getOpposite());
+                if (capability.isPresent()) {
+                    targets.add(new ElectronTarget(capability.orElse(null)));
                 }
             }
-        });
+        }
         return targets;
     }
 
@@ -288,16 +347,21 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (!hasInput) {
             return null;
         }
-        // 输出流体空间
+        // 输出流体空间:累加全部输出体积并计入即将消耗的输入体积,防止满罐死锁与多产物溢出吞流体
+        long totalOutput = 0L;
         for (FluidStack output : recipe.getOutputs()) {
-            FluidStack toFill = new FluidStack(output, output.getAmount() * multiplier);
-            if (tank.fill(toFill, FluidAction.SIMULATE) != toFill.getAmount()) {
+            long amount = (long) output.getAmount() * multiplier;
+            if (amount < 0 || amount > Integer.MAX_VALUE) {
                 return null;
             }
+            totalOutput += amount;
+        }
+        if ((long) tank.getRemainingSpace() + inputAmount < totalOutput) {
+            return null;
         }
         // 能量需求(由硅碳电池提供)
-        int energyCost = recipe.getEnergy() * multiplier;
-        if (getStoredEnergy() < energyCost) {
+        long energyCost = (long) recipe.getEnergy() * multiplier;
+        if (getStoredEnergyLong() < energyCost) {
             return null;
         }
         int electrons = recipe.getElectrons() * multiplier;
@@ -324,7 +388,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
             tank.fill(new FluidStack(output, output.getAmount() * multiplier), FluidAction.EXECUTE);
         }
         // 消耗能量(硅碳电池)
-        consumeEnergy(recipe.getEnergy() * multiplier);
+        consumeEnergy((long) recipe.getEnergy() * multiplier);
         // 损耗电极
         FluidStack platingFluid = recipe.getInput().copy();
         for (int slot : cycle.electrodeSlots()) {
@@ -347,18 +411,29 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
         if (stack.isEmpty()) {
             return;
         }
-        // 电镀判定
-        ElectroplatingRecipe plating = findPlatingRecipe(fluid, stack);
-        if (plating != null) {
-            inventory.setStackInSlot(slotIndex, plating.getOutput().copy());
-            module.markSpent();
-            return;
-        }
+
         // 正常损耗
         module.addWear();
         ElectrodeWearRecipe wearRecipe = findWearRecipe(stack);
         if (wearRecipe == null) {
             return;
+        }
+        // 电镀判定
+        if (module.getWear() >= wearRecipe.getLifetime(side)/16) {
+            ElectroplatingRecipe plating = null;
+            for (FluidStack stack1 : tank.getFluids()) {
+                var recipe = findPlatingRecipe(stack1, stack);
+                if (recipe != null) plating = recipe;
+            }
+            if (plating != null) {
+                var consume = plating.getFluid().copy();
+                if (tank.drain(consume, FluidAction.SIMULATE).getAmount() == consume.getAmount()) {
+                    tank.drain(consume, FluidAction.EXECUTE);
+                    inventory.setStackInSlot(slotIndex, plating.getOutput().copy());
+                    module.markSpent();
+                    return;
+                }
+            }
         }
         if (module.getWear() >= wearRecipe.getLifetime(side)) {
             ElectrodeWearRecipe.WearProduct product = wearRecipe.getProduct(side);
@@ -375,51 +450,60 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     /* 能量(硅碳电池,绑定方式同燃料储罐:结构中的电池位置列表) */
 
     /**
-     * 结构内硅碳电池中储存的总能量
+     * 结构内硅碳电池中储存的总能量(64位防溢出)
      */
-    public int getStoredEnergy() {
+    public long getStoredEnergyLong() {
         if (level == null || structure == null) {
-            return 0;
+            return 0L;
         }
-        int total = 0;
+        long total = 0L;
         for (BlockPos pos : structure.getTanks()) {
-            if (level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
                 total += battery.getEnergyStored();
             }
         }
         return total;
     }
 
+    public int getStoredEnergy() {
+        return (int) Math.min(Integer.MAX_VALUE, getStoredEnergyLong());
+    }
+
     /**
-     * 结构内硅碳电池的总容量
+     * 结构内硅碳电池的总容量(64位防溢出)
      */
-    public int getEnergyCapacity() {
+    public long getEnergyCapacityLong() {
         if (level == null || structure == null) {
-            return 0;
+            return 0L;
         }
-        int total = 0;
+        long total = 0L;
         for (BlockPos pos : structure.getTanks()) {
-            if (level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
                 total += battery.getMaxEnergyStored();
             }
         }
         return total;
     }
 
+    public int getEnergyCapacity() {
+        return (int) Math.min(Integer.MAX_VALUE, getEnergyCapacityLong());
+    }
+
     /**
      * 从硅碳电池中消耗能量
      */
-    private void consumeEnergy(int amount) {
+    private void consumeEnergy(long amount) {
         if (level == null || structure == null || amount <= 0) {
             return;
         }
-        int remaining = amount;
+        long remaining = amount;
         for (BlockPos pos : structure.getTanks()) {
             if (remaining <= 0) {
                 break;
             }
-            if (level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
-                remaining -= battery.drainEnergy(remaining, false);
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SilicatedEnergyStorageBlockEntity battery) {
+                int toDrain = (int) Math.min(Integer.MAX_VALUE, remaining);
+                remaining -= battery.drainEnergy(toDrain, false);
             }
         }
     }
@@ -520,6 +604,9 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
     @Override
     protected void setStructure(@Nullable StructureData structure) {
         super.setStructure(structure);
+        this.cachedElectronPorts = List.of();
+        this.electronPortsDirty = true;
+        this.cachedAnodeCycle = null;
         if (structure != null) {
             int dx = structure.getInnerX(), dy = structure.getInnerY(), dz = structure.getInnerZ();
             // 流体容量为精炼炉的1/32
@@ -541,7 +628,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
                 continue;
             }
             inventory.setStackInSlot(i, ItemStack.EMPTY);
-            if (inventory.getModule(i).getWear() > 0) {
+            if (!inventory.getModule(i).isSpent() && inventory.getModule(i).getWear() > 0) {
                 continue;
             }
             dropItem.accept(stack);

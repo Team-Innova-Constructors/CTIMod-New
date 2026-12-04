@@ -48,12 +48,14 @@ public class FieryCircleSlashEntity extends Projectile {
             this.setYRot((float) (Mth.atan2(movement.x, movement.z) * (double) (180F / (float) Math.PI)));
             this.setXRot((float) (Mth.atan2(movement.y, d0) * (double) (180F / (float) Math.PI)));
         }
-        if (tickCount>8){
+        if (!this.level.isClientSide && tickCount > 8) {
             this.remove(RemovalReason.DISCARDED);
+            return;
         }
         if (this.getOwner()!=null)
             this.setPos(this.getOwner().getX(),this.getOwner().getY()+0.5*this.getOwner().getBbHeight(),this.getOwner().getZ());
         super.tick();
+        if (this.level.isClientSide) return;
         List<LivingEntity> ls =this.level.getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(0,8,0), living -> !hitList.contains(living));
         AtomicInteger elementalReleaseLv = new AtomicInteger(0);
         if (this.getOwner() instanceof Player player)

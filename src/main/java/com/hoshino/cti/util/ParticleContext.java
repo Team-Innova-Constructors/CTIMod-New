@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -40,8 +41,8 @@ public record ParticleContext(ParticleOptions options, boolean pForceAlwaysRende
         level.addParticle(options,pForceAlwaysRender,pX,pY,pZ,pXSpeed,pYSpeed,pZSpeed);
     }
     public void sendToClient(ServerLevel serverLevel){
-        serverLevel.players().forEach(serverPlayer ->
-                CtiPacketHandler.sendToPlayer(new PAddParticleS2C(this),serverPlayer));
+        CtiPacketHandler.sendToNear(new PAddParticleS2C(this),
+                new PacketDistributor.TargetPoint(pX, pY, pZ, 64.0, serverLevel.dimension()));
     }
     public static class Builder{
         ParticleOptions options;
@@ -66,7 +67,7 @@ public record ParticleContext(ParticleOptions options, boolean pForceAlwaysRende
             return this;
         }
         public Builder randomizePos(double offset,RandomSource source){
-            this.pos.add(new Vec3(source.nextDouble()*2-1,source.nextDouble()*2-1,source.nextDouble()*2-1).scale(offset));
+            this.pos = this.pos.add(new Vec3(source.nextDouble()*2-1,source.nextDouble()*2-1,source.nextDouble()*2-1).scale(offset));
             return this;
         }
 
@@ -83,7 +84,7 @@ public record ParticleContext(ParticleOptions options, boolean pForceAlwaysRende
             return this;
         }
         public Builder randomizeVelocity(double offset,RandomSource source){
-            this.velocity.add(new Vec3(source.nextDouble()*2-1,source.nextDouble()*2-1,source.nextDouble()*2-1).scale(offset));
+            this.velocity = this.velocity.add(new Vec3(source.nextDouble()*2-1,source.nextDouble()*2-1,source.nextDouble()*2-1).scale(offset));
             return this;
         }
         public ParticleContext build(){

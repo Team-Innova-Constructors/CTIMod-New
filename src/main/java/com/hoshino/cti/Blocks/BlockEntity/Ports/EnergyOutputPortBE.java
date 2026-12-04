@@ -59,29 +59,31 @@ public class EnergyOutputPortBE extends BasicPort{
     public void tick() {
         super.tick();
         if (this.level == null || this.level.isClientSide) return;
-        if (this.controllerPos!=null){
-            BlockEntity controller = this.level.getBlockEntity(this.worldPosition);
-            if (controller!=null){
-                controller.getCapability(ForgeCapabilities.ENERGY).filter(IEnergyStorage::canExtract).ifPresent(energyHandler->{
-                    int extract =Math.min( energyHandler.extractEnergy(energyHandler.getEnergyStored(),true),this.energyStorage.getMaxEnergyStored()-this.energyStorage.getEnergy());
-                    if (extract>0){
-                        energyHandler.extractEnergy(extract,false);
-                        this.energyStorage.setEnergy(this.energyStorage.getEnergyStored()+extract);
+        if (this.controllerPos != null && this.level.isLoaded(this.controllerPos)) {
+            BlockEntity controller = this.level.getBlockEntity(this.controllerPos);
+            if (controller != null) {
+                controller.getCapability(ForgeCapabilities.ENERGY).filter(IEnergyStorage::canExtract).ifPresent(energyHandler -> {
+                    int extract = Math.min(energyHandler.extractEnergy(energyHandler.getEnergyStored(), true), this.energyStorage.getMaxEnergyStored() - this.energyStorage.getEnergy());
+                    if (extract > 0) {
+                        energyHandler.extractEnergy(extract, false);
+                        this.energyStorage.setEnergy(this.energyStorage.getEnergyStored() + extract);
+                        this.setChanged();
                     }
                 });
             }
         }
-        for (Direction direction: List.of(Direction.UP,Direction.DOWN,Direction.EAST,Direction.NORTH,Direction.SOUTH,Direction.WEST)){
+        for (Direction direction : List.of(Direction.UP, Direction.DOWN, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.WEST)) {
             int energyToOutput = this.energyStorage.getEnergy();
-            if (energyToOutput<=0) return;
+            if (energyToOutput <= 0) return;
             BlockPos relative = this.worldPosition.relative(direction);
+            if (!this.level.isLoaded(relative)) continue;
             BlockEntity blockEntity = this.level.getBlockEntity(relative);
-            if (blockEntity!=null){
-                blockEntity.getCapability(ForgeCapabilities.ENERGY,direction.getOpposite()).filter(IEnergyStorage::canReceive).ifPresent(energyHandler->{
-                    int insert = Math.min(this.energyStorage.extractEnergy(energyToOutput,true) ,energyHandler.receiveEnergy(energyToOutput,true));
-                    if (insert>0){
-                        energyHandler.receiveEnergy(insert,false);
-                        this.energyStorage.extractEnergy(insert,false);
+            if (blockEntity != null) {
+                blockEntity.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).filter(IEnergyStorage::canReceive).ifPresent(energyHandler -> {
+                    int insert = Math.min(this.energyStorage.extractEnergy(energyToOutput, true), energyHandler.receiveEnergy(energyToOutput, true));
+                    if (insert > 0) {
+                        energyHandler.receiveEnergy(insert, false);
+                        this.energyStorage.extractEnergy(insert, false);
                     }
                 });
             }
@@ -89,9 +91,9 @@ public class EnergyOutputPortBE extends BasicPort{
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap) {
-        if (cap==ForgeCapabilities.ENERGY) return this.energyOptional.cast();
-        return super.getCapability(cap);
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
+        if (cap == ForgeCapabilities.ENERGY) return this.energyOptional.cast();
+        return super.getCapability(cap, side);
     }
 
 

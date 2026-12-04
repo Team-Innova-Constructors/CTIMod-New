@@ -2,6 +2,7 @@ package com.hoshino.cti.Event;
 
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.CurseTimeUpdatePacket;
 import com.hoshino.cti.register.CtiEntityTickers;
@@ -17,6 +18,7 @@ import com.obscuria.aquamirae.common.entities.CaptainCornelia;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import dev.xkmc.l2hostility.content.traits.base.MobTrait;
 import dev.xkmc.l2hostility.init.registrate.LHTraits;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
@@ -28,10 +30,28 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 
-import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Mod.EventBusSubscriber(modid = Cti.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class L2LivingEvents {
+    private static final ModifierId VITALITY_ARMOR_ID = new ModifierId("tinkersinnovation:vitality_armor");
+    private static final ModifierId HEAL_HALO_ID = new ModifierId("solidarytinker:healhalo");
+    private static final ConcurrentHashMap<UUID, Long> LAST_CURSE_SYNC = new ConcurrentHashMap<>();
+
+    public static void clearCurseSyncCache(UUID uuid) {
+        if (uuid != null) {
+            LAST_CURSE_SYNC.remove(uuid);
+        }
+    }
+
+    private static void syncCurseTimeIfChanged(ServerPlayer player, int curseLevel, int painTime) {
+        long packed = (((long) curseLevel) << 32) | (painTime & 0xFFFFFFFFL);
+        Long prev = LAST_CURSE_SYNC.put(player.getUUID(), packed);
+        if (prev == null || prev != packed) {
+            CtiPacketHandler.sendToPlayer(new CurseTimeUpdatePacket(curseLevel, painTime), player);
+        }
+    }
     /**
      * @author <h3>ItoolstackView</h3>
      * <h5>增强隐身词条,原本的隐身词条太过羸弱</h5>
@@ -85,22 +105,13 @@ public class L2LivingEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void whenCurseMobAttackPlayer(LivingHurtEvent event) {
-        if (event.getAmount() > 0 && event.getSource().getEntity() instanceof Mob mob) {
-            var entity = event.getEntity();
-            if (entity instanceof Player player) {
-                boolean c = checkEquipment(player);
-                if (c) return;
-            }
+        if (event.getAmount() > 0 && event.getSource().getEntity() instanceof Mob mob && event.getEntity() instanceof Player player && !player.level.isClientSide) {
             LazyOptional<MobTraitCap> optional = mob.getCapability(MobTraitCap.CAPABILITY);
             if (optional.resolve().isPresent()) {
                 MobTraitCap cap = optional.resolve().get();
-                Set<MobTrait> set = cap.traits.keySet();
-                for (int i = 0; i < set.stream().toList().size(); i++) {
-                    MobTrait trait = LHTraits.CURSED.get();
-                    if (cap.hasTrait(trait) && event.getEntity() instanceof Player player) {
-                        int a = player.getPersistentData().getInt("pain_time");
-                        player.getPersistentData().putInt("pain_time", Math.min(a + 8, 96));
-                    }
+                if (cap.hasTrait(LHTraits.CURSED.get()) && !checkEquipment(player)) {
+                    int a = player.getPersistentData().getInt("pain_time");
+                    player.getPersistentData().putInt("pain_time", Math.min(a + 8, 96));
                 }
             }
         }
@@ -108,30 +119,32 @@ public class L2LivingEvents {
 
     private static boolean checkEquipment(Player player) {
         int uranium = GetModifierLevel.curioModifierLevel(player, TinkerCuriosModifier.CleanCurio.getId()) + GetModifierLevel.getTotalArmorModifierlevel(player, SolidarytinkerModifiers.CLEAN_STATIC_MODIFIER.getId());
-        int hoshino = GetModifierLevel.curioModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId());
-        ModifierId health = new ModifierId("tinkersinnovation:vitality_armor");
-        int mari = GetModifierLevel.getTotalArmorModifierlevel(player, new ModifierId("solidarytinker:healhalo"));
-        int healthLevel = GetModifierLevel.getTotalArmorModifierlevel(player, health);
-        return (uranium + hoshino + healthLevel + mari) > 0;
+        if (uranium > 0) return true;
+        if (GetModifierLevel.curioHasModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId())) return true;
+        if (GetModifierLevel.getTotalArmorModifierlevel(player, HEAL_HALO_ID) > 0) return true;
+        return GetModifierLevel.getTotalArmorModifierlevel(player, VITALITY_ARMOR_ID) > 0;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void curseCostPlayerHeal(LivingHealEvent event) {
         if (event.getEntity() instanceof Player player) {
-            int painTime = player.getPersistentData().getInt("pain_time");
-            int a = Math.round(painTime / 8f);
-            float shouldHeal = event.getAmount();
-            float antiCurseFactor = 1f / (CommonUtil.getAntiCurseLevel(player) + 1);
-            if (a > 0) {
-                switch (a) {
-                    case 1, 2, 3 -> event.setAmount(Math.max(0.1F, shouldHeal - a * 0.7F * antiCurseFactor));
-                    case 4, 5, 6 -> event.setAmount(Math.max(0.05F, shouldHeal - a * 0.6F * antiCurseFactor));
-                    case 7, 8, 9, 10, 11, 12 -> event.setAmount(Math.max(0, shouldHeal - a * 0.5F * antiCurseFactor));
+            CompoundTag raw = ((EntityAccessor) player).cti$getRawPersistentData();
+            int painTime = raw != null ? raw.getInt("pain_time") : 0;
+            if (painTime > 0) {
+                int a = Math.round(painTime / 8f);
+                if (a > 0) {
+                    float shouldHeal = event.getAmount();
+                    float antiCurseFactor = 1f / (CommonUtil.getAntiCurseLevel(player) + 1);
+                    switch (a) {
+                        case 1, 2, 3 -> event.setAmount(Math.max(0.1F, shouldHeal - a * 0.7F * antiCurseFactor));
+                        case 4, 5, 6 -> event.setAmount(Math.max(0.05F, shouldHeal - a * 0.6F * antiCurseFactor));
+                        case 7, 8, 9, 10, 11, 12 -> event.setAmount(Math.max(0, shouldHeal - a * 0.5F * antiCurseFactor));
+                    }
                 }
             }
-            if (!player.level.isClientSide)
-                if (EntityTickerManager.getInstance(player).hasTicker(CtiEntityTickers.STRICT_CURSE.get()))
-                    event.setCanceled(true);
+            if (!player.level.isClientSide && EntityTickerManager.getInstance(player).hasTicker(CtiEntityTickers.STRICT_CURSE.get())) {
+                event.setCanceled(true);
+            }
         }
     }
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -145,28 +158,33 @@ public class L2LivingEvents {
 
     @SubscribeEvent
     public static void livingTick(LivingEvent.LivingTickEvent event) {
-        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-            boolean c = checkEquipment(serverPlayer);
-            if (c){
-                serverPlayer.getPersistentData().remove("pain_time");
-                CtiPacketHandler.sendToPlayer(new CurseTimeUpdatePacket(0, 0), serverPlayer);
+        if (event.getEntity() instanceof ServerPlayer serverPlayer && serverPlayer.tickCount % 20 == 0) {
+            CompoundTag raw = ((EntityAccessor) serverPlayer).cti$getRawPersistentData();
+            int painTime = raw != null ? raw.getInt("pain_time") : 0;
+            if (painTime <= 0) {
+                syncCurseTimeIfChanged(serverPlayer, 0, 0);
                 return;
             }
-            int painTime = serverPlayer.getPersistentData().getInt("pain_time");
-            int a = Math.round(painTime / 8f);
-            int curseLevelToSend = 0;
-            if (serverPlayer.tickCount % 20 == 0) {
-                if (painTime > 0) {
-                    painTime -= CommonUtil.getAntiCurseLevel(serverPlayer) + 1;
-                    serverPlayer.getPersistentData().putInt("pain_time", painTime);
-                    switch (a) {
-                        case 1, 2, 3 -> curseLevelToSend = 1;
-                        case 4, 5, 6 -> curseLevelToSend = 2;
-                        case 7, 8, 9, 10, 11, 12 -> curseLevelToSend = 3;
-                    }
-                }
-                CtiPacketHandler.sendToPlayer(new CurseTimeUpdatePacket(curseLevelToSend, painTime), serverPlayer);
+            if (checkEquipment(serverPlayer)) {
+                raw.remove("pain_time");
+                syncCurseTimeIfChanged(serverPlayer, 0, 0);
+                return;
             }
+            painTime = Math.max(0, painTime - (CommonUtil.getAntiCurseLevel(serverPlayer) + 1));
+            if (painTime <= 0) {
+                raw.remove("pain_time");
+                syncCurseTimeIfChanged(serverPlayer, 0, 0);
+                return;
+            }
+            raw.putInt("pain_time", painTime);
+            int a = Math.round(painTime / 8f);
+            int curseLevelToSend = switch (a) {
+                case 1, 2, 3 -> 1;
+                case 4, 5, 6 -> 2;
+                case 7, 8, 9, 10, 11, 12 -> 3;
+                default -> 0;
+            };
+            syncCurseTimeIfChanged(serverPlayer, curseLevelToSend, painTime);
         }
     }
 
@@ -224,9 +242,10 @@ public class L2LivingEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onIncreaseLiming(LivingHurtEvent event) {
         if (event.getSource().getEntity() instanceof Mob mob) {
-           if(mob.getPersistentData().contains("cti_liming")){
-               event.setAmount(event.getAmount() * 1.75f);
-           }
+            CompoundTag raw = ((EntityAccessor) mob).cti$getRawPersistentData();
+            if (raw != null && raw.contains("cti_liming")) {
+                event.setAmount(event.getAmount() * 1.75f);
+            }
         }
     }
 }

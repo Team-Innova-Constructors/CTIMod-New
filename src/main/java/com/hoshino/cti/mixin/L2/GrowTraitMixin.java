@@ -49,16 +49,16 @@ public abstract class GrowTraitMixin extends MobTrait {
                 }
             }
             MobTraitCap cap = MobTraitCap.HOLDER.get(slime);
-            int iterationCount=slime.getPersistentData().getInt("cti:iteration");
-            if(iterationCount>2){
-                MobTrait trait=this;
-                cap.traits.compute(trait,(a,b)->0);
-                trait.initialize(slime, 0);
-                trait.postInit(slime, 0);
+            int iterationCount = slime.getPersistentData().getInt("cti:iteration");
+            if (iterationCount > 2) {
+                MobTrait trait = this;
+                cap.traits.remove(trait);
                 cap.syncToClient(slime);
+                ci.cancel();
+                return;
             }
-            var size=slime.getSize();
-            slime.setSize(Math.max(size,level+2),true);
+            var size = slime.getSize();
+            slime.setSize(Math.max(size, level + 2), true);
             ci.cancel();
         }
     }

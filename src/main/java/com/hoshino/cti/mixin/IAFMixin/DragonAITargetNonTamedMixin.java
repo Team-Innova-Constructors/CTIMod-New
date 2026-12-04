@@ -16,8 +16,10 @@ public abstract class DragonAITargetNonTamedMixin<T extends LivingEntity> extend
         super(pMob, pTargetType, pMustSee);
     }
 
-    @Inject(method = "canUse",at = @At("HEAD"),cancellable = true)
-    private void ignoreNonPlayer(CallbackInfoReturnable<Boolean> cir){
-        if (!(target instanceof Player)) cir.setReturnValue(false);
+    @Inject(method = "canUse", at = @At("RETURN"), cancellable = true)
+    private void ignoreNonPlayer(CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ() && !(this.target instanceof Player)) {
+            cir.setReturnValue(false);
+        }
     }
 }

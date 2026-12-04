@@ -1,7 +1,9 @@
 package com.hoshino.cti.netwrok.packet;
 
-import com.hoshino.cti.client.cache.EjianClient;
+import com.hoshino.cti.client.ClientPacketHandler;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.UUID;
@@ -31,13 +33,10 @@ public class PEjianS2C {
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> {
-            if (this.active) {
-                EjianClient.add(this.playerId, this.duration + 60);
-            } else {
-                EjianClient.remove(this.playerId);
-            }
-        });
+        NetworkEvent.Context ctx = context.get();
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                ClientPacketHandler.handleEjian(this.playerId, this.active, this.duration)));
+        ctx.setPacketHandled(true);
         return true;
     }
 }

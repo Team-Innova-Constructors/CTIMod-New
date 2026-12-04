@@ -67,21 +67,17 @@ public abstract class ProjectorItemMixin extends IPItemBase implements IUpgradea
 
         if (settings.getMode() == Settings.Mode.PROJECTION && settings.getPos() == null && settings.getMultiblock() != null) {
             var targetMultiblock = settings.getMultiblock();
-            boolean usedGenerator = false;
-            for (int i = 0; i < playerIn.getInventory().getContainerSize(); i++) {
-                ItemStack invStack = playerIn.getInventory().getItem(i);
+            ItemStack generatorStack = ItemStack.EMPTY;
+            for (ItemStack invStack : playerIn.getInventory().items) {
                 if (invStack.getItem() instanceof IEMultiblockGenerator generator) {
                     if (generator.getMultiblock() != null &&
                             generator.getMultiblock().getUniqueName().equals(targetMultiblock.getUniqueName())) {
-
-                        if (!world.isClientSide) {
-                            invStack.shrink(1);
-                        }
-                        usedGenerator = true;
+                        generatorStack = invStack;
                         break;
                     }
                 }
             }
+            boolean usedGenerator = !generatorStack.isEmpty();
             BlockPos.MutableBlockPos hit = pos.mutable();
             BlockState state = world.getBlockState(pos);
             if (!state.getMaterial().isReplaceable() && facing == Direction.UP) {
@@ -92,17 +88,19 @@ public abstract class ProjectorItemMixin extends IPItemBase implements IUpgradea
             cti_new$alignHit(hit, playerIn, size, settings.getRotation(), settings.isMirrored());
 
             if (!world.isClientSide) {
+                Map<Item, Integer> requiredItems = null;
                 if (!usedGenerator) {
-                    Map<Item, Integer> requiredItems = new HashMap<>();
+                    requiredItems = new HashMap<>();
                     MultiblockProjection projection = new MultiblockProjection(world, targetMultiblock);
                     projection.setFlip(settings.isMirrored());
                     projection.setRotation(settings.getRotation());
 
+                    Map<Item, Integer> finalRequired = requiredItems;
                     projection.processAll((layer, info) -> {
                         BlockState requiredState = info.getModifiedState(world, info.tPos.offset(hit));
                         Item item = requiredState.getBlock().asItem();
                         if (item != Items.AIR) {
-                            requiredItems.put(item, requiredItems.getOrDefault(item, 0) + 1);
+                            finalRequired.put(item, finalRequired.getOrDefault(item, 0) + 1);
                         }
                         return false;
                     });
@@ -116,9 +114,9 @@ public abstract class ProjectorItemMixin extends IPItemBase implements IUpgradea
                         }
                     }
 
-                    if (needMaterials) return;
-                    for (Map.Entry<Item, Integer> entry : requiredItems.entrySet()) {
-                        removeItemFromInventory(playerIn, entry.getKey(), entry.getValue());
+                    if (needMaterials) {
+                        cir.setReturnValue(InteractionResult.FAIL);
+                        return;
                     }
                 }
 
@@ -131,6 +129,7 @@ public abstract class ProjectorItemMixin extends IPItemBase implements IUpgradea
                 finalProjection.setFlip(settings.isMirrored());
                 finalProjection.setRotation(settings.getRotation());
 
+                boolean[] placedAny = new boolean[]{false};
                 finalProjection.processAll((layer, info) -> {
                     BlockPos realPos = info.tPos.offset(hit);
                     BlockState tstate0 = info.getModifiedState(world, realPos);
@@ -139,14 +138,25 @@ public abstract class ProjectorItemMixin extends IPItemBase implements IUpgradea
                     if (!MinecraftForge.EVENT_BUS.post(event)) {
                         BlockState tstate1 = event.getState();
                         if (world.setBlockAndUpdate(realPos, tstate1)) {
+                            placedAny[0] = true;
                             ProjectorEvent.PlaceBlockPost postEvent = new ProjectorEvent.PlaceBlockPost(info.multiblock, info.templateWorld, event.getTemplatePos(), world, realPos, tstate1, settings.getRotation());
                             MinecraftForge.EVENT_BUS.post(postEvent);
                         }
                     }
                     return false;
                 });
+
+                if (placedAny[0]) {
+                    if (usedGenerator) {
+                        generatorStack.shrink(1);
+                    } else if (requiredItems != null) {
+                        for (Map.Entry<Item, Integer> entry : requiredItems.entrySet()) {
+                            removeItemFromInventory(playerIn, entry.getKey(), entry.getValue());
+                        }
+                    }
+                }
             }
-            cir.setReturnValue(InteractionResult.CONSUME);
+            cir.setReturnValue(InteractionResult.sidedSuccess(world.isClientSide));
         }
     }
 
@@ -163,8 +173,7 @@ public abstract class ProjectorItemMixin extends IPItemBase implements IUpgradea
 
     @Unique
     private void removeItemFromInventory(Player player, Item item, int amount) {
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
+        for (ItemStack stack : player.getInventory().items) {
             if (!stack.isEmpty() && stack.is(item)) {
                 int toRemove = Math.min(amount, stack.getCount());
                 stack.shrink(toRemove);

@@ -37,7 +37,7 @@ public class PParticleRingS2C {
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier){
         var level = SafeClientAccess.getLevel();
-        if (level!=null){
+        if (level != null && perDeg > 0.1f && !Float.isNaN(perDeg)) {
             for (float i = 0; i < 360; i+=perDeg) {
                 var direction = new Vec3(Math.sin(Math.toRadians(i)),0,Math.cos(Math.toRadians(i))).normalize();
                 var position = pos.add(direction.scale(radius));

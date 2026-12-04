@@ -1,5 +1,6 @@
 package com.hoshino.cti.mixin;
 
+import com.hoshino.cti.client.event.ClientEventHandler;
 import com.hoshino.cti.util.EntityUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -17,8 +18,10 @@ public class AbstractClientPlayerMixin {
     @Inject(at = @At(value = "RETURN"), method = "getFieldOfViewModifier", cancellable = true)
     public void resetModifier(CallbackInfoReturnable<Float> cir) {
         Player player = (AbstractClientPlayer) (Object) this;
-        float f = 1f;
-        if (player != null && EntityUtil.isAntiStun(player)) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean antiStun = (player == mc.player) ? ClientEventHandler.localPlayerAntiStun : EntityUtil.isAntiStun(player);
+        if (antiStun) {
+            float f = 1f;
             ItemStack itemstack = player.getUseItem();
             if (player.isUsingItem()) {
                 if (itemstack.is(Items.BOW)) {
@@ -31,8 +34,9 @@ public class AbstractClientPlayerMixin {
                     }
 
                     f = 1 - f1 * 0.15F;
-                } else if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && player.isScoping()) {
+                } else if (mc.options.getCameraType().isFirstPerson() && player.isScoping()) {
                     cir.setReturnValue(0.1F);
+                    return;
                 }
             }
             cir.setReturnValue(ForgeHooksClient.getFieldOfViewModifier(player, f));

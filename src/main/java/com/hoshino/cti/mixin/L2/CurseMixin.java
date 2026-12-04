@@ -6,6 +6,7 @@ import dev.xkmc.l2complements.init.registrate.LCEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -13,13 +14,16 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 @Mixin(MagicEventHandler.class)
 public class CurseMixin {
+    @Unique
+    private static final ModifierId CTI_HEAL_HALO = new ModifierId("solidarytinker", "healhalo");
+
     @Inject(method = "onHeal",at = @At("HEAD"), cancellable = true,remap = false)
     private static void chose(LivingHealEvent event, CallbackInfo ci){
         var entity=event.getEntity();
-        var mari=new ModifierId("solidarytinker:healhalo");
         if(entity instanceof Player player){
-            boolean shouldCancel= GetModifierLevel.equipHasModifierLevel(player,mari);
+            boolean shouldCancel= GetModifierLevel.equipHasModifierLevel(player, CTI_HEAL_HALO);
             if(shouldCancel){
+                ci.cancel();
                 return;
             }
         }

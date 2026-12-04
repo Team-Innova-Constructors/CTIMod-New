@@ -1,6 +1,7 @@
 package com.hoshino.cti.Modifier.Base;
 
 import com.hoshino.cti.Modifier.capability.PressurizableToolCap;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.TooltipFlag;
@@ -35,8 +36,8 @@ public class PressurizableModifier extends Modifier implements VolatileDataModif
         } else {
             modDataNBT.putInt(BASE_VOLUME_KEY, this.getBaseVolume(modifierEntry));
         }
-        if (modDataNBT.contains(MAX_PRESSURE_KEY, 3)) {
-            modDataNBT.putFloat(MAX_PRESSURE_KEY, modDataNBT.getInt(MAX_PRESSURE_KEY) + this.getMaxPressure(modifierEntry));
+        if (modDataNBT.contains(MAX_PRESSURE_KEY, Tag.TAG_ANY_NUMERIC)) {
+            modDataNBT.putFloat(MAX_PRESSURE_KEY, modDataNBT.getFloat(MAX_PRESSURE_KEY) + this.getMaxPressure(modifierEntry));
         } else {
             modDataNBT.putFloat(MAX_PRESSURE_KEY, this.getMaxPressure(modifierEntry));
         }
@@ -63,7 +64,7 @@ public class PressurizableModifier extends Modifier implements VolatileDataModif
     public void addTooltip(IToolStackView tool, ModifierEntry modifierEntry, @Nullable Player player, List<Component> list, TooltipKey tooltipKey, TooltipFlag tooltipFlag) {
         list.add(Component.translatable("cti.tooltip.modifier.volume").append(":").append(" " + tool.getVolatileData().getInt(BASE_VOLUME_KEY) + "mL"));
         list.add(Component.translatable("cti.tooltip.modifier.air").append(":").append(" " + tool.getPersistentData().getInt(AIR_KEY) + "mL"));
-        list.add(Component.translatable("cti.tooltip.modifier.pressure").append(":").append(" " + String.format("%.1f", (float) tool.getPersistentData().getInt(AIR_KEY) / tool.getVolatileData().getInt(BASE_VOLUME_KEY)) + "/" + String.format("%.1f", tool.getVolatileData().getFloat(MAX_PRESSURE_KEY)) + "bar"));
+        list.add(Component.translatable("cti.tooltip.modifier.pressure").append(":").append(" " + String.format("%.1f", PressurizableToolCap.getPressure(tool)) + "/" + String.format("%.1f", PressurizableToolCap.getMaxPressure(tool)) + "bar"));
     }
 
     @Nullable

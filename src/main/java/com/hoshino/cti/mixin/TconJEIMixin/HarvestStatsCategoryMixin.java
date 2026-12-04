@@ -31,6 +31,10 @@ import static me.paypur.tconjei.ColorManager.TEXT_COLOR;
 @Mixin(value = HarvestStatsCategory.class, remap = false)
 public abstract class HarvestStatsCategoryMixin {
 
+    /**
+     * @author cti
+     * @reason Group traits per harvest part type
+     */
     @Overwrite
     public void draw(MaterialStatsWrapper wrapper, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX, double mouseY) {
         TConJEITraitHelper.drawMaterialHeader(wrapper, stack);
@@ -80,6 +84,10 @@ public abstract class HarvestStatsCategoryMixin {
         }
     }
 
+    /**
+     * @author cti
+     * @reason Match tooltips to grouped harvest part traits
+     */
     @Nonnull
     @Overwrite
     public List<Component> getTooltipStrings(MaterialStatsWrapper wrapper, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {

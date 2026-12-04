@@ -18,11 +18,14 @@ public class ToolUtilsMixin {
     private static void addSplendid(ToolStack tool, String id, CallbackInfoReturnable<Boolean> cir) {
         if (id.equals("tinkers_ingenuity:splendid")) {
             cir.setReturnValue(false);
+            return;
         }
-        Iterator<MaterialVariant> var2 = tool.getMaterials().getList().iterator();
-        if (var2.hasNext()) {
-            MaterialVariant material = var2.next();
-            cir.setReturnValue(material.get().getIdentifier().toString().equals(id));
+        for (MaterialVariant material : tool.getMaterials().getList()) {
+            if (material.get().getIdentifier().toString().equals(id)) {
+                cir.setReturnValue(true);
+                return;
+            }
         }
+        cir.setReturnValue(false);
     }
 }

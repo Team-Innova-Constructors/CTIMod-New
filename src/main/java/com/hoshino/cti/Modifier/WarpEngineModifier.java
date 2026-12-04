@@ -84,8 +84,12 @@ public class WarpEngineModifier extends Modifier implements GeneralInteractionMo
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event){
-        if (event.getSide()== LogicalSide.CLIENT)
-            CtiPacketHandler.sendToServer(new PStopWarpEngineC2S());
+        if (event.getSide() == LogicalSide.CLIENT) {
+            Player player = event.getEntity();
+            if (player != null && (player.getAbilities().flying || player.getMainHandItem().getItem() instanceof slimeknights.tconstruct.library.tools.item.IModifiable)) {
+                CtiPacketHandler.sendToServer(new PStopWarpEngineC2S());
+            }
+        }
     }
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event){

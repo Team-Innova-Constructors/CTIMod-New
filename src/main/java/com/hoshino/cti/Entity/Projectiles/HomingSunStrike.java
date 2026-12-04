@@ -73,8 +73,7 @@ public class HomingSunStrike extends EntitySunstrike {
                 }
             } else if (this.getStrikeTime() > 35) {
                 this.smolder();
-                if (getStrikeTime()>43&&this.getStrikeCount()>0){
-                    this.setStrikeCount(this.getStrikeCount()-1);
+                if (getStrikeTime() > 43 && this.getStrikeCount() > 0) {
                     this.setStrikeTime(34);
                     this.setPrevStrikeTime(33);
                 }

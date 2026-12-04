@@ -39,10 +39,12 @@ public class QuantumMinerAdvancdBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos blockPos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (blockEntity instanceof QuantumMinerAdvancedEntity entity && entity.getBlockState().is(CtiBlock.quantum_miner.get())) {
+            if (blockEntity instanceof QuantumMinerAdvancedEntity entity && entity.getBlockState().is(CtiBlock.quantum_miner_advanced.get())) {
                 entity.dropItem();
             }
-            blockEntity.setRemoved();
+            if (blockEntity != null) {
+                blockEntity.setRemoved();
+            }
         }
         super.onRemove(state, level, blockPos, newState, isMoving);
     }
@@ -50,7 +52,7 @@ public class QuantumMinerAdvancdBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CtiBlockEntityType.QUANTUM_MINER_ADVANCED_ENTITY.get(), QuantumMinerAdvancedEntity::tick);
+        return level.isClientSide ? null : createTickerHelper(type, CtiBlockEntityType.QUANTUM_MINER_ADVANCED_ENTITY.get(), QuantumMinerAdvancedEntity::tick);
     }
 
 }

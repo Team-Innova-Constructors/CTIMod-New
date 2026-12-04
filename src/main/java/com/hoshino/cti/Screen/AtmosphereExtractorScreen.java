@@ -18,7 +18,6 @@ import static com.hoshino.cti.util.BiomeUtil.getBiomeKey;
 
 public class AtmosphereExtractorScreen extends AbstractContainerScreen<AtmosphereExtractorMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("cti:textures/gui/machine/atmosphere_extractor_bg.png");
-    public static Font font = Minecraft.getInstance().font;
     public static final NumberFormat nf = NumberFormat.getIntegerInstance();
 
     public AtmosphereExtractorScreen(AtmosphereExtractorMenu menu, Inventory inventory, Component component) {
@@ -32,7 +31,7 @@ public class AtmosphereExtractorScreen extends AbstractContainerScreen<Atmospher
 
     @Override
     protected void renderBg(PoseStack poseStack, float v, int i, int i1) {
-        RenderSystem.setShader(GameRenderer::getPositionShader);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.setShaderTexture(0, TEXTURE);
         int x = (width - imageWidth) / 2;

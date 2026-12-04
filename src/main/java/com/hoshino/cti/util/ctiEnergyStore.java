@@ -15,7 +15,7 @@ public abstract class ctiEnergyStore extends EnergyStorage {
     @Override
     public int extractEnergy(int maxExtract, boolean simulate) {
         int extractEnergy = super.extractEnergy(maxExtract, simulate);
-        if (extractEnergy != 0) {
+        if (extractEnergy != 0 && !simulate) {
             onEnergyChange();
         }
         return extractEnergy;
@@ -24,7 +24,7 @@ public abstract class ctiEnergyStore extends EnergyStorage {
     @Override
     public int receiveEnergy(int maxReceive, boolean simulate) {
         int receiveEnergy = super.receiveEnergy(maxReceive, simulate);
-        if (receiveEnergy != 0) {
+        if (receiveEnergy != 0 && !simulate) {
             onEnergyChange();
         }
         return receiveEnergy;

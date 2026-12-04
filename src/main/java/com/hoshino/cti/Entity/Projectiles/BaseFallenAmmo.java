@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -152,11 +153,14 @@ public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier 
     @Override
     public void tick() {
         super.tick();
-        if (this.tickCount > 200) {
+        if (!this.level.isClientSide && this.tickCount > 200) {
             this.discard();
+            return;
         }
         if (this.getWaitTime() > 0) {
-            this.setWaitTime(this.getWaitTime() - 1);
+            if (!this.level.isClientSide) {
+                this.setWaitTime(this.getWaitTime() - 1);
+            }
             return;
         }
         commonTick();
@@ -165,24 +169,27 @@ public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier 
         }
         Vec3 vec3 = this.getDeltaMovement();
         if (this.level.isClientSide) return;
-        if (this.getOwner() instanceof ServerPlayer player) {
+        if (this.getOwner() instanceof ServerPlayer player && this.level instanceof ServerLevel serverLevel) {
             for (int i = 0; i < 4; ++i) {
                 double x = vec3.x;
                 double y = vec3.y;
                 double z = vec3.z;
-                player.getLevel().sendParticles(getTailParticleType(), this.getX() + x * (double) i / 4.0D, this.getY() + y * (double) i / 4.0D, this.getZ() + z * (double) i / 4.0D, 10, 0, 0, 0, 0.25);
+                serverLevel.sendParticles(getTailParticleType(), this.getX() + x * (double) i / 4.0D, this.getY() + y * (double) i / 4.0D, this.getZ() + z * (double) i / 4.0D, 10, 0, 0, 0, 0.25);
             }
-            if (this.position().distanceTo(getVec3TargetPosition())<1d && !isArrived) {
+            Vec3 targetVec = getVec3TargetPosition();
+            if (this.position().distanceTo(targetVec) < 1d && !isArrived) {
                 onArrived(player);
             }
             if (isArrived && arrivedTime < 80) {
-                var Vec3Pos = getVec3TargetPosition();
-                var pos = new BlockPos((int) Vec3Pos.x(), (int) Vec3Pos.y(), (int) Vec3Pos.z());
-                AABB aabb = new AABB(pos).inflate(100);
+                double maxR = arrivedTime + 3.0;
+                double minR = Math.max(0.0, arrivedTime - 3.0);
+                double maxRSqr = maxR * maxR;
+                double minRSqr = minR * minR;
+                AABB aabb = new AABB(targetVec, targetVec).inflate(maxR + 1.0);
                 List<Mob> mobList = this.level.getEntitiesOfClass(Mob.class, aabb, LivingEntity::isAlive);
                 for (Mob mob : mobList) {
-                    var distance = mob.position().subtract(getVec3TargetPosition()).length();
-                    if (distance < arrivedTime - 3 || distance > arrivedTime + 3) continue;
+                    double distSqr = mob.position().distanceToSqr(targetVec);
+                    if (distSqr < minRSqr || distSqr > maxRSqr) continue;
                     this.shockWaveHurt(mob, player);
                 }
             }

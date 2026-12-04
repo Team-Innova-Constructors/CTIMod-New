@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.desht.pneumaticcraft.api.PNCCapabilities;
 import me.desht.pneumaticcraft.api.pressure.PressureTier;
+import me.desht.pneumaticcraft.api.tileentity.IAirHandlerMachine;
 import me.desht.pneumaticcraft.common.capabilities.MachineAirHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -57,6 +58,7 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
     }
     public static final String KEY_AIR = "air";
     public float lastPressure = 0;
+    private int lastSyncedAir = Integer.MIN_VALUE;
     public Map<Item,RefineryRecipeCache> cacheMap = new HashMap<>();
 
 
@@ -81,6 +83,7 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
             return super.getConnectedAirHandlers(ownerTE);
         }
     };
+    private final LazyOptional<IAirHandlerMachine> airCap = LazyOptional.of(() -> this.machineAirHandler);
     public ConditionalOreRate refineryRate;
 
     @Override
@@ -154,14 +157,15 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
     protected void serverTick(Level level, BlockPos pos, BlockState state) {
         super.serverTick(level, pos, state);
         this.machineAirHandler.tick(this);
-        if (level.getGameTime()%20==0){
-            PAirHandlerSyncS2C.syncAirToClient(this);
-            List.copyOf(this.cacheMap.keySet()).forEach(item ->{
-                Optional.ofNullable(this.cacheMap.get(item)).ifPresent(refineryRecipeCache ->{
-                    if (refineryRecipeCache.timeStamp()-level.getGameTime()>100)
-                        this.cacheMap.remove(item);
-                });
-            });
+        if (level.getGameTime() % 20 == 0) {
+            int currentAir = this.machineAirHandler.getAir();
+            if (currentAir != this.lastSyncedAir) {
+                this.lastSyncedAir = currentAir;
+                PAirHandlerSyncS2C.syncAirToClient(this);
+                setChangedFast();
+            }
+            long now = level.getGameTime();
+            this.cacheMap.entrySet().removeIf(entry -> entry.getValue() == null || now - entry.getValue().timeStamp() > 100);
         }
     }
 
@@ -241,7 +245,13 @@ public class RefineryControllerBlockEntity extends HeatingStructureBlockEntity i
 
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(Capability<T> capability, @org.jetbrains.annotations.Nullable Direction facing) {
-        if (capability== PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY) return LazyOptional.of(()->this.machineAirHandler).cast();
+        if (capability == PNCCapabilities.AIR_HANDLER_MACHINE_CAPABILITY) return airCap.cast();
         return super.getCapability(capability, facing);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        airCap.invalidate();
     }
 }

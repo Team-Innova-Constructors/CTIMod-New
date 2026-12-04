@@ -60,7 +60,7 @@ public class AlloyCentrifugeBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CtiBlockEntityType.ALLOY_CENTRIFUGE.get(), AlloyCentrifugeEntity::tick);
+        return level.isClientSide ? null : createTickerHelper(type, CtiBlockEntityType.ALLOY_CENTRIFUGE.get(), AlloyCentrifugeEntity::tick);
     }
 
 }

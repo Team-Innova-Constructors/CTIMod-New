@@ -25,7 +25,7 @@ public class IonApocalypse extends EtSTBaseModifier {
         return true;
     }
 
-    public static boolean cache = true;
+    private static final ThreadLocal<Boolean> IN_AOE = ThreadLocal.withInitial(() -> false);
 
     @Override
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback) {
@@ -34,32 +34,35 @@ public class IonApocalypse extends EtSTBaseModifier {
 
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
-        if (context.getTarget().level instanceof ServerLevel serverLevel&&context.isFullyCharged()) {
-            if (cache) {
-                cache = false;
-                context.getTarget().level.getEntitiesOfClass(LivingEntity.class,new AABB(context.getTarget().blockPosition()).inflate(6),living -> living!=context.getAttacker()&&living.distanceTo(context.getTarget())<=4).forEach(living -> {
-                    ToolAttackContext attackContext = new ToolAttackContext(context.getAttacker(),context.getPlayerAttacker(),context.getHand(),context.getSlotType(),living,living,context.isCritical(),context.getCooldown(),true);
-                    tool.getModifierList().forEach(modifierEntry -> {
-                        MeleeHitModifierHook hook = modifierEntry.getHook(ModifierHooks.MELEE_HIT);
-                        hook.afterMeleeHit(tool, modifier, attackContext, 0);
-                        hook.beforeMeleeHit(tool, modifier, attackContext, damage, 0, 0);
-                        living.invulnerableTime=0;
-                        living.hurt(DamageSource.mobAttack(context.getAttacker()),0.1f*damage);
-                        living.invulnerableTime=0;
-                        hook.afterMeleeHit(tool, modifier, attackContext, damage);
+        if (context.getTarget().level instanceof ServerLevel serverLevel && context.isFullyCharged()) {
+            if (!IN_AOE.get()) {
+                IN_AOE.set(true);
+                try {
+                    context.getTarget().level.getEntitiesOfClass(LivingEntity.class, new AABB(context.getTarget().blockPosition()).inflate(6), living -> living != context.getAttacker() && living.distanceTo(context.getTarget()) <= 4).forEach(living -> {
+                        ToolAttackContext attackContext = new ToolAttackContext(context.getAttacker(), context.getPlayerAttacker(), context.getHand(), context.getSlotType(), living, living, context.isCritical(), context.getCooldown(), true);
+                        tool.getModifierList().forEach(modifierEntry -> {
+                            MeleeHitModifierHook hook = modifierEntry.getHook(ModifierHooks.MELEE_HIT);
+                            hook.afterMeleeHit(tool, modifier, attackContext, 0);
+                            hook.beforeMeleeHit(tool, modifier, attackContext, damage, 0, 0);
+                            living.invulnerableTime = 0;
+                            living.hurt(DamageSource.mobAttack(context.getAttacker()), 0.1f * damage);
+                            living.invulnerableTime = 0;
+                            hook.afterMeleeHit(tool, modifier, attackContext, damage);
+                        });
                     });
-                });
-                serverLevel.sendParticles(CtiParticleType.ION.get(),
-                        context.getTarget().getX(),
-                        context.getTarget().getY()+context.getTarget().getBbHeight()/2,
-                        context.getTarget().getZ(),
-                        30, 0,0,0,0.75d);
-                serverLevel.sendParticles(CtiParticleType.IONIC_EXPLOSION.get(),
-                        context.getTarget().getX(),
-                        context.getTarget().getY()+context.getTarget().getBbHeight()/2,
-                        context.getTarget().getZ(),
-                        1, 0,0,0,0);
-                cache = true;
+                    serverLevel.sendParticles(CtiParticleType.ION.get(),
+                            context.getTarget().getX(),
+                            context.getTarget().getY() + context.getTarget().getBbHeight() / 2,
+                            context.getTarget().getZ(),
+                            30, 0, 0, 0, 0.75d);
+                    serverLevel.sendParticles(CtiParticleType.IONIC_EXPLOSION.get(),
+                            context.getTarget().getX(),
+                            context.getTarget().getY() + context.getTarget().getBbHeight() / 2,
+                            context.getTarget().getZ(),
+                            1, 0, 0, 0, 0);
+                } finally {
+                    IN_AOE.remove();
+                }
             }
         }
     }

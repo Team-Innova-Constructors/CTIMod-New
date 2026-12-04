@@ -25,10 +25,14 @@ public interface LeftClickModifierHook {
     static void handleLeftClick(ItemStack stack,Player player,EquipmentSlot slot){
         Level level = player.level;
         IToolStackView tool = ToolStack.from(stack);
+        boolean hasLeftClickHook = false;
         for (ModifierEntry entry:tool.getModifierList()){
-            entry.getHook(CtiModifierHook.LEFT_CLICK).onLeftClickEmpty(tool,entry,player,level,slot);
+            if (entry.getModifier().getHooks().hasHook(CtiModifierHook.LEFT_CLICK)) {
+                hasLeftClickHook = true;
+                entry.getHook(CtiModifierHook.LEFT_CLICK).onLeftClickEmpty(tool,entry,player,level,slot);
+            }
         }
-        if (level.isClientSide){
+        if (level.isClientSide && hasLeftClickHook){
             CtiPacketHandler.INSTANCE.sendToServer(new PLeftClickEmptyC2S());
         }
     }

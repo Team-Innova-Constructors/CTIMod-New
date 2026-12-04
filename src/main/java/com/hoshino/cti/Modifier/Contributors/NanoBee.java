@@ -29,25 +29,22 @@ public class NanoBee extends NoLevelsModifier implements InventoryTickModifierHo
 
     @Override
     public void onInventoryTick(IToolStackView iToolStackView, ModifierEntry modifierEntry, Level level, LivingEntity livingEntity, int i, boolean b, boolean b1, ItemStack itemStack) {
-        if (livingEntity instanceof ServerPlayer serverPlayer) {
-            if(b1){
-                this.drawParticle(serverPlayer.position(), serverPlayer.getLevel(), 5);
-                if (serverPlayer.tickCount % 20 != 0) return;
-                var area = new AABB(serverPlayer.getOnPos()).inflate(5);
-                var livingList = serverPlayer.level.getEntitiesOfClass(LivingEntity.class, area, lv -> {
-                    if (lv instanceof TamableAnimal animal && animal.isTame()) {
-                        return false;
-                    }
-                    return lv.isAlive() && !(lv instanceof Villager) && lv != serverPlayer;
-                });
-                for (LivingEntity living : livingList) {
-                    var source = DamageSource.indirectMagic(serverPlayer,serverPlayer);
-                    living.invulnerableTime = 0;
-                    living.hurt(source, living.getMaxHealth() * 0.1f);
-                    boolean hasCurse=living.hasEffect(LCEffects.CURSE.get());
-                    if(hasCurse)return;
-                    living.addEffect(new MobEffectInstance(LCEffects.CURSE.get(),0,1000,false,false));
+        if (livingEntity instanceof ServerPlayer serverPlayer && b1) {
+            if (serverPlayer.tickCount % 20 != 0) return;
+            this.drawParticle(serverPlayer.position(), serverPlayer.getLevel(), 5);
+            var area = new AABB(serverPlayer.getOnPos()).inflate(5);
+            var livingList = serverPlayer.level.getEntitiesOfClass(LivingEntity.class, area, lv -> {
+                if (lv instanceof TamableAnimal animal && animal.isTame()) {
+                    return false;
                 }
+                return lv.isAlive() && !(lv instanceof Villager) && lv != serverPlayer;
+            });
+            for (LivingEntity living : livingList) {
+                var source = DamageSource.indirectMagic(serverPlayer, serverPlayer);
+                living.invulnerableTime = 0;
+                living.hurt(source, living.getMaxHealth() * 0.1f);
+                if (living.hasEffect(LCEffects.CURSE.get())) continue;
+                living.addEffect(new MobEffectInstance(LCEffects.CURSE.get(), 1000, 0, false, false));
             }
         }
     }

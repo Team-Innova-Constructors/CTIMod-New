@@ -12,6 +12,11 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import static com.hoshino.cti.util.EntityUtil.inflictBurnt;
 
 public class CriticalBoostBurnt extends BasicBurntModifier {
+    // EtSTBaseModifier#failedMeleeHit 默认转调 postMeleeHit，攻击失败时不应触发命中后效果
+    @Override
+    public void failedMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageAttempted) {
+    }
+
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
         if (!context.isCritical() || !(context.getAttacker() instanceof Player player) || !(context.getTarget() instanceof LivingEntity target)) return;

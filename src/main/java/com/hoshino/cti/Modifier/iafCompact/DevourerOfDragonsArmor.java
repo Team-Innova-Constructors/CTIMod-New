@@ -50,7 +50,7 @@ public class DevourerOfDragonsArmor extends EtSTBaseModifier implements Attribut
     @Override
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
-        builder.addHook(this, ModifierHooks.ATTRIBUTES,ModifierHooks.MODIFY_HURT);
+        builder.addHook(this, ModifierHooks.ATTRIBUTES);
     }
 
     @Override

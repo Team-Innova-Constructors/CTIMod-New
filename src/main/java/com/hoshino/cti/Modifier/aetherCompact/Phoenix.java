@@ -53,7 +53,6 @@ public class Phoenix extends BasicBurntModifier implements ModifyDamageModifierH
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
         builder.addModule(new BlockDamageSourceModule(DamageSourcePredicate.FIRE, ModifierCondition.ANY_TOOL));
-        builder.addHook(this, ModifierHooks.MODIFY_HURT);
     }
 
     @Override

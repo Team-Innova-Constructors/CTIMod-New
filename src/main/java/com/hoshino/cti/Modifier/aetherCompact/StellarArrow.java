@@ -6,12 +6,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
-import slimeknights.tconstruct.library.modifiers.hook.build.ToolStatsModifierHook;
-import slimeknights.tconstruct.library.modifiers.hook.ranged.BowAmmoModifierHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
@@ -47,10 +45,21 @@ public class StellarArrow extends EtSTBaseModifier {
         return true;
     }
 
+    /**
+     * 有神能晶充能时射击不消耗箭：返回标准弹药的足量副本，一次即可凑满多重射击所需。
+     * 此前返回背包里的那组箭本身却不扣除，那组箭少于多重射击所需时，匠魂的补箭循环会反复拿到同一组箭，服务端死循环。
+     * 无充能时返回空，交给匠魂按标准弹药正常扣除(此前无论射出几支都只扣 1 支)。
+     */
+    @Override
+    public ItemStack modifierFindAmmo(IToolStackView tool, ModifierEntry modifiers, LivingEntity livingEntity, ItemStack standardAmmo, Predicate<ItemStack> predicate) {
+        if (!standardAmmo.isEmpty() && AmbrosiumPowered.getCharge(tool) > 0) {
+            return ItemHandlerHelper.copyStackWithSize(standardAmmo, 64);
+        }
+        return ItemStack.EMPTY;
+    }
+
     @Override
     public void shrinkAmmo(IToolStackView tool, ModifierEntry modifier, LivingEntity shooter, ItemStack ammo, int needed) {
-        if (tool.getPersistentData().getInt(AmbrosiumPowered.KEY_AMBROSIUM_POWER)<=0){
-            ammo.shrink(1);
-        }
+        // 只在有充能时提供弹药，且提供的是副本，无需扣除
     }
 }

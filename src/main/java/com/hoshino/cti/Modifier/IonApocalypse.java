@@ -41,13 +41,14 @@ public class IonApocalypse extends EtSTBaseModifier {
                     context.getTarget().level.getEntitiesOfClass(LivingEntity.class, new AABB(context.getTarget().blockPosition()).inflate(6), living -> living != context.getAttacker() && living.distanceTo(context.getTarget()) <= 4).forEach(living -> {
                         ToolAttackContext attackContext = new ToolAttackContext(context.getAttacker(), context.getPlayerAttacker(), context.getHand(), context.getSlotType(), living, living, context.isCritical(), context.getCooldown(), true);
                         tool.getModifierList().forEach(modifierEntry -> {
+                            // 每个词条按 before -> 伤害 -> after 的顺序结算一次，并传入该词条自己的条目
+                            // (此前传的是本词条的 modifier，其他词条拿到错误的等级与ID；且 afterMeleeHit 被多调用一次)
                             MeleeHitModifierHook hook = modifierEntry.getHook(ModifierHooks.MELEE_HIT);
-                            hook.afterMeleeHit(tool, modifier, attackContext, 0);
-                            hook.beforeMeleeHit(tool, modifier, attackContext, damage, 0, 0);
+                            hook.beforeMeleeHit(tool, modifierEntry, attackContext, damage, 0, 0);
                             living.invulnerableTime = 0;
                             living.hurt(DamageSource.mobAttack(context.getAttacker()), 0.1f * damage);
                             living.invulnerableTime = 0;
-                            hook.afterMeleeHit(tool, modifier, attackContext, damage);
+                            hook.afterMeleeHit(tool, modifierEntry, attackContext, damage);
                         });
                     });
                     serverLevel.sendParticles(CtiParticleType.ION.get(),

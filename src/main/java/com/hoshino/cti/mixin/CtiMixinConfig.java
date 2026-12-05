@@ -10,12 +10,11 @@ import java.util.Set;
 public class CtiMixinConfig implements IMixinConfigPlugin {
     @Override
     public void onLoad(String s) {
-        System.setProperty("mixin.debug.disable", "com.xiaoyue.tinkers_ingenuity.mixin.ToolAttackMixin");
     }
 
     @Override
     public String getRefMapperConfig() {
-        return "";
+        return null;
     }
 
     @Override

@@ -46,11 +46,6 @@ public class UnitedOverslime extends BasicOverslimeModifier {
         OverslimeModifier.OVERSLIME_STAT.percent(builder,0.2f*modifier.getLevel());
     }
 
-    // EtSTBaseModifier#failedMeleeHit 默认转调 postMeleeHit，攻击失败时不应触发命中后效果
-    @Override
-    public void failedMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageAttempted) {
-    }
-
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
         if (context.isFullyCharged()){

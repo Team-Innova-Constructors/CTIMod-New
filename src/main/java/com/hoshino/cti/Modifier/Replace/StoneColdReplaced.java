@@ -14,6 +14,11 @@ public class StoneColdReplaced extends EtSTBaseModifier {
         return InsatiableHandler.PRIORITY+2;
     }
 
+    // EtSTBaseModifier#failedMeleeHit 默认转调 postMeleeHit，攻击失败时不应追加伤害
+    @Override
+    public void failedMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageAttempted) {
+    }
+
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
         if (context.getTarget() instanceof LivingEntity living&&living.getHealth()>=living.getMaxHealth()*0.33f){

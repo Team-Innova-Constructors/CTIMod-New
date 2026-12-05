@@ -331,11 +331,6 @@ public class CtiBlock {
     public static final RegistryObject<Block> SOUL_FORGE_DRAIN = BLOCK.register("soul_forge_drain", () ->
             new SearedDrainBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.SOUL_SAND)) {
                 @Override
-                public @Nullable BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
-                    return new CtiDrainBlockEntity(pPos, pState);
-                }
-
-                @Override
                 public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
                     return List.of(new ItemStack(this.asItem()));
                 }
@@ -348,11 +343,6 @@ public class CtiBlock {
     public static final RegistryObject<Block> SOUL_FORGE_DUCT = BLOCK.register("soul_forge_duct", () ->
             new SearedDuctBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.SOUL_SAND)) {
                 @Override
-                public @Nullable BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
-                    return new CtiDuctBlockEntity(pPos, pState);
-                }
-
-                @Override
                 public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
                     return List.of(new ItemStack(this.asItem()));
                 }
@@ -363,7 +353,7 @@ public class CtiBlock {
                 }
             });
     public static final RegistryObject<Block> SOUL_FORGE_CHUTE = BLOCK.register("soul_forge_chute", () ->
-            new RetexturedOrientableSmelteryBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.SOUL_SAND), CtiChuteBlockEntity::new) {
+            new RetexturedOrientableSmelteryBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.SOUL_SAND), SmelteryInputOutputBlockEntity.ChuteBlockEntity::new) {
                 @Override
                 public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
                     return List.of(new ItemStack(this.asItem()));
@@ -412,10 +402,6 @@ public class CtiBlock {
     public static final RegistryObject<Block> SILICATED_DRAIN = BLOCK.register("silicated_drain",()->
             new SearedDrainBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST)){
                 @Override
-                public @Nullable BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
-                    return new CtiDrainBlockEntity(pPos, pState);
-                }
-                @Override
                 public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
                     return List.of( new ItemStack(this.asItem()));
                 }
@@ -426,10 +412,6 @@ public class CtiBlock {
             });
     public static final RegistryObject<Block> SILICATED_DUCT = BLOCK.register("silicated_duct",()->
             new SearedDuctBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST)){
-                @Override
-                public @Nullable BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
-                    return new CtiDuctBlockEntity(pPos, pState);
-                }
                 @Override
                 public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
                     return List.of( new ItemStack(this.asItem()));
@@ -473,7 +455,7 @@ public class CtiBlock {
                 }
             });
     public static final RegistryObject<Block> SILICATED_CHUTE = BLOCK.register("silicated_chute",()->
-            new RetexturedOrientableSmelteryBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST), CtiChuteBlockEntity::new){
+            new RetexturedOrientableSmelteryBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST), SmelteryInputOutputBlockEntity.ChuteBlockEntity::new){
                 @Override
                 public List<ItemStack> getDrops(BlockState p_60537_, LootContext.Builder p_60538_) {
                     return List.of( new ItemStack(this.asItem()));

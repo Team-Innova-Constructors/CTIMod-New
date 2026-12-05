@@ -89,7 +89,9 @@ public class StarFury extends EtSTBaseModifier implements LeftClickModifierHook 
                 if (living!=null) {
                     float baseDamage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
                     float damage = baseDamage;
-                    ToolAttackContext context = new ToolAttackContext(player, player, InteractionHand.MAIN_HAND, living, living, false, 1, false);
+                    // 这是为计算陨石伤害而模拟的攻击，标记为额外攻击(isExtraAttack)，
+                    // 使遵循匠魂约定的词条不在模拟计算中结算记录、消耗等副作用
+                    ToolAttackContext context = new ToolAttackContext(player, player, InteractionHand.MAIN_HAND, living, living, false, 1, true);
                     for (ModifierEntry entry : toolStack.getModifierList()) {
                         damage = entry.getHook(ModifierHooks.MELEE_DAMAGE).getMeleeDamage(toolStack, entry, context, baseDamage, damage);
                     }

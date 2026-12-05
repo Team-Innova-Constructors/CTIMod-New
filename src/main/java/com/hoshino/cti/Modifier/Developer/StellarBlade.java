@@ -135,6 +135,14 @@ public class StellarBlade extends EtSTBaseModifier {
         Entity entity = getNearestLiEnt(16f, player, player.level);
         if (entity instanceof LivingEntity target) {
             player.resetAttackStrengthTicker();
+            // 星辰伤害只计算一次：此前放在生成循环内，每颗星都重跑一遍全部 MELEE_DAMAGE 钩子，
+            // 带副作用的词条(消耗黏液/充能、瓦尔基里祝福直接伤害并召雷等)会随星数成倍触发
+            float baseAttack = tool.getStats().get(ToolStats.ATTACK_DAMAGE);
+            float damage = baseAttack;
+            ToolAttackContext starContext = new ToolAttackContext(player, player, InteractionHand.MAIN_HAND, target, target, false, 0, true);
+            for (ModifierEntry modifiers : tool.getModifierList()) {
+                damage = modifiers.getHook(ModifierHooks.MELEE_DAMAGE).getMeleeDamage(tool, modifiers, starContext, baseAttack, damage);
+            }
             int c = 0;
             while (c < EtSHrnd().nextInt(4) + 2) {
                 Level level = player.level;
@@ -153,10 +161,6 @@ public class StellarBlade extends EtSTBaseModifier {
                     fallenStars = new FallenStars(CtiEntity.star_blaze.get(), level, ls.get(0));
                 }
                 fallenStars.setOwner(player);
-                float damage = tool.getStats().get(ToolStats.ATTACK_DAMAGE);
-                for (ModifierEntry modifiers : tool.getModifierList()) {
-                    damage = modifiers.getHook(ModifierHooks.MELEE_DAMAGE).getMeleeDamage(tool, modifiers, new ToolAttackContext(player, player, InteractionHand.MAIN_HAND, target, target, false, 0, true), tool.getStats().get(ToolStats.ATTACK_DAMAGE), damage);
-                }
                 fallenStars.baseDamage = damage;
                 fallenStars.setDeltaMovement(vec3);
                 fallenStars.setPos(target.getX() + direction.x, target.getY() + target.getBbHeight() + direction.y, target.getZ() + direction.z);

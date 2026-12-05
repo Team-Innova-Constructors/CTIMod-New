@@ -67,13 +67,18 @@ public class MemoryAlloy extends EtSTBaseModifier implements SlotStackModifierHo
     @Override
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
         if (damageDealt<=10) return;
+        // 描述：不记录多段伤害
+        if (context.isExtraAttack()) return;
         if (context.getLivingTarget()==null) return;
         ModDataNBT nbt = tool.getPersistentData();
-        int memorizedDamages = nbt.getInt(KEY_MEMORIZED_DAMAGE)+1;
-        float memoryDamage = nbt.getFloat(KEY_DAMAGE_BOOST)*memorizedDamages;
-        if (memorizedDamages>=10000*modifier.getLevel()) return;
-        nbt.putFloat(KEY_DAMAGE_BOOST,Math.min(10000*modifier.getLevel(),memoryDamage+damageDealt)/memorizedDamages);
-        nbt.putInt(KEY_MEMORIZED_DAMAGE,memorizedDamages);
+        int count = nbt.getInt(KEY_MEMORIZED_DAMAGE);
+        if (count>=10000*modifier.getLevel()) return;
+        // 新平均值 = (旧平均值×旧次数 + 本次伤害) / (旧次数+1)。此前用 旧平均值×(旧次数+1) 使平均值持续虚高，
+        // 且把上限套在了累计总伤害上，总伤害超过上限后平均值反而随使用次数下降到 1；这里改为对单次记录的伤害设上限
+        float total = nbt.getFloat(KEY_DAMAGE_BOOST)*count;
+        float recorded = Math.min(10000f*modifier.getLevel(), damageDealt);
+        nbt.putFloat(KEY_DAMAGE_BOOST,(total+recorded)/(count+1));
+        nbt.putInt(KEY_MEMORIZED_DAMAGE,count+1);
     }
 
     @Override

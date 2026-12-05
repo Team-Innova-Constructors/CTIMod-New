@@ -51,7 +51,8 @@ public class Industrial extends EtSTBaseModifier implements VolatileDataModifier
 
     @Override
     public int onDamageTool(IToolStackView tool, ModifierEntry modifier, int amount, @Nullable LivingEntity holder) {
-        if (RANDOM.nextFloat() > Math.min(0.8, modifier.getLevel() * 0.08)) return 0;
+        // 描述为每级 8%(最大 80%) 概率不消耗耐久；此前比较方向写反，1 级反而有 92% 概率免耗
+        if (RANDOM.nextFloat() < Math.min(0.8, modifier.getLevel() * 0.08)) return 0;
         return amount;
     }
 

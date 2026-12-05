@@ -77,7 +77,8 @@ public class IndustrialArmor extends EtSTBaseModifier implements VolatileDataMod
 
     @Override
     public int onDamageTool(IToolStackView tool, ModifierEntry modifier, int amount, @Nullable LivingEntity holder) {
-        if (RANDOM.nextFloat()>Math.min(0.8,modifier.getLevel()*0.05)) return 0;
+        // 描述为每级 8%(最大 80%) 概率不消耗耐久；此前比较方向写反且系数为 0.05，1 级反而有 95% 概率免耗
+        if (RANDOM.nextFloat()<Math.min(0.8,modifier.getLevel()*0.08)) return 0;
         if (amount>2) amount=2;
         return amount;
     }

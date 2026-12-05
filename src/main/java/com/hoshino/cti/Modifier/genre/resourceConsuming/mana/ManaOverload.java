@@ -81,7 +81,9 @@ public class ManaOverload extends BasicInsatiableModifier implements ModifyBurst
         });
         int insatiableLv = atomicLv.get();
         if (insatiableLv>0&&attacker instanceof Player player&&player.level instanceof ServerLevel serverLevel){
-            if (ManaItemHandlerImpl.INSTANCE.requestManaExactForTool(((ToolStack)tool).createStack(),player, (int) Math.floor(insatiableLv*0.1f),true)){
+            // 描述为每 10 伤害消耗 1 魔力，向上取整：此前向下取整，贪婪低于 10 时消耗为 0 而 requestManaExact(0) 恒为 true
+            int manaCost = Math.max(1, (int) Math.ceil(insatiableLv*0.1f));
+            if (ManaItemHandlerImpl.INSTANCE.requestManaExactForTool(((ToolStack)tool).createStack(),player, manaCost,true)){
                 serverLevel.sendParticles(CtiParticleType.MANA_STRIKE.get(),living.getX(),living.getY()+0.5*living.getBbHeight(),living.getZ(),1,0,0,0,0);
                 living.invulnerableTime = 0;
                 living.hurt(new EntityDamageSource("cti_mana",player).bypassArmor(), (float) insatiableLv);

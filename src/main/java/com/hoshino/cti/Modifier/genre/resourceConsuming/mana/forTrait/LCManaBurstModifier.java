@@ -150,8 +150,10 @@ public class LCManaBurstModifier extends Modifier implements LeftClickModifierHo
         burst.setMana((int) (burst.getMana()*power));
         var burstExtra = (IManaBurstExtra) burst;
         burstExtra.addDamageModifier(power-1);
-        burstExtra.cti$setPerConsumption((int) (burstExtra.cti$getPerConsumption()/efficiency));
-        burstExtra.cti$setPerBlockConsumption((int) (burstExtra.cti$getPerConsumption()/efficiency));
+        // 每方块消耗须基于自身计算(此前误用已除过效率的每实体消耗，覆盖掉了各词条对每方块消耗的加减)；
+        // 精灵爆发等词条会把消耗减成负数，命中时 setMana(mana - cost) 反而回魔，这里统一钳制为非负
+        burstExtra.cti$setPerConsumption(Math.max(0, (int) (burstExtra.cti$getPerConsumption()/efficiency)));
+        burstExtra.cti$setPerBlockConsumption(Math.max(0, (int) (burstExtra.cti$getPerBlockConsumption()/efficiency)));
     }
 
     @Override

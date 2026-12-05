@@ -41,7 +41,10 @@ public class Infinity extends Modifier implements ToolStatsModifierHook, MeleeDa
         var attacker = toolAttackContext.getAttacker();
         var level = modifierEntry.getLevel();
         if (livingTarget instanceof Mob mob && attacker instanceof Player) {
-            mob.invulnerableTime = 0;
+            // 只在蓄满力的真实攻击中清除无敌帧：未蓄力连点、额外攻击以及星怒等模拟伤害计算都不应改动目标状态
+            if (toolAttackContext.isFullyCharged() && !toolAttackContext.isExtraAttack()) {
+                mob.invulnerableTime = 0;
+            }
             if(level<=2){
                 return damage + 131072 * modifierEntry.getLevel();
             }

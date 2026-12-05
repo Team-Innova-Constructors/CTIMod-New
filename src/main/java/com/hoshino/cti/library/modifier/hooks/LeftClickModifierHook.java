@@ -23,8 +23,14 @@ public interface LeftClickModifierHook {
     default void onLeftClickEntity(IToolStackView tool, ModifierEntry entry, Player player, Level level , EquipmentSlot equipmentSlot, Entity target){}
 
     static void handleLeftClick(ItemStack stack,Player player,EquipmentSlot slot){
+        if (player == null || player.isSpectator()) {
+            return;
+        }
         Level level = player.level;
         IToolStackView tool = ToolStack.from(stack);
+        if (tool.isBroken()) {
+            return;
+        }
         boolean hasLeftClickHook = false;
         for (ModifierEntry entry:tool.getModifierList()){
             if (entry.getModifier().getHooks().hasHook(CtiModifierHook.LEFT_CLICK)) {
@@ -37,15 +43,27 @@ public interface LeftClickModifierHook {
         }
     }
     static void handleLeftClickBlock(ItemStack stack,Player player,EquipmentSlot slot,BlockState state,BlockPos pos){
+        if (player == null || player.isSpectator()) {
+            return;
+        }
         Level level = player.level;
         IToolStackView tool = ToolStack.from(stack);
+        if (tool.isBroken()) {
+            return;
+        }
         for (ModifierEntry entry:tool.getModifierList()){
             entry.getHook(CtiModifierHook.LEFT_CLICK).onLeftClickBlock(tool,entry,player,level,slot,state,pos);
         }
     }
     static void handleLeftClickEntity(ItemStack stack,Player player,EquipmentSlot slot,Entity target){
+        if (player == null || player.isSpectator()) {
+            return;
+        }
         Level level = player.level;
         IToolStackView tool = ToolStack.from(stack);
+        if (tool.isBroken()) {
+            return;
+        }
         for (ModifierEntry entry:tool.getModifierList()){
             entry.getHook(CtiModifierHook.LEFT_CLICK).onLeftClickEntity(tool,entry,player,level,slot,target);
         }

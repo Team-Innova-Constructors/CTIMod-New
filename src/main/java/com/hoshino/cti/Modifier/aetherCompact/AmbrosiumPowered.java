@@ -84,8 +84,8 @@ public class AmbrosiumPowered extends Modifier implements SlotStackModifierHook,
         int newPower = Math.max(power + amount, 0);
         toolStackView.getPersistentData().putInt(KEY_AMBROSIUM_POWER,newPower);
         // 仅在充能跨越 0（属性加成生效/失效）时重建属性；此前充能为 0 时每次攻击/受击都会触发一次完整重建
-        if ((power > 0) != (newPower > 0))
-            ((ToolStack)toolStackView).rebuildStats();
+        if ((power > 0) != (newPower > 0) && toolStackView instanceof ToolStack toolStack)
+            toolStack.rebuildStats();
         return amount;
     }
     public static int chargeTool(IToolStackView toolStackView){
@@ -118,8 +118,9 @@ public class AmbrosiumPowered extends Modifier implements SlotStackModifierHook,
 
     @Override
     public int onDamageTool(IToolStackView iToolStackView, ModifierEntry modifierEntry, int i, @Nullable LivingEntity livingEntity) {
-        if (iToolStackView.getPersistentData().getInt(KEY_AMBROSIUM_POWER)>0){
-            iToolStackView.getPersistentData().putInt(KEY_AMBROSIUM_POWER,iToolStackView.getPersistentData().getInt(KEY_AMBROSIUM_POWER)-1);
+        if (getCharge(iToolStackView)>0){
+            // 经 chargeTool 扣减：充能耗尽时需要重建属性以撤掉攻防加成，直接改 NBT 会让加成一直残留
+            chargeTool(iToolStackView,-1);
             return 0;
         }
         return i;

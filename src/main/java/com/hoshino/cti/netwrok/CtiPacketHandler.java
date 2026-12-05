@@ -13,12 +13,21 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 
 public class CtiPacketHandler {
-    private static final String PROTOCOL_VERSION = "1";
+    /**
+     * 网络协议版本：新增/删除包、调整注册顺序或修改任一包的编解码字段时必须递增，
+     * 握手阶段会据此拒绝版本不一致的客户端，避免连入后收到未知包 id 或按错误字段顺序解码而报错断线。
+     * 2：新增 PHealthSyncS2C，PMachineEnergySync 结构变更。
+     */
+    private static final String PROTOCOL_VERSION = "2";
     public static SimpleChannel INSTANCE;
     static int id = 0;
 
     public static void init() {
-        INSTANCE = NetworkRegistry.ChannelBuilder.named(new ResourceLocation(Cti.MOD_ID, "cti_message")).networkProtocolVersion(() -> "1").clientAcceptedVersions(s -> true).serverAcceptedVersions(s -> true).simpleChannel();
+        INSTANCE = NetworkRegistry.ChannelBuilder.named(new ResourceLocation(Cti.MOD_ID, "cti_message"))
+                .networkProtocolVersion(() -> PROTOCOL_VERSION)
+                .clientAcceptedVersions(PROTOCOL_VERSION::equals)
+                .serverAcceptedVersions(PROTOCOL_VERSION::equals)
+                .simpleChannel();
         INSTANCE.messageBuilder(PIonizeValueSync.class, id++, NetworkDirection.PLAY_TO_CLIENT).decoder(PIonizeValueSync::new).encoder(PIonizeValueSync::toByte).consumerMainThread(PIonizeValueSync::handle).add();
         INSTANCE.messageBuilder(PScorchValueSync.class, id++, NetworkDirection.PLAY_TO_CLIENT).decoder(PScorchValueSync::new).encoder(PScorchValueSync::toByte).consumerMainThread(PScorchValueSync::handle).add();
         INSTANCE.messageBuilder(PFrozenValueSync.class, id++, NetworkDirection.PLAY_TO_CLIENT).decoder(PFrozenValueSync::new).encoder(PFrozenValueSync::toByte).consumerMainThread(PFrozenValueSync::handle).add();

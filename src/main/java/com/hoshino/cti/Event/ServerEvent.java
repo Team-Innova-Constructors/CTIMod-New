@@ -1,6 +1,7 @@
 package com.hoshino.cti.Event;
 
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.Entity.DisposibleFakePlayer;
 import com.hoshino.cti.Entity.Projectiles.MeteorEntity;
 import com.hoshino.cti.Event.ModEvents.MeteorSpawnEvent;
 import com.hoshino.cti.Modifier.StarDragonHit;
@@ -10,6 +11,7 @@ import com.hoshino.cti.content.entityTicker.tickers.ReflectTicker;
 import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
 import com.hoshino.cti.library.modifier.OxygenS;
 import com.hoshino.cti.mixin.EntityAccessor;
+import com.hoshino.cti.register.CtiEntityTickers;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.CurseUtil;
 import com.hoshino.cti.util.DimensionConstants;
@@ -18,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +38,7 @@ import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -135,11 +139,28 @@ public class ServerEvent {
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID uuid = event.getEntity().getUUID();
+        // 登出事件早于 PlayerList 存盘：跃迁是无限时长的 ticker，在此先正常结束它，
+        // 让 onTickerEnd 复位无重力与飞行权限后再存盘，避免重登后继续穿墙跃迁或残留 NoGravity。
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            var tickers = EntityTickerManager.getInstance(serverPlayer);
+            if (tickers.hasTicker(CtiEntityTickers.WARP_ENGINE.get())) {
+                tickers.removeTicker(CtiEntityTickers.WARP_ENGINE.get());
+                serverPlayer.setDeltaMovement(Vec3.ZERO);
+            }
+        }
         OxygenS.OXYGEN_TICK_MAP.remove(uuid);
         StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
         EnvironmentalHandler.clearSyncCache(uuid);
         L2LivingEvents.clearCurseSyncCache(uuid);
         CurseUtil.clearRingSyncCache(uuid);
+        ToolEvents.clearLeftClickCooldown(uuid);
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel serverLevel) {
+            DisposibleFakePlayer.onLevelUnload(serverLevel);
+        }
     }
 
     @SubscribeEvent

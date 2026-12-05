@@ -217,20 +217,51 @@ public class EntityTickerManager {
 
     public static void saveCommon(Entity entity) {
         if (entity == null) return;
-        ConcurrentHashMap<EntityTicker, EntityTickerInstance> instances = TICKER_MAP.get(entity.getUUID());
-        if (instances != null && !instances.isEmpty()) {
-            CompoundTag nbt = new CompoundTag();
-            instances.values().forEach(instance -> instance.writeToNbt(nbt));
-            if (!nbt.isEmpty()) {
-                entity.getPersistentData().put("cti_tickers", nbt);
-            }
+        CompoundTag nbt = serializeCommon(entity.getUUID());
+        if (nbt != null) {
+            entity.getPersistentData().put("cti_tickers", nbt);
         }
     }
 
     public static void savePlayerSpecific(Entity entity) {
         if (entity == null) return;
-        var map = PLAYER_SPECIFIC_TICKER_MAP.get(entity.getUUID());
-        if (map == null || map.isEmpty()) return;
+        CompoundTag outerNbt = serializePlayerSpecific(entity.getUUID());
+        if (outerNbt != null) {
+            entity.getPersistentData().put("cti_player_tickers", outerNbt);
+        }
+    }
+
+    /**
+     * 把内存中的 ticker 写进实体存档 NBT 里的 ForgeData 副本，由 EntityMixin 在 saveWithoutId 返回前调用。
+     * <p>
+     * 原先只在 EntityLeaveLevelEvent 时写回，但玩家下线时 PlayerList 先存盘再移除玩家、区块卸载时先序列化实体再卸载，
+     * 离开事件都晚于写盘，导致 ticker 随下线/区块卸载丢失；自动存档也从不写 ticker。
+     * 这里挂在序列化本身上，覆盖玩家存盘、自动存档、区块卸载以及跨维度复制实体(restoreFrom)等所有路径。
+     * 只写入输出的 NBT，不改动实体自身的 persistentData，避免触发 tick() 中的懒加载重读。
+     */
+    public static void writeToSaveTag(Entity entity, CompoundTag saveTag) {
+        if (entity == null || saveTag == null || entity.level.isClientSide || entity instanceof FakePlayer) return;
+        UUID uuid = entity.getUUID();
+        CompoundTag common = serializeCommon(uuid);
+        CompoundTag specific = serializePlayerSpecific(uuid);
+        if (common == null && specific == null) return;
+        CompoundTag forgeData = saveTag.getCompound("ForgeData");
+        if (common != null) forgeData.put("cti_tickers", common);
+        if (specific != null) forgeData.put("cti_player_tickers", specific);
+        saveTag.put("ForgeData", forgeData);
+    }
+
+    private static @Nullable CompoundTag serializeCommon(UUID uuid) {
+        ConcurrentHashMap<EntityTicker, EntityTickerInstance> instances = TICKER_MAP.get(uuid);
+        if (instances == null || instances.isEmpty()) return null;
+        CompoundTag nbt = new CompoundTag();
+        instances.values().forEach(instance -> instance.writeToNbt(nbt));
+        return nbt.isEmpty() ? null : nbt;
+    }
+
+    private static @Nullable CompoundTag serializePlayerSpecific(UUID uuid) {
+        var map = PLAYER_SPECIFIC_TICKER_MAP.get(uuid);
+        if (map == null || map.isEmpty()) return null;
         CompoundTag outerNbt = new CompoundTag();
         map.forEach((playerId, instances) -> {
             if (instances != null && !instances.isEmpty()) {
@@ -241,9 +272,7 @@ public class EntityTickerManager {
                 }
             }
         });
-        if (!outerNbt.isEmpty()) {
-            entity.getPersistentData().put("cti_player_tickers", outerNbt);
-        }
+        return outerNbt.isEmpty() ? null : outerNbt;
     }
 
     public static class EntityTickerManagerInstance {

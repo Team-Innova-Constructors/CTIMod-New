@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import static mezz.jei.library.ingredients.IngredientInfoRecipe.recipeWidth;
 
 public class QuantumMinerRecipeCategory implements IRecipeCategory<QuantumMinerRecipe> {
     public static final ResourceLocation UID = new ResourceLocation(Cti.MOD_ID,
@@ -28,6 +27,9 @@ public class QuantumMinerRecipeCategory implements IRecipeCategory<QuantumMinerR
 
     public static final ResourceLocation TEXTURE = new ResourceLocation(Cti.MOD_ID,
             "textures/gui/machine/quantum_miner_bg.png");
+
+    /** 文本排版基准宽度，取值同 JEI 内部 IngredientInfoRecipe.recipeWidth，避免编译期依赖 JEI 非 API 类 */
+    private static final int recipeWidth = 160;
 
 
     private final IDrawable background;

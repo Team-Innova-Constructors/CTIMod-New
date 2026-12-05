@@ -222,7 +222,8 @@ dependencies {
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    implementation fileTree(dir: 'lib', includes: ['*.jar'], excludes: ['appliedenergistics2-forge-12.9.9.jar', 'tconjei-1.19.2-1.4.2.jar'])
+    // JEI 与 Curios 统一走下方 fg.deobf 引入的单一版本，排除 lib 中未重映射的同名 jar，避免类路径上出现多份重复类
+    implementation fileTree(dir: 'lib', includes: ['*.jar'], excludes: ['appliedenergistics2-forge-12.9.9.jar', 'tconjei-1.19.2-1.4.2.jar', 'jei-1.19.2-forge-11.6.0.1024.jar', 'curios-forge-1.19.2-5.1.6.3.jar'])
     // AE2 必须走 fg.deobf 引入(SRG->官方名重映射), 否则继承其含原版覆写方法的类(如 AEBaseScreen.renderBg)会因混淆名而无法编译
     implementation fg.deobf("curse.maven:applied-energistics-2-223794:5014801")
     implementation fg.deobf('curse.maven:framework-549225:3873800')
@@ -232,16 +233,11 @@ dependencies {
     implementation fg.deobf('curse.maven:the-twilight-forest-227639:4389567')
     implementation fg.deobf('curse.maven:mmmmmmmmmmmm-225738:4410143')
     implementation fg.deobf("curse.maven:geckolib-388172:4407241")
-    compileOnly fg.deobf("mezz.jei:jei-1.19-common-api:11.0.0.211")
-    compileOnly fg.deobf("mezz.jei:jei-1.19-forge-api:11.0.0.211")
     implementation fg.deobf("slimeknights.tconstruct:TConstruct:1.19.2-${tcon_version}")
     implementation fg.deobf("slimeknights.mantle:Mantle:1.19.2-${mantle_version}")
+    // Curios 1.19.2-5.1.6.4（含 API）
     implementation fg.deobf("curse.maven:curios-309927:5843737")
-    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:1.19.2-5.1.1.0")
-    compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:1.19.2-5.1.1.0:api")
     implementation fg.deobf("curse.maven:jade-324717:4914105")
-
-    runtimeOnly fg.deobf("mezz.jei:jei-1.19-forge:11.0.0.211")
 
     implementation fg.deobf("curse.maven:custom-machinery-457017:5822339")
     implementation fg.deobf("curse.maven:custom-machinery-mekanism-721079:5500274")
@@ -252,6 +248,7 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     // compile against the JEI API but do not include it at runtime
+    compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"))
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))
     // at runtime, use the full JEI jar for Forge
     runtimeOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}"))
@@ -265,9 +262,6 @@ dependencies {
         implementation fg.deobf("blank:tconjei-1.19.2:1.4.2")
     }
     implementation fg.deobf("curse.maven:modular-routers-250294:4695682")
-
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-
 }
 
 tasks.named('processResources', ProcessResources).configure {

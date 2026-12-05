@@ -21,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import static mezz.jei.library.ingredients.IngredientInfoRecipe.recipeWidth;
 
 public class ReactiveFlowerRecipeCategory implements IRecipeCategory<ReactiveFlowerRecipe> {
     public static final ResourceLocation UID = new ResourceLocation(Cti.MOD_ID,

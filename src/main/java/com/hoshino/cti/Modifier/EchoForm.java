@@ -2,6 +2,7 @@ package com.hoshino.cti.Modifier;
 
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import com.hoshino.cti.content.entityTicker.tickers.EchoFormTicker;
 import com.hoshino.cti.library.modifier.CtiModifierHook;
 import com.hoshino.cti.library.modifier.hooks.LeftClickModifierHook;
 import com.hoshino.cti.register.CtiEntityTickers;
@@ -28,7 +29,8 @@ public class EchoForm extends NoLevelsModifier implements LeftClickModifierHook,
 
     @Override
     public void onLeftClickEmpty(IToolStackView tool, ModifierEntry entry, Player player, Level level, EquipmentSlot equipmentSlot) {
-        if (!level.isClientSide&&player.getAttackStrengthScale(0)>0.8){
+        // 回响回放触发的左键不再生成新的回响，否则会无限自我续期
+        if (!level.isClientSide&&!EchoFormTicker.isReplaying()&&player.getAttackStrengthScale(0)>0.8){
             var manager = EntityTickerManager.getInstance(player);
             if (!manager.hasTicker(CtiEntityTickers.ECHO_FORM.get())){
                 manager.addTickerSimple(new EntityTickerInstance(CtiEntityTickers.ECHO_FORM.get(),player.attackStrengthTicker, (int) (CommonUtil.getPlayerAttackDelay(player) *0.33f)));

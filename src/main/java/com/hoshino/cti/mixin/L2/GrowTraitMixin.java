@@ -9,6 +9,9 @@ import dev.xkmc.l2hostility.content.item.wand.TraitAdderWand;
 import dev.xkmc.l2hostility.content.traits.base.MobTrait;
 import dev.xkmc.l2hostility.content.traits.highlevel.GrowthTrait;
 import net.minecraft.ChatFormatting;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
@@ -51,9 +54,19 @@ public abstract class GrowTraitMixin extends MobTrait {
             MobTraitCap cap = MobTraitCap.HOLDER.get(slime);
             int iterationCount = slime.getPersistentData().getInt("cti:iteration");
             if (iterationCount > 2) {
-                MobTrait trait = this;
-                cap.traits.remove(trait);
-                cap.syncToClient(slime);
+                // 本方法运行在 MobTraitCap.tick 对 traits(LinkedHashMap) 的 forEach 中，
+                // 此处直接 remove 会在遍历结束时抛 ConcurrentModificationException 导致服务端崩溃；
+                // L2 自带的 removeTrait 在遍历期间只会把等级置 0 且不同步，因此推迟到本 tick 结束后再移除并同步。
+                if (slime.level instanceof ServerLevel serverLevel && cap.hasTrait(this)) {
+                    MobTrait trait = this;
+                    MinecraftServer server = serverLevel.getServer();
+                    server.tell(new TickTask(server.getTickCount(), () -> {
+                        if (!slime.isRemoved() && cap.hasTrait(trait)) {
+                            cap.removeTrait(trait);
+                            cap.syncToClient(slime);
+                        }
+                    }));
+                }
                 ci.cancel();
                 return;
             }

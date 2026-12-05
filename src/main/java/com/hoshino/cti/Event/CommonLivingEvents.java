@@ -415,7 +415,8 @@ public class CommonLivingEvents {
 
     @SubscribeEvent
     public static void thousandBless(LivingHurtEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
+        // 增幅的是持有者造成的伤害：此前判断的是受击者，放大的是持有者自己受到的伤害
+        if (!(event.getSource().getEntity() instanceof Player player) || event.getEntity() == player) return;
         var itemStack = player.getMainHandItem();
         if (ModifierUtil.getModifierLevel(itemStack, CtiModifiers.THOUSAND_STAR_BLESS_STATIC_MODIFIER.getId()) > 0) {
             long count = ThousandStarBless.getCachedModifierCount();

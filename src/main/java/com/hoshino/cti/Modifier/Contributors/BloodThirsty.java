@@ -51,10 +51,9 @@ public class BloodThirsty extends BattleModifier {
     public float staticdamage(IToolStackView tool, int level, ToolAttackContext context, LivingEntity attacker, LivingEntity livingTarget, float baseDamage, float damage) {
         if (livingTarget != null && attacker instanceof Player player) {
             float amount = DamageBoost(livingTarget);
-            var multiple=Math.min(88,(player.getMaxHealth()-player.getHealth())) * 0.008f;
+            // 描述：每次攻击消耗自身当前 8% 的生命值，最多降低至 8 血（此前固定扣 8 点且可扣到 8 以下）
             if (player.getHealth() > 8) {
-                player.setHealth(player.getHealth() - 8);
-                return damage + amount;
+                player.setHealth(Math.max(8, player.getHealth() * 0.92F));
             }
             return damage + amount;
         }
@@ -65,7 +64,8 @@ public class BloodThirsty extends BattleModifier {
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
         if (context.getAttacker() instanceof Player player && player.hasEffect(SolidarytinkerEffects.bloodanger.get()) && context.getLivingTarget() != null) {
             context.getLivingTarget().hurt(DamageSource.playerAttack(player), player.getAbsorptionAmount() + player.getHealth() * 0.08F);
-            player.heal(player.getMaxHealth() - player.getHealth() * 0.08F);
+            // 与 arrowhurt 一致按已损失生命的 8% 回复（此前运算优先级错误，几乎每击回满血）
+            player.heal((player.getMaxHealth() - player.getHealth()) * 0.08F);
         }
     }
 

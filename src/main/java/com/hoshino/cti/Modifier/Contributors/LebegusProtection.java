@@ -22,7 +22,8 @@ public class LebegusProtection extends ArmorModifier {
             player.getCapability(TinkerDataCapability.CAPABILITY).ifPresent((holder) -> {
                 int level = holder.get(key, 0);
                 if (level > 0) {
-                    event.setAmount(Math.max(0F, event.getAmount() * 1 - (0.06F * level)));
+                    // 描述为全伤害减免 6%×等级；此前运算优先级写成 amount*1 - 0.06*level，只固定减 0.06×等级 点伤害
+                    event.setAmount(event.getAmount() * Math.max(0F, 1 - 0.06F * level));
                 }
             });
         }

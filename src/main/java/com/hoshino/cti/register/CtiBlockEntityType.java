@@ -130,6 +130,24 @@ public class CtiBlockEntityType {
                                     CtiBlock.SOUL_FORGE_TANK.get(SearedTankBlock.TankType.FUEL_GAUGE),
                                     CtiBlock.SOUL_FORGE_TANK.get(SearedTankBlock.TankType.INGOT_GAUGE))
                             .build(null));
+    public static final RegistryObject<BlockEntityType<CtiDrainBlockEntity>> DRAIN =
+            BLOCK_ENTITIES.register("drain", () ->
+                    BlockEntityType.Builder.of(CtiDrainBlockEntity::new,
+                                    CtiBlock.SOUL_FORGE_DRAIN.get(),
+                                    CtiBlock.SILICATED_DRAIN.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<CtiDuctBlockEntity>> DUCT =
+            BLOCK_ENTITIES.register("duct", () ->
+                    BlockEntityType.Builder.of(CtiDuctBlockEntity::new,
+                                    CtiBlock.SOUL_FORGE_DUCT.get(),
+                                    CtiBlock.SILICATED_DUCT.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<CtiChuteBlockEntity>> CHUTE =
+            BLOCK_ENTITIES.register("chute", () ->
+                    BlockEntityType.Builder.of(CtiChuteBlockEntity::new,
+                                    CtiBlock.SOUL_FORGE_CHUTE.get(),
+                                    CtiBlock.SILICATED_CHUTE.get())
+                            .build(null));
     public static final RegistryObject<BlockEntityType<ValveBlockEntity>> VAULT =
             BLOCK_ENTITIES.register("vault", () ->
                     BlockEntityType.Builder.of(ValveBlockEntity::new, CtiBlock.SILICATED_VALVE.get())

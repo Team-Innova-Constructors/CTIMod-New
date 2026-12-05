@@ -233,7 +233,7 @@ public class BasicFlyingSwordEntity extends Projectile{
             damageDealt = oldHealth - targetLiving.getHealth();
         }
 
-        if (targetEntity.hurtMarked && targetEntity instanceof ServerPlayer serverPlayer) {
+        if (targetEntity.hurtMarked && targetEntity instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
             serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(targetEntity));
             targetEntity.hurtMarked = false;
         }

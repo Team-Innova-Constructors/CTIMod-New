@@ -186,7 +186,7 @@ public class AttackUtil {
             attackerLiving.setSprinting(false);
         }
 
-        if (targetEntity.hurtMarked && targetEntity instanceof ServerPlayer serverPlayer) {
+        if (targetEntity.hurtMarked && targetEntity instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
             serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(targetEntity));
             targetEntity.hurtMarked = false;
         }

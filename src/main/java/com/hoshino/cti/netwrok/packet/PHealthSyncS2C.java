@@ -1,7 +1,9 @@
 package com.hoshino.cti.netwrok.packet;
 
-import com.hoshino.cti.client.cache.PlayerHealthClient;
+import com.hoshino.cti.client.ClientPacketHandler;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.UUID;
@@ -28,7 +30,10 @@ public class PHealthSyncS2C {
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> PlayerHealthClient.setHealth(this.playerId, this.health));
+        NetworkEvent.Context ctx = context.get();
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                ClientPacketHandler.handleHealthSync(this.playerId, this.health)));
+        ctx.setPacketHandled(true);
         return true;
     }
 }

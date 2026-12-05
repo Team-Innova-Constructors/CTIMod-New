@@ -5,6 +5,7 @@ import com.hoshino.cti.netwrok.packet.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -129,10 +130,20 @@ public class CtiPacketHandler {
     }
 
     public static <MSG> void sendToPlayer(MSG msg, ServerPlayer player) {
+        if (player == null || player instanceof FakePlayer || player.connection == null) {
+            return;
+        }
         INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), msg);
     }
 
     public static <MSG> void sendToTrackingAndPlayer(MSG msg, ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        if (player instanceof FakePlayer || player.connection == null) {
+            INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> player), msg);
+            return;
+        }
         INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), msg);
     }
 

@@ -7,6 +7,7 @@ import com.hoshino.cti.api.interfaces.IMachineAirHandlerProvider;
 import com.hoshino.cti.api.interfaces.IMachineHeatExchangerProvider;
 import com.hoshino.cti.client.cache.EjianClient;
 import com.hoshino.cti.client.cache.ExposedDelay;
+import com.hoshino.cti.client.cache.PlayerHealthClient;
 import com.hoshino.cti.client.cache.SevenCurse;
 import com.hoshino.cti.client.hud.CurseInfoHud;
 import com.hoshino.cti.client.hud.EnvironmentalPlayerData;
@@ -115,6 +116,10 @@ public class ClientPacketHandler {
         } else {
             EjianClient.remove(playerId);
         }
+    }
+
+    public static void handleHealthSync(UUID playerId, float health) {
+        PlayerHealthClient.setHealth(playerId, health);
     }
 
     public static void handleFrozenValue(float value, double addup) {

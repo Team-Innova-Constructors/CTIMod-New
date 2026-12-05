@@ -72,6 +72,8 @@ public class CombustorModifier extends NoLevelsModifier implements MeleeDamageMo
                 tool.getPersistentData().putFloat(fuel_quality, Math.min((float) ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) / 3200, 4.5f));
                 stack.shrink(1);
                 player.playSound(SoundEvents.BLAZE_SHOOT);
+                // 每次只消耗一个燃料(此前缺少 break，会从背包每组燃料各扣一个，只保留最后一组的燃烧时长)
+                break;
             }
         }
     }

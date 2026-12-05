@@ -137,6 +137,7 @@
     "TconMixin.ModifierMixin",
     "TconMixin.OverslimeMixin",
     "TconMixin.OverslimeModifierRecipeAccessor",
+    "TconMixin.TabbedContainerMenuMixin",
     "TconMixin.TankItemFluidHandlerMixin",
     "TconMixin.TinkerStationMixin",
     "TconMixin.ToolStatsMixin",

@@ -9,10 +9,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import slimeknights.tconstruct.library.modifiers.modules.technical.ArmorLevelModule;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
 
+// 静态 onLivingHurt 此前未注册到事件总线，“护甲能抵抗穿甲伤害”完全不生效
+@Mod.EventBusSubscriber(modid = Cti.MOD_ID)
 public class SecondaryArmor extends EtSTBaseModifier {
     public static final TinkerDataCapability.TinkerDataKey<Integer> KEY_SECONDARY_ARMOR = TinkerDataCapability.TinkerDataKey.of(Cti.getResource("secondary_armor"));
 

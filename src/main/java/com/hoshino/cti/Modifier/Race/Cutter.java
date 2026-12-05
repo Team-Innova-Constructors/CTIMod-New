@@ -16,7 +16,8 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 public class Cutter extends Modifier implements MeleeHitModifierHook , MeleeDamageModifierHook {
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
-        hookBuilder.addHook(this, ModifierHooks.MELEE_HIT);
+        // 此前漏注册 MELEE_DAMAGE，描述中“每级额外提供15点基础增伤”从不生效
+        hookBuilder.addHook(this, ModifierHooks.MELEE_HIT, ModifierHooks.MELEE_DAMAGE);
     }
 
     @Override

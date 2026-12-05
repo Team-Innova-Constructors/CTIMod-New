@@ -22,7 +22,8 @@ public class Infinity extends Modifier implements ToolStatsModifierHook, MeleeDa
     @Override
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
-        builder.addHook(this, ModifierHooks.TOOL_STATS, ModifierHooks.MELEE_HIT);
+        // 此前漏注册 MELEE_DAMAGE，1~2 级时“每级提升基础伤害131072点”从不生效
+        builder.addHook(this, ModifierHooks.TOOL_STATS, ModifierHooks.MELEE_HIT, ModifierHooks.MELEE_DAMAGE);
     }
 
     @Override

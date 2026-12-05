@@ -153,7 +153,6 @@ public class ServerEvent {
         EnvironmentalHandler.clearSyncCache(uuid);
         L2LivingEvents.clearCurseSyncCache(uuid);
         CurseUtil.clearRingSyncCache(uuid);
-        ToolEvents.clearLeftClickCooldown(uuid);
     }
 
     @SubscribeEvent

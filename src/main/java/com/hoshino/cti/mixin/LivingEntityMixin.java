@@ -5,6 +5,7 @@ import com.hoshino.cti.content.environmentSystem.IEnvironmentalSource;
 import com.hoshino.cti.mixin.TIMixin.ServerPlayerAccessor;
 import com.hoshino.cti.register.CtiEffects;
 import com.hoshino.cti.register.CtiModifiers;
+import com.hoshino.cti.util.DamageSourceUtil;
 import com.hoshino.cti.util.ILivingEntityMixin;
 import com.hoshino.cti.util.StrictDamageProcess;
 import com.hoshino.cti.util.method.GetModifierLevel;
@@ -36,12 +37,14 @@ import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Team;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.util.FakePlayer;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
@@ -66,13 +69,10 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
 
     @Shadow public abstract boolean hasEffect(MobEffect pEffect);
 
-    @Shadow
-    private float absorptionAmount;
-
     @Inject(at = @At(value = "HEAD"), method = "checkTotemDeathProtection", cancellable = true)
     private void checkTotemDeathProtection(DamageSource pDamageSource, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity living = (LivingEntity) (Object) this;
-        if (pDamageSource.isBypassMagic() || pDamageSource.getEntity() == living) {
+        if (pDamageSource.isBypassInvul() || pDamageSource.isBypassMagic() || pDamageSource.getEntity() == living || living.getTags().contains("wick")) {
             cir.setReturnValue(false);
         }
     }
@@ -94,10 +94,21 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
         }
     }
 
-    @Inject(method = "setAbsorptionAmount", at = @At("HEAD"))
-    public void crashWhenOverAbsorb(float pAbsorptionAmount, CallbackInfo ci) {
-        if (this.absorptionAmount < 5000 && pAbsorptionAmount >= 5000)
-            throw new RuntimeException("Abnormal Absorption amount");
+    @ModifyVariable(method = "hurt", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+    private DamageSource cti$wrapWickDamageSource(DamageSource source) {
+        LivingEntity living = (LivingEntity) (Object) this;
+        if (living.getTags().contains("wick")) {
+            return DamageSourceUtil.copyWithWickBypass(source);
+        }
+        return source;
+    }
+
+    @Inject(method = "getDamageAfterMagicAbsorb", at = @At("HEAD"), cancellable = true)
+    private void cti$wickBypassMagicAbsorb(DamageSource pDamageSource, float pDamageAmount, CallbackInfoReturnable<Float> cir) {
+        LivingEntity living = (LivingEntity) (Object) this;
+        if (living.getTags().contains("wick")) {
+            cir.setReturnValue(pDamageAmount);
+        }
     }
 
 
@@ -303,28 +314,30 @@ public abstract class LivingEntityMixin implements ILivingEntityMixin {
             accessor.setDead(true);
             ServerPlayerAccessor playerAccessor = (ServerPlayerAccessor) player;
             living.gameEvent(GameEvent.ENTITY_DIE);
-            boolean flag = player.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
-            if (flag) {
-                Component component = player.getCombatTracker().getDeathMessage();
-                player.connection.send(new ClientboundPlayerCombatKillPacket(player.getCombatTracker(), component), PacketSendListener.exceptionallySend(() -> {
-                    int i = 256;
-                    String s = component.getString(256);
-                    Component component1 = Component.translatable("death.attack.message_too_long", Component.literal(s).withStyle(ChatFormatting.YELLOW));
-                    Component component2 = Component.translatable("death.attack.even_more_magic", player.getDisplayName()).withStyle((p_143420_) -> p_143420_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component1)));
-                    return new ClientboundPlayerCombatKillPacket(player.getCombatTracker(), component2);
-                }));
-                Team team = player.getTeam();
-                if (team != null && team.getDeathMessageVisibility() != Team.Visibility.ALWAYS) {
-                    if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OTHER_TEAMS) {
-                        player.server.getPlayerList().broadcastSystemToTeam(player, component);
-                    } else if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OWN_TEAM) {
-                        player.server.getPlayerList().broadcastSystemToAllExceptTeam(player, component);
+            if (!(player instanceof FakePlayer) && player.connection != null) {
+                boolean flag = player.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
+                if (flag) {
+                    Component component = player.getCombatTracker().getDeathMessage();
+                    player.connection.send(new ClientboundPlayerCombatKillPacket(player.getCombatTracker(), component), PacketSendListener.exceptionallySend(() -> {
+                        int i = 256;
+                        String s = component.getString(256);
+                        Component component1 = Component.translatable("death.attack.message_too_long", Component.literal(s).withStyle(ChatFormatting.YELLOW));
+                        Component component2 = Component.translatable("death.attack.even_more_magic", player.getDisplayName()).withStyle((p_143420_) -> p_143420_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component1)));
+                        return new ClientboundPlayerCombatKillPacket(player.getCombatTracker(), component2);
+                    }));
+                    Team team = player.getTeam();
+                    if (team != null && team.getDeathMessageVisibility() != Team.Visibility.ALWAYS) {
+                        if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OTHER_TEAMS) {
+                            player.server.getPlayerList().broadcastSystemToTeam(player, component);
+                        } else if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OWN_TEAM) {
+                            player.server.getPlayerList().broadcastSystemToAllExceptTeam(player, component);
+                        }
+                    } else {
+                        player.server.getPlayerList().broadcastSystemMessage(component, false);
                     }
                 } else {
-                    player.server.getPlayerList().broadcastSystemMessage(component, false);
+                    player.connection.send(new ClientboundPlayerCombatKillPacket(player.getCombatTracker(), CommonComponents.EMPTY));
                 }
-            } else {
-                player.connection.send(new ClientboundPlayerCombatKillPacket(player.getCombatTracker(), CommonComponents.EMPTY));
             }
 
             playerAccessor.removeEntitiesOnShoulder();

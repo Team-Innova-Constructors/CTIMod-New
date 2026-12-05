@@ -15,7 +15,7 @@ public class Anisotropy extends NoLevelsModifier {
     public static void onLivingDamage(LivingDamageEvent event){
         LivingEntity living = event.getEntity();
         if(GetModifierLevel.equipHasModifierLevel(living, CtiModifiers.ANISOTROPY.getId())){
-            event.setAmount(event.getAmount()>10?event.getAmount()*0.7f:event.getAmount()-7);
+            event.setAmount(Math.max(0f, event.getAmount()>10?event.getAmount()*0.7f:event.getAmount()-7));
         }
     }
 }

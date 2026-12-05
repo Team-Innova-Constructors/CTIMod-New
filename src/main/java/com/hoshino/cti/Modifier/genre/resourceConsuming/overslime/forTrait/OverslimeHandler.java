@@ -90,7 +90,7 @@ public class OverslimeHandler extends Modifier implements MeleeDamageModifierHoo
             amount-=base;
             os.addOverslime(tool,modifier,-consumption);
         }
-        return amount;
+        return Math.max(0f, amount);
     }
 
     @Override

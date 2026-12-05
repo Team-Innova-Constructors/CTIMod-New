@@ -45,7 +45,7 @@ public class AdvanceIgneous extends Modifier implements ModifyDamageModifierHook
         var currentTime=persistentData.getInt(KEY);
         var count=currentTime/10;
         var finalScale=1-(count/100);
-        return (v * finalScale) - count;
+        return Math.max(0f, (v * finalScale) - count);
     }
 
     @Override

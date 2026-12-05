@@ -27,6 +27,6 @@ public class ReplaceOverempire extends BasicOverslimeModifier implements ModifyD
             os.addOverslime(tool,modifier,-5*bonus);
             amount-=amount*0.02f*bonus;
         }
-        return amount;
+        return Math.max(0f, amount);
     }
 }

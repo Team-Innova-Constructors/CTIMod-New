@@ -35,7 +35,7 @@ public class CrystallizingArmor extends EtSTBaseModifier {
                 tool.getPersistentData().putInt(KEY_REDUCE, charge - 1);
             }
         }
-        return amount;
+        return Math.max(0f, amount);
     }
 
     @Override

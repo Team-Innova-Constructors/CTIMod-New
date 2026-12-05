@@ -36,9 +36,9 @@ public class AluminiumPower extends Modifier implements ModifyDamageModifierHook
             v=v * 0.6f;
         }
         if(damageSource.getEntity()!=null){
-            return v-2;
+            return Math.max(0f, v-2);
         }
-        return v;
+        return Math.max(0f, v);
     }
 
     @Override

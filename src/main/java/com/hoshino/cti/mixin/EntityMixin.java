@@ -29,6 +29,10 @@ public class EntityMixin {
                 cir.setReturnValue(true);
             }
         } else {
+            if (!entity.isRemoved() && entity.getTags().contains("wick")) {
+                cir.setReturnValue(false);
+                return;
+            }
             CompoundTag raw = ((EntityAccessor) entity).cti$getRawPersistentData();
             if (raw != null && raw.getBoolean("vulnerable")) {
                 cir.setReturnValue(false);

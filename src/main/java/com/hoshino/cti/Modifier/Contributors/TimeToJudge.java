@@ -41,11 +41,4 @@ public class TimeToJudge extends BattleModifier {
             event.setAmount(event.getAmount() * 3.88f);
         }
     }
-
-    @Override
-    public void LivingAttackEvent(LivingAttackEvent event) {
-        if (event.getEntity() != null && event.getEntity().getTags().contains("wick")) {
-            event.getSource().bypassInvul().bypassMagic();
-        }
-    }
 }

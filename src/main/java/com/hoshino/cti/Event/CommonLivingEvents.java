@@ -293,7 +293,7 @@ public class CommonLivingEvents {
         if (!SuperpositionHandler.isTheCursedOne(player)) return;
         int time = CurseUtil.getResoluteTime(player);
         if (time == 0) return;
-        event.setAmount(event.getAmount() * (1 - (0.06f * time)));
+        event.setAmount(Math.max(0f, event.getAmount() * (1 - (0.06f * time))));
     }
 
     @SubscribeEvent

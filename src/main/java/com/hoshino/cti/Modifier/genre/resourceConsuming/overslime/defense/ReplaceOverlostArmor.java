@@ -50,6 +50,6 @@ public class ReplaceOverlostArmor extends BasicOverslimeModifier implements Modi
                 }
             }
         }
-        return amount;
+        return Math.max(0f, amount);
     }
 }

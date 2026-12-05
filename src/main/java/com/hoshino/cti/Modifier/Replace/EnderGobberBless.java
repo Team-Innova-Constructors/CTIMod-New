@@ -85,6 +85,6 @@ public class EnderGobberBless extends Modifier implements MeleeDamageModifierHoo
     @Override
     public float modifyDamageTaken(IToolStackView iToolStackView, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float amount, boolean b) {
         var level=modifierEntry.getLevel();
-        return amount * (1-(level * 0.12f));
+        return Math.max(0f, amount * (1-(level * 0.12f)));
     }
 }

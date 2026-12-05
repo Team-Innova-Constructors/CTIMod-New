@@ -3,6 +3,7 @@ package com.hoshino.cti.register;
 import com.c2h6s.etshtinker.Entities.damageSources.ThroughSources;
 import com.hoshino.cti.content.environmentSystem.EDamageSource;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.util.DamageSourceUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -104,7 +105,7 @@ public class CtiFluid {
         @Override
         public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
             if(pEntity.invulnerableTime!=0)return;
-            pEntity.hurt(DamageSource.LAVA.bypassArmor().bypassMagic(),5);
+            pEntity.hurt(DamageSourceUtil.lavaArmorMagicBypass(), 5);
             pEntity.invulnerableTime=4;
         }
     });

@@ -34,8 +34,7 @@ public class FixCurseBlade extends Modifier implements MeleeHitModifierHook, Pro
         if (target == null) return;
         if (target instanceof Player) return;
         if (target instanceof Mob mob) {
-            var cap = MobTraitCap.HOLDER.get(mob);
-            if (cap.hasTrait(CtiHostilityTrait.PURIFYTRAIT.get())) return;
+            if (hasPurifyTrait(mob)) return;
             EffectUtil.directAddMobEffect(target, new MobEffectInstance(LCEffects.CURSE.get(), 200, 0));
         }
     }
@@ -45,10 +44,17 @@ public class FixCurseBlade extends Modifier implements MeleeHitModifierHook, Pro
         if (target == null) return false;
         if (target instanceof Player) return false;
         if (target instanceof Mob mob) {
-            var cap = MobTraitCap.HOLDER.get(mob);
-            if (cap.hasTrait(CtiHostilityTrait.PURIFYTRAIT.get())) return false;
+            if (hasPurifyTrait(mob)) return false;
             EffectUtil.directAddMobEffect(target, new MobEffectInstance(LCEffects.CURSE.get(), 200, 0));
         }
         return false;
+    }
+
+    /**
+     * L2Hostility 只给白名单实体与敌对生物挂 MobTraitCap，对牛、村民、铁傀儡等直接 HOLDER.get 会抛 NoSuchElementException，
+     * 弹射物命中时该异常发生在实体 tick 中会直接导致服务端崩溃，因此先用 isProper 判断。
+     */
+    private static boolean hasPurifyTrait(Mob mob) {
+        return MobTraitCap.HOLDER.isProper(mob) && MobTraitCap.HOLDER.get(mob).hasTrait(CtiHostilityTrait.PURIFYTRAIT.get());
     }
 }

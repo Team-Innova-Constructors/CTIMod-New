@@ -8,12 +8,14 @@ import com.hoshino.cti.library.modifier.hooks.OnDeathModifierHook;
 import com.hoshino.cti.library.modifier.hooks.OnHoldingPreventDeathHook;
 import com.hoshino.cti.library.modifier.hooks.SlotStackModifierHook;
 import com.hoshino.cti.register.CtiItem;
+import com.hoshino.cti.util.CommonUtil;
 import com.hoshino.cti.util.EquipmentUtil;
 import com.xiaoyue.tinkers_ingenuity.content.effects.mob.Excited;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
@@ -47,6 +49,10 @@ import top.theillusivec4.curios.api.CuriosCapability;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurio;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Mod.EventBusSubscriber(modid = Cti.MOD_ID)
 public class ToolEvents {
     @SubscribeEvent
@@ -60,18 +66,49 @@ public class ToolEvents {
             }
         }
     }
+    /** 左键方块钩子的服务端冷却：玩家UUID -> 上次触发时的服务端tick */
+    private static final Map<UUID, Integer> LEFT_CLICK_BLOCK_COOLDOWN = new ConcurrentHashMap<>();
+
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event){
         Player player = event.getEntity();
         BlockPos pos = event.getPos();
         if (player!=null&&!(player instanceof FakePlayer)) {
-            BlockState state = player.level.getBlockState(pos);
             ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
-            if (stack.getItem() instanceof IModifiable) {
-                EquipmentSlot slot = EquipmentSlot.MAINHAND;
-                LeftClickModifierHook.handleLeftClickBlock(stack,player,slot,state,pos);
+            if (!(stack.getItem() instanceof IModifiable)) return;
+            if (!player.level.isClientSide) {
+                // Forge 在 handleBlockBreakAction 开头、原版距离校验之前就触发本事件，pos 由客户端任意指定：
+                // 先校验交互距离，避免读取远处坐标强制同步加载区块
+                if (!player.canInteractWith(pos, 1)) return;
+                if (!tryConsumeLeftClickBlockCooldown(player, stack)) return;
             }
+            BlockState state = player.level.getBlockState(pos);
+            EquipmentSlot slot = EquipmentSlot.MAINHAND;
+            LeftClickModifierHook.handleLeftClickBlock(stack,player,slot,state,pos);
         }
+    }
+
+    /**
+     * 原版点击方块不会重置攻击冷却，且一次点击会以 START/ABORT/STOP 多次触发 LeftClickBlock，
+     * 各左键钩子里的 getAttackStrengthScale 检查因此形同虚设，狂点方块即可无限发射投射物。
+     * 这里按攻击间隔在服务端单独限流（不重置攻击冷却，避免与客户端失步削弱下一次近战）。
+     * 仅对带左键钩子的工具计时。
+     */
+    private static boolean tryConsumeLeftClickBlockCooldown(Player player, ItemStack stack) {
+        if (player.getServer() == null) return true;
+        boolean hasLeftClickHook = ToolStack.from(stack).getModifierList().stream()
+                .anyMatch(entry -> entry.getModifier().getHooks().hasHook(CtiModifierHook.LEFT_CLICK));
+        if (!hasLeftClickHook) return true;
+        int now = player.getServer().getTickCount();
+        int cooldown = Math.max(2, Mth.ceil(CommonUtil.getPlayerAttackDelay(player) * 0.8f));
+        Integer last = LEFT_CLICK_BLOCK_COOLDOWN.get(player.getUUID());
+        if (last != null && now - last >= 0 && now - last < cooldown) return false;
+        LEFT_CLICK_BLOCK_COOLDOWN.put(player.getUUID(), now);
+        return true;
+    }
+
+    public static void clearLeftClickCooldown(UUID uuid) {
+        LEFT_CLICK_BLOCK_COOLDOWN.remove(uuid);
     }
     @SubscribeEvent
     public static void onPlayerAttack(AttackEntityEvent event){

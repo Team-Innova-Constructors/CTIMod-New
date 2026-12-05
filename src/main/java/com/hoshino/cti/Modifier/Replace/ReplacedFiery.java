@@ -25,11 +25,6 @@ public class ReplacedFiery extends BasicBurntModifier {
         return 5*modifierEntry.getLevel();
     }
 
-    // EtSTBaseModifier#failedMeleeHit 默认转调 postMeleeHit，攻击失败时不应清零无敌帧并追加元素伤害
-    @Override
-    public void failedMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageAttempted) {
-    }
-
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
         if (context.isFullyCharged()&&context.getTarget() instanceof LivingEntity living&&context.getAttacker() instanceof Player player){

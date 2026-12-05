@@ -1,6 +1,7 @@
 package com.hoshino.cti.Event;
 
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.Entity.DisposibleFakePlayer;
 import com.hoshino.cti.Entity.Projectiles.MeteorEntity;
 import com.hoshino.cti.Event.ModEvents.MeteorSpawnEvent;
 import com.hoshino.cti.Modifier.StarDragonHit;
@@ -37,6 +38,7 @@ import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -152,6 +154,13 @@ public class ServerEvent {
         L2LivingEvents.clearCurseSyncCache(uuid);
         CurseUtil.clearRingSyncCache(uuid);
         ToolEvents.clearLeftClickCooldown(uuid);
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel serverLevel) {
+            DisposibleFakePlayer.onLevelUnload(serverLevel);
+        }
     }
 
     @SubscribeEvent

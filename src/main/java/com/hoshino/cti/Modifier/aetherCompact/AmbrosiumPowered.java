@@ -80,11 +80,11 @@ public class AmbrosiumPowered extends Modifier implements SlotStackModifierHook,
         var maxCharge = getMaxCharge(toolStackView);
         var power = toolStackView.getPersistentData().getInt(KEY_AMBROSIUM_POWER);
         amount = Mth.clamp(amount,-power,maxCharge-power);
-        boolean shouldRebuild = power==0&&amount!=0;
-        power+=amount;
-        toolStackView.getPersistentData().putInt(KEY_AMBROSIUM_POWER,Math.max(power,0));
-        if (!shouldRebuild) shouldRebuild= power<=0;
-        if (shouldRebuild)
+        if (amount == 0) return 0;
+        int newPower = Math.max(power + amount, 0);
+        toolStackView.getPersistentData().putInt(KEY_AMBROSIUM_POWER,newPower);
+        // 仅在充能跨越 0（属性加成生效/失效）时重建属性；此前充能为 0 时每次攻击/受击都会触发一次完整重建
+        if ((power > 0) != (newPower > 0))
             ((ToolStack)toolStackView).rebuildStats();
         return amount;
     }
@@ -132,13 +132,18 @@ public class AmbrosiumPowered extends Modifier implements SlotStackModifierHook,
     }
     public static int getAndUseChargeWithMax(IToolStackView toolStackView,int maxUsage){
         var charge = Math.min(getCharge(toolStackView),maxUsage);
-        chargeTool(toolStackView, (int) (-0.0625f*charge));
+        chargeTool(toolStackView, -getUsageCost(charge));
         return charge;
     }
     public static int getAndUseCharge(IToolStackView toolStackView){
         var charge = getCharge(toolStackView);
-        chargeTool(toolStackView, (int) (-0.0625f*charge));
+        chargeTool(toolStackView, -getUsageCost(charge));
         return charge;
+    }
+
+    /** 使用时消耗 1/16 当前充能，向上取整：此前直接截断，充能低于 16 时消耗为 0，可无限白嫖加成 */
+    private static int getUsageCost(int charge){
+        return charge > 0 ? Mth.ceil(charge / 16f) : 0;
     }
 
     @Override

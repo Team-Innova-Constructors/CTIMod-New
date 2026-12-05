@@ -52,7 +52,6 @@ public class BreakBlockPacket {
                 level.removeBlock(pos, false);
                 for (RandomReward reward : category.getReward()) {
                     ItemStack stack = reward.roll(player.getRandom());
-                    if (stack.isEmpty()) continue;
                     ItemEntity itemEntity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
                     itemEntity.setDeltaMovement(level.random.nextGaussian() * 0.05D, 0.2D, level.random.nextGaussian() * 0.05D);
                     level.addFreshEntity(itemEntity);

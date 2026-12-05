@@ -175,29 +175,70 @@ public class AdvancedAlloyerBlockEntity extends MantleBlockEntity implements ITa
         private SmelteryAlloyTank smelteryAlloyTank;
         @org.jetbrains.annotations.Nullable
         private Predicate<FluidStack> fluidFilter;
+        @org.jetbrains.annotations.Nullable
+        private BlockPos cachedFetchPos;
+        @org.jetbrains.annotations.Nullable
+        private BlockPos cachedMasterPos;
+        @org.jetbrains.annotations.Nullable
+        private HeatingStructureBlockEntity cachedHeating;
+
+        private void invalidateSmelteryCache() {
+            this.shouldUpdate = true;
+            this.smelteryAlloyTank = null;
+            this.fluidFilter = null;
+            this.cachedFetchPos = null;
+            this.cachedMasterPos = null;
+            this.cachedHeating = null;
+        }
+
+        @org.jetbrains.annotations.Nullable
+        private SmelteryAlloyTank resolveValidTank() {
+            Level level = blockEntity.getLevel();
+            if (level == null) {
+                return null;
+            }
+            if (this.smelteryAlloyTank != null) {
+                if (this.cachedFetchPos == null || this.cachedMasterPos == null || this.cachedHeating == null) {
+                    this.invalidateSmelteryCache();
+                } else if (!level.isLoaded(this.cachedFetchPos) || !level.isLoaded(this.cachedMasterPos)) {
+                    this.invalidateSmelteryCache();
+                    return null;
+                } else if (this.cachedHeating.isRemoved()
+                        || this.cachedHeating.getStructure() == null
+                        || level.getBlockEntity(this.cachedMasterPos) != this.cachedHeating
+                        || !(level.getBlockEntity(this.cachedFetchPos) instanceof SmelteryInputOutputBlockEntity.SmelteryFluidIO currentIO)
+                        || !this.cachedMasterPos.equals(currentIO.getMasterPos())) {
+                    this.invalidateSmelteryCache();
+                }
+            }
+            if (this.shouldUpdate) {
+                this.findSmeltery();
+            }
+            return this.smelteryAlloyTank;
+        }
 
         @Override
         public FluidStack drain(int tank, FluidStack fluidStack) {
-            this.findSmeltery();
-            return smelteryAlloyTank!=null?smelteryAlloyTank.drain(tank,fluidStack):FluidStack.EMPTY;
+            SmelteryAlloyTank tankRef = this.resolveValidTank();
+            return tankRef != null ? tankRef.drain(tank, fluidStack) : FluidStack.EMPTY;
         }
 
         @Override
         public int getTanks() {
-            this.findSmeltery();
-            return this.smelteryAlloyTank!=null?this.smelteryAlloyTank.getTanks():0;
+            SmelteryAlloyTank tankRef = this.resolveValidTank();
+            return tankRef != null ? tankRef.getTanks() : 0;
         }
 
         @Override
         public FluidStack getFluidInTank(int tank) {
-            this.findSmeltery();
-            return this.smelteryAlloyTank!=null?this.smelteryAlloyTank.getFluidInTank(tank):FluidStack.EMPTY;
+            SmelteryAlloyTank tankRef = this.resolveValidTank();
+            return tankRef != null ? tankRef.getFluidInTank(tank) : FluidStack.EMPTY;
         }
 
         @Override
         public boolean canFit(FluidStack fluid, int removed) {
-            findSmeltery();
-            if (this.fluidFilter!=null&&!this.fluidFilter.test(fluid)) return false;
+            if (this.resolveValidTank() == null) return false;
+            if (this.fluidFilter != null && !this.fluidFilter.test(fluid)) return false;
             return outputTank.fill(fluid, IFluidHandler.FluidAction.SIMULATE) == fluid.getAmount();
         }
 
@@ -211,6 +252,11 @@ public class AdvancedAlloyerBlockEntity extends MantleBlockEntity implements ITa
                 var pos = blockEntity.getBlockPos();
                 var level = blockEntity.getLevel();
                 if (level == null) return;
+                this.smelteryAlloyTank = null;
+                this.fluidFilter = null;
+                this.cachedFetchPos = null;
+                this.cachedMasterPos = null;
+                this.cachedHeating = null;
                 boolean allLoaded = true;
                 for (Direction direction : Direction.values()) {
                     if (direction == Direction.DOWN) continue;
@@ -227,10 +273,16 @@ public class AdvancedAlloyerBlockEntity extends MantleBlockEntity implements ITa
                                 allLoaded = false;
                                 continue;
                             }
-                            if (level.getBlockEntity(masterPos) instanceof HeatingStructureBlockEntity heating) {
+                            if (level.getBlockEntity(masterPos) instanceof HeatingStructureBlockEntity heating
+                                    && !heating.isRemoved()
+                                    && heating.getStructure() != null) {
+                                this.cachedFetchPos = fetchPos.immutable();
+                                this.cachedMasterPos = masterPos.immutable();
+                                this.cachedHeating = heating;
                                 this.smelteryAlloyTank = new SmelteryAlloyTank(heating.getTank());
-                                if (fluidIO instanceof DuctBlockEntity duct)
-                                    this.fluidFilter = fluid -> duct.getItemHandler().getFluid().isFluidEqual(fluid);
+                                if (fluidIO instanceof DuctBlockEntity duct) {
+                                    this.fluidFilter = fluid -> !duct.isRemoved() && duct.getItemHandler().getFluid().isFluidEqual(fluid);
+                                }
                                 break;
                             }
                         }
@@ -244,9 +296,7 @@ public class AdvancedAlloyerBlockEntity extends MantleBlockEntity implements ITa
             if (direction == Direction.DOWN) {
                 return;
             }
-            this.shouldUpdate = true;
-            this.smelteryAlloyTank = null;
-            this.fluidFilter = null;
+            this.invalidateSmelteryCache();
         }
     }
 }

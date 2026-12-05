@@ -1,8 +1,10 @@
 package com.hoshino.cti.Modifier.Armor;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +25,8 @@ public class ArmorDragonsWifu extends NoLevelsModifier implements ElytraFlightMo
     @Override
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
-        builder.addHook(this, ModifierHooks.ELYTRA_FLIGHT);
+        // 此前漏注册 DAMAGE_BLOCK，“免疫末影龙龙息伤害”从不生效
+        builder.addHook(this, ModifierHooks.ELYTRA_FLIGHT, ModifierHooks.DAMAGE_BLOCK);
     }
 
     @Override
@@ -42,6 +45,9 @@ public class ArmorDragonsWifu extends NoLevelsModifier implements ElytraFlightMo
 
     @Override
     public boolean isDamageBlocked(IToolStackView tool, ModifierEntry modifier, EquipmentContext context, EquipmentSlot slotType, DamageSource source, float amount) {
-        return source == DamageSource.DRAGON_BREATH;
+        if (source == DamageSource.DRAGON_BREATH) return true;
+        // 原版从不使用 DamageSource.DRAGON_BREATH：龙息弹与龙趴伏喷吐都生成带龙息粒子的药水云，
+        // 通过瞬间伤害效果以 indirectMagic(药水云, 末影龙) 造成伤害
+        return source.getDirectEntity() instanceof AreaEffectCloud cloud && cloud.getParticle().getType() == ParticleTypes.DRAGON_BREATH;
     }
 }

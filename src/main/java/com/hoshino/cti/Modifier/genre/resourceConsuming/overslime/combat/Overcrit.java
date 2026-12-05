@@ -22,9 +22,11 @@ public class Overcrit extends BasicOverslimeModifier {
     @Override
     public float onGetMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage) {
         var os = TinkerModifiers.overslime.get();
-        if (os.getShield(tool) > 5&&context.isCritical()) {
+        // 描述：暴击时每级消耗5黏液覆层。此前门槛只判断>5且传入正数，暴击反而回复黏液
+        int cost = 5 * modifier.getLevel();
+        if (context.isCritical() && os.getShield(tool) >= cost) {
             damage+=baseDamage*0.5f*modifier.getLevel();
-            os.addOverslime(tool, modifier, 5*modifier.getLevel());
+            os.addOverslime(tool, modifier, -cost);
         }
         return damage;
     }

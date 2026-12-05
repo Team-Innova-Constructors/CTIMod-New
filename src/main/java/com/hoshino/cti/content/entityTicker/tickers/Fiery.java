@@ -39,7 +39,10 @@ public class Fiery extends EntityTicker {
     @Override
     public boolean tickPlayerSpecific(int duration, int level, Entity entity, Player player) {
         var attackSpeed = player.getAttributeValue(CtiAttributes.BURNT_ATTACK_SPEED.get());
-        int spacing = (int) Math.ceil(20/attackSpeed);
+        if (attackSpeed <= 0 || !Double.isFinite(attackSpeed)) {
+            return true;
+        }
+        int spacing = Math.max(1, (int) Math.ceil(20 / attackSpeed));
         if (duration%spacing==0){
             var coronation = EntityTickerManager.getInstance(player).getTicker(CtiEntityTickers.CORONATION_BURNT.get());
             if (coronation!=null&&coronation.level>0){
@@ -77,7 +80,7 @@ public class Fiery extends EntityTicker {
             }
         }
         entity.invulnerableTime = 0;
-        entity.hurt(ElementalDamageSource.fiery(player),level);
+        entity.hurt(ElementalDamageSource.burnt(player), level);
         entity.invulnerableTime = inv;
         if (player.getLevel() instanceof ServerLevel serverLevel)
             serverLevel.sendParticles(IPParticleTypes.FLARE_FIRE.get(), entity.getRandomX(1),entity.getY()+random.nextFloat()*entity.getBbHeight(),entity.getRandomZ(1),1,0,0,0,0);

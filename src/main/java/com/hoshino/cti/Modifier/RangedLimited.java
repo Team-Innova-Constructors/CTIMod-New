@@ -23,6 +23,9 @@ public class RangedLimited extends Modifier implements ToolStatsModifierHook {
 
     @Override
     public void addToolStats(IToolContext context, ModifierEntry modifier, ModifierStatsBuilder builder) {
-        ToolStats.VELOCITY.multiply(builder,2.5f*modifier.getLevel()/builder.getStat(ToolStats.VELOCITY));
+        float current = builder.getStat(ToolStats.VELOCITY);
+        if (current > 0f && Float.isFinite(current)) {
+            ToolStats.VELOCITY.multiply(builder, 2.5f * modifier.getLevel() / current);
+        }
     }
 }

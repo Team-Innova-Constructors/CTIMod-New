@@ -30,7 +30,9 @@ public class Arrogance extends BattleModifier {
                 return damage + baseDamage * Math.min((var10002 - var10001) / 50, 10);
             }
         }
-        return baseDamage;
+        // AboutAttack#getMeleeDamage 直接以返回值作为新伤害，不满足条件时须原样返回 damage，
+        // 返回 baseDamage 会清零排在前面的所有 MELEE_DAMAGE 加成
+        return damage;
     }
 
     @Override

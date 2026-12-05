@@ -132,6 +132,8 @@
     "TconMixin.MeltingModuleInventoryAccessor",
     "TconMixin.MeltingModuleMixin",
     "TconMixin.MeltingRecipeMixin",
+    "TconMixin.ModifiableBowItemMixin",
+    "TconMixin.ModifiableCrossbowItemMixin",
     "TconMixin.ModifierMixin",
     "TconMixin.OverslimeMixin",
     "TconMixin.OverslimeModifierRecipeAccessor",

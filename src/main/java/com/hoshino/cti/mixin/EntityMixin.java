@@ -1,7 +1,6 @@
 package com.hoshino.cti.mixin;
 
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
-import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.register.CtiItem;
 import earth.terrarium.ad_astra.common.registry.ModDamageSource;
 import me.desht.pneumaticcraft.common.entity.semiblock.AbstractSemiblockEntity;
@@ -71,11 +70,5 @@ public class EntityMixin {
                 cir.setReturnValue(false);
             }
         }
-    }
-
-    // 在实体序列化时把 EntityTicker 写入存档，见 EntityTickerManager#writeToSaveTag
-    @Inject(at = @At(value = "RETURN"), method = "saveWithoutId")
-    private void cti$writeEntityTickers(CompoundTag pCompound, CallbackInfoReturnable<CompoundTag> cir) {
-        EntityTickerManager.writeToSaveTag((Entity) (Object) this, cir.getReturnValue());
     }
 }

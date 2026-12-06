@@ -35,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   "speed": 0.5                                            // 冷却速度倍率(与控制器倍率相乘)
  * }
  * </pre>
+ * KubeJS写法:{@code event.recipes.cti.caster_coolant(Fluid.of('minecraft:water', 50), 100, 1.5)}
  */
 public class CasterCoolantRecipe implements ICustomOutputRecipe<IFluidContainer> {
     public static final RecordLoadable<CasterCoolantRecipe> LOADER = RecordLoadable.create(

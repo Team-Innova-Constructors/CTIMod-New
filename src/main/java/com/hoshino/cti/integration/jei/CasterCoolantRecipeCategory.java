@@ -66,7 +66,7 @@ public class CasterCoolantRecipeCategory implements IRecipeCategory<CasterCoolan
     @Override
     public void draw(CasterCoolantRecipe recipe, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX, double mouseY) {
         Component tick = Component.literal("持续时间").append(": ").append(recipe.getDuration() + "ticks").withStyle(ChatFormatting.DARK_GRAY);
-        Component speed = Component.literal("冷却加速:+" + String.format(Locale.ROOT, "%.1f", recipe.getSpeed()) + "x").withStyle(ChatFormatting.DARK_GRAY);
+        Component speed = Component.literal("冷却加速:×" + String.format(Locale.ROOT, "%.1f", recipe.getSpeed())).withStyle(ChatFormatting.DARK_GRAY);
         Minecraft.getInstance().font.draw(stack, tick, 26, 4, 0);
         Minecraft.getInstance().font.draw(stack, speed, 26, 14, 0);
         IRecipeCategory.super.draw(recipe, recipeSlotsView, stack, mouseX, mouseY);

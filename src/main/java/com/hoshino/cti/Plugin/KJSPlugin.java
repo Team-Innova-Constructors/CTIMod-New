@@ -57,11 +57,23 @@ public class KJSPlugin extends KubeJSPlugin {
 
         RecipeSchema SCHEMA = new RecipeSchema(INPUT,SIDE,ELECTRODE,OUTPUT);
     }
+    /**
+     * 铸造炉冷却剂:event.recipes.cti.caster_coolant(Fluid.of('minecraft:water', 50), 100, 1.5)
+     * 参数依次为 冷却剂流体(数量即单次消耗量)、持续时间、冷却速度倍率(与控制器倍率相乘)
+     */
+    interface CasterCoolantJS {
+        RecipeKey<InputFluid> FLUID = FluidComponents.INPUT.key("fluid");
+        RecipeKey<Integer> DURATION = NumberComponent.INT.key("duration");
+        RecipeKey<Float> SPEED = NumberComponent.FLOAT.key("speed");
+
+        RecipeSchema SCHEMA = new RecipeSchema(FLUID, DURATION, SPEED);
+    }
     @Override
     public void registerRecipeSchemas(RegisterRecipeSchemasEvent event) {
         event.register(Cti.getResource("electrolyser_anode"),ElectrolysisJS.SCHEMA);
         event.register(Cti.getResource("electrolyser_cathode"),ElectrolysisJS.SCHEMA);
         event.register(Cti.getResource("electrolyser_electrode_wear"),ElectrodeWearJS.SCHEMA);
         event.register(Cti.getResource("electrolyser_electroplating"),ElectroplatingJS.SCHEMA);
+        event.register(Cti.getResource("caster_coolant"),CasterCoolantJS.SCHEMA);
     }
 }

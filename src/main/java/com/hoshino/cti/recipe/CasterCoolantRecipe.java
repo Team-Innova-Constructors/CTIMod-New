@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   "type": "cti:caster_coolant",
  *   "fluid": {"fluid": "minecraft:water", "amount": 50},   // 冷却剂流体与单次消耗量
  *   "duration": 100,                                        // 单次消耗提供的冷却持续时间
- *   "speed": 0.5                                            // 冷却速度倍率(叠加在控制器倍率之上)
+ *   "speed": 0.5                                            // 冷却速度倍率(与控制器倍率相乘)
  * }
  * </pre>
  */

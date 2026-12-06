@@ -247,7 +247,7 @@ public class BatchedCasterScreen extends HeatingStructureScreen {
             float structureMultiplier = coolant.getClientCoolingMultiplier();
             tooltip.add(Component.translatable("gui.cti.batched_caster.structure_multiplier", formatSpeed(structureMultiplier)).withStyle(ChatFormatting.DARK_AQUA));
             if (coolant.isCooling()) {
-                tooltip.add(Component.translatable("gui.cti.batched_caster.total_speed", formatSpeed(structureMultiplier + coolant.getSpeed())).withStyle(ChatFormatting.AQUA));
+                tooltip.add(Component.translatable("gui.cti.batched_caster.total_speed", formatSpeed(structureMultiplier * coolant.getSpeed())).withStyle(ChatFormatting.AQUA));
             }
             renderComponentTooltip(matrices, tooltip, mouseX, mouseY);
         }

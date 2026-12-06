@@ -1811,7 +1811,7 @@
   "gui.cti.batched_caster.no_recipe": "没有匹配的浇筑配方或炉内流体不足",
   "gui.cti.batched_caster.no_coolant": "缺少冷却剂",
   "gui.cti.batched_caster.no_output": "产物无法输出：结构中没有硅碳物品端口或端口已满",
-  "gui.cti.batched_caster.coolant_speed": "冷却加速：+%sx",
+  "gui.cti.batched_caster.coolant_speed": "冷却剂倍率：%sx",
   "gui.cti.batched_caster.coolant_invalid": "不是有效的冷却剂",
   "gui.cti.batched_caster.coolant_empty": "没有冷却剂",
   "gui.cti.batched_caster.coolant_no_tank": "结构中没有储罐",

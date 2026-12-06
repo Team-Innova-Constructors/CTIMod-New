@@ -251,9 +251,9 @@ public class BatchedCasterControllerBlockEntity extends HeatingStructureBlockEnt
         }
     }
 
-    /** 当前总冷却速度倍率:结构倍率 + 冷却剂倍率 */
+    /** 当前总冷却速度倍率:结构倍率 × 冷却剂倍率,未处于冷却状态时为0 */
     public float getTotalSpeed() {
-        return coolingMultiplier + (coolantModule.isCooling() ? coolantModule.getSpeed() : 0f);
+        return coolantModule.isCooling() ? coolingMultiplier * coolantModule.getSpeed() : 0f;
     }
 
     /**

@@ -432,6 +432,10 @@ public class CtiItem {
     public static final RegistryObject<BlockItem> REFINER_CONTROLLER = registerBlockItem(CtiBlock.REFINERY);
     public static final RegistryObject<BlockItem> SOUL_FORGE_CONTROLLER = registerBlockItem(CtiBlock.SOUL_FORGE);
     public static final RegistryObject<BlockItem> SILICATED_VAULT = registerBlockItem(CtiBlock.SILICATED_VALVE);
+    public static final RegistryObject<BlockItem> BATCHED_CASTER_CONTROLLER = registerBlockItem(CtiBlock.BATCHED_CASTER_CONTROLLER);
+    public static final RegistryObject<BlockItem> SILICATED_ITEM_OUTPUT = registerBlockItem(CtiBlock.SILICATED_ITEM_OUTPUT);
+    public static final RegistryObject<BlockItem> HEPATIZON_COOLING_UNIT = registerBlockItem(CtiBlock.HEPATIZON_COOLING_UNIT);
+    public static final RegistryObject<BlockItem> ZIRCONIUM_COOLING_UNIT = registerBlockItem(CtiBlock.ZIRCONIUM_COOLING_UNIT);
     public static final RegistryObject<BlockItem> ELECTROLYSER_CATHODE_CONTROLLER = registerBlockItem(CtiBlock.ELECTROLYSER_CATHODE_CONTROLLER);
     public static final RegistryObject<BlockItem> ELECTROLYSER_ANODE_CONTROLLER = registerBlockItem(CtiBlock.ELECTROLYSER_ANODE_CONTROLLER);
     public static final RegistryObject<BlockItem> SILICATED_ELECTRON_PORT = registerBlockItem(CtiBlock.SILICATED_ELECTRON_PORT);

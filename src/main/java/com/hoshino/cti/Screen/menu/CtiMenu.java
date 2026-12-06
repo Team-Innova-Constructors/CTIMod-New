@@ -17,6 +17,7 @@ public class CtiMenu {
     public static final RegistryObject<MenuType<HeatingStructureContainerMenu>> REFINERY_MENU = MENU_TYPE.register("refinery_menu", () -> IForgeMenuType.create(HeatingStructureContainerMenu::new));
     public static final RegistryObject<MenuType<SoulForgeMenu>> SOUL_FORGE_MENU = MENU_TYPE.register("soul_forge_menu", () -> IForgeMenuType.create(SoulForgeMenu::new));
     public static final RegistryObject<MenuType<ElectrolyserMenu>> ELECTROLYSER_MENU = MENU_TYPE.register("electrolyser_menu", () -> IForgeMenuType.create(ElectrolyserMenu::new));
+    public static final RegistryObject<MenuType<BatchedCasterMenu>> BATCHED_CASTER_MENU = MENU_TYPE.register("batched_caster_menu", () -> IForgeMenuType.create(BatchedCasterMenu::new));
     public static final RegistryObject<MenuType<ConstrainedDrainMenu>> CONSTRAINED_DRAIN_MENU = MENU_TYPE.register("constrained_drain_menu", () -> IForgeMenuType.create(ConstrainedDrainMenu::fromNetwork));
 
     public static void register(IEventBus eventBus) {

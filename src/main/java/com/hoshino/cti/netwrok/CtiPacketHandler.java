@@ -132,6 +132,11 @@ public class CtiPacketHandler {
                 .encoder(PHealthSyncS2C::toByte)
                 .consumerMainThread(PHealthSyncS2C::handle)
                 .add();
+        INSTANCE.messageBuilder(PBatchedCasterSyncS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(PBatchedCasterSyncS2C::new)
+                .encoder(PBatchedCasterSyncS2C::toByte)
+                .consumerMainThread(PBatchedCasterSyncS2C::handle)
+                .add();
     }
 
     public static <MSG> void sendToServer(MSG msg) {

@@ -6,6 +6,8 @@ import com.hoshino.cti.Blocks.BlockEntity.ae2.CreativeEnergyCell16kBE;
 import com.hoshino.cti.Blocks.BlockEntity.botania.ReactiveFLowerBE;
 import com.hoshino.cti.Blocks.BlockEntity.mek.FissionNanoFixPortBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.*;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.caster.BatchedCasterControllerBlockEntity;
+import com.hoshino.cti.Blocks.BlockEntity.tinker.caster.SilicatedItemOutputBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectrolyserControllerBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectronPortBlockEntity;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ReinforcedSilicatedEnergyStorageBlockEntity;
@@ -104,6 +106,15 @@ public class CtiBlockEntityType {
     public static final RegistryObject<BlockEntityType<ReinforcedSilicatedEnergyStorageBlockEntity>> REINFORCED_SILICATED_ENERGY_STORAGE =
             BLOCK_ENTITIES.register("reinforced_silicated_energy_storage_be", () ->
                     BlockEntityType.Builder.of(ReinforcedSilicatedEnergyStorageBlockEntity::new, CtiBlock.REINFORCED_SILICATED_ENERGY_STORAGE.get())
+                            .build(null));
+
+    public static final RegistryObject<BlockEntityType<BatchedCasterControllerBlockEntity>> BATCHED_CASTER =
+            BLOCK_ENTITIES.register("batched_caster_controller_be", () ->
+                    BlockEntityType.Builder.of(BatchedCasterControllerBlockEntity::new, CtiBlock.BATCHED_CASTER_CONTROLLER.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<SilicatedItemOutputBlockEntity>> SILICATED_ITEM_OUTPUT =
+            BLOCK_ENTITIES.register("silicated_item_output_be", () ->
+                    BlockEntityType.Builder.of(SilicatedItemOutputBlockEntity::new, CtiBlock.SILICATED_ITEM_OUTPUT.get())
                             .build(null));
 
     public static final RegistryObject<BlockEntityType<SoulForgeControllerBlockEntity>> SOUL_FORGE =

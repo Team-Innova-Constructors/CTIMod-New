@@ -73,6 +73,8 @@ public class JEIPlugin implements IModPlugin {
     public static final RecipeType<com.hoshino.cti.recipe.ElectrolyserRecipe> ELECTROLYSER_ANODE = new RecipeType<>(ELECTROLYSER_ANODE_UID, com.hoshino.cti.recipe.ElectrolyserRecipe.class);
     public static final RecipeType<com.hoshino.cti.recipe.ElectrodeWearRecipe> ELECTRODE_WEAR = new RecipeType<>(com.hoshino.cti.integration.jei.ElectrodeWearRecipeCategory.UID, com.hoshino.cti.recipe.ElectrodeWearRecipe.class);
     public static final RecipeType<com.hoshino.cti.recipe.ElectroplatingRecipe> ELECTROPLATING = new RecipeType<>(com.hoshino.cti.integration.jei.ElectroplatingRecipeCategory.UID, com.hoshino.cti.recipe.ElectroplatingRecipe.class);
+    //铸造炉冷却剂
+    public static final RecipeType<CasterCoolantRecipe> CASTER_COOLANT = new RecipeType<>(CasterCoolantRecipeCategory.UID, CasterCoolantRecipe.class);
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -100,6 +102,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectrolyserRecipeCategory(registration.getJeiHelpers().getGuiHelper(), ELECTROLYSER_ANODE, Component.literal("阳极电解"), new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get())));
         registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectrodeWearRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(CtiItem.ELECTROLYSER_CATHODE_CONTROLLER.get())));
         registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectroplatingRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get())));
+        registration.addRecipeCategories(new CasterCoolantRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -145,6 +148,8 @@ public class JEIPlugin implements IModPlugin {
             registration.addRecipes(ELECTROLYSER_ANODE, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROLYSER_ANODE.get()));
             registration.addRecipes(ELECTRODE_WEAR, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTRODE_WEAR.get()));
             registration.addRecipes(ELECTROPLATING, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.ELECTROPLATING.get()));
+            // 铸造炉冷却剂
+            registration.addRecipes(CASTER_COOLANT, recipeManager.getAllRecipesFor(com.hoshino.cti.register.CtiRecipeTypes.CASTER_COOLANT.get()));
         }
 
         BiomeUtil.INFO_LIST.forEach(string -> {
@@ -202,6 +207,8 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(CtiItem.SILICATED_ENERGY_STORAGE.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
         registration.addRecipeCatalyst(new ItemStack(CtiItem.REINFORCED_SILICATED_ENERGY_STORAGE.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
         registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTRON_P2P_TUNNEL.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTROLYSER_ANODE});
+        // 铸造炉:冷却剂与匠魂浇筑配方
+        registration.addRecipeCatalyst(new ItemStack(CtiItem.BATCHED_CASTER_CONTROLLER.get()), new RecipeType[]{CASTER_COOLANT, TConstructJEIConstants.CASTING_TABLE, TConstructJEIConstants.CASTING_BASIN});
     }
 
     @Override

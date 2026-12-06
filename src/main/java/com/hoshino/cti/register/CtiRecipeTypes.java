@@ -27,6 +27,8 @@ public class CtiRecipeTypes {
     public static final RegistryObject<RecipeType<ElectrodeWearRecipe>> ELECTRODE_WEAR = register("electrolyser_electrode_wear");
     //电镀配方
     public static final RegistryObject<RecipeType<ElectroplatingRecipe>> ELECTROPLATING = register("electrolyser_electroplating");
+    //铸造炉冷却剂
+    public static final RegistryObject<RecipeType<CasterCoolantRecipe>> CASTER_COOLANT = register("caster_coolant");
 
     //机器/工具自定义配方
     public static final RegistryObject<RecipeType<AtmosphereCondensorRecipe>> ATMOSPHERE_CONDENSE = register("atmosphere_condense");

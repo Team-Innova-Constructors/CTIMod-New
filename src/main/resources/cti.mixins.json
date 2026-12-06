@@ -180,6 +180,7 @@
     "TconJEIMixin.ArmorStatsCategoryMixin",
     "TconJEIMixin.HarvestStatsCategoryMixin",
     "TconJEIMixin.RangedStatsCategoryMixin",
+    "TconMixin.HeatingStructureScreenAccessor",
     "TconMixin.ModifierRecipeCategoryMixin",
     "TconMixin.ToolPartItemMixin"
   ],

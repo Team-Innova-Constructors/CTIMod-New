@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "in_structure=false": {
+      "model": "cti:block/batched_caster/hepatizon_cooling_unit"
+    },
+    "in_structure=true": {
+      "model": "cti:block/batched_caster/hepatizon_cooling_unit"
+    }
+  }
+}

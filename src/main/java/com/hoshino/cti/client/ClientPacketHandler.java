@@ -137,4 +137,12 @@ public class ClientPacketHandler {
     public static void handleScorchValue(float value, double addup) {
         EnvironmentalPlayerData.setScorchValue(value, addup);
     }
+
+    public static void handleBatchedCasterSync(BlockPos blockPos, java.util.Map<Integer, CompoundTag> slots) {
+        Level level = Minecraft.getInstance().level;
+        if (level != null && level.isLoaded(blockPos)
+                && level.getBlockEntity(blockPos) instanceof com.hoshino.cti.Blocks.BlockEntity.tinker.caster.BatchedCasterControllerBlockEntity controller) {
+            controller.handleSlotSync(slots);
+        }
+    }
 }

@@ -482,6 +482,15 @@ public class CtiBlock {
                 }
             });
 
+    public static final RegistryObject<Block> BATCHED_CASTER_CONTROLLER = BLOCK.register("batched_caster_controller", () ->
+            new BatchedCasterControllerBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedBricks.get()).sound(SoundType.AMETHYST)));
+    public static final RegistryObject<Block> SILICATED_ITEM_OUTPUT = BLOCK.register("silicated_item_output", () ->
+            new SilicatedItemOutputBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedDrain.get()).sound(SoundType.AMETHYST)));
+    public static final RegistryObject<Block> HEPATIZON_COOLING_UNIT = BLOCK.register("hepatizon_cooling_unit", () ->
+            new CoolingUnitBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedBricks.get()).sound(SoundType.NETHERITE_BLOCK).noOcclusion(), 3.0f));
+    public static final RegistryObject<Block> ZIRCONIUM_COOLING_UNIT = BLOCK.register("zirconium_cooling_unit", () ->
+            new CoolingUnitBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedBricks.get()).sound(SoundType.NETHERITE_BLOCK).noOcclusion(), 16.0f));
+
     public static final RegistryObject<Block> ELECTROLYSER_CATHODE_CONTROLLER = BLOCK.register("electrolyser_cathode_controller", () ->
             new ElectrolyserControllerBlock(BlockBehaviour.Properties.copy(TinkerSmeltery.scorchedBricks.get()).sound(SoundType.AMETHYST).lightLevel(s -> 3), ElectrodeSide.CATHODE) {
                 @Override

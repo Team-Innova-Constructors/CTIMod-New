@@ -41,6 +41,8 @@ public class ctiRecipes {
             .register("electrolyser_electrode_wear",() -> LoadableRecipeSerializer.of(ElectrodeWearRecipe.LOADER));
     public static final RegistryObject<RecipeSerializer<ElectroplatingRecipe>> ELECTROPLATING_SERIALIZER = RECIPE_SERIALIZERS
             .register("electrolyser_electroplating",() -> LoadableRecipeSerializer.of(ElectroplatingRecipe.LOADER));
+    public static final RegistryObject<RecipeSerializer<CasterCoolantRecipe>> CASTER_COOLANT_SERIALIZER = RECIPE_SERIALIZERS
+            .register("caster_coolant",() -> LoadableRecipeSerializer.of(CasterCoolantRecipe.LOADER));
 
     public static final RegistryObject<RecipeSerializer<AtmosphereCondensorRecipe>> ATMOSPHERE_CONDENSE_SERIALIZER = RECIPE_SERIALIZERS
             .register("atmosphere_condense", () -> AtmosphereCondensorRecipe.Serializer.INSTANCE);

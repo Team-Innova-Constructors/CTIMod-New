@@ -21,6 +21,10 @@
     "cti:silicated_energy_storage",
     "cti:reinforced_silicated_energy_storage",
     "cti:li_co_battery",
-    "cti:li_co_battery_used"
+    "cti:li_co_battery_used",
+    "cti:batched_caster_controller",
+    "cti:silicated_item_output",
+    "cti:hepatizon_cooling_unit",
+    "cti:zirconium_cooling_unit"
   ]
 }

@@ -105,12 +105,16 @@ public class ReactiveFLowerBE extends GeneratingFlowerBlockEntity {
                             }
                         }
                     }
-                    tickCollecting++;
+                    if (!usedTypes.isEmpty())
+                        tickCollecting++;
                 }
             } else {
                 tickCollecting = 0;
-                var manaTotal = (Math.min(blaze, ice) * 2) + (Math.min(air, earth) * 2);
-                var manaPerTick = Mth.clamp(manaTotal / 1000, 1, 2000);
+                int manaBlazeIce = Math.min(blaze, ice)*2;
+                int manaAirEarth = Math.min(earth,air)*2;
+                int manaTotal = manaBlazeIce>0?manaBlazeIce:manaAirEarth;
+                manaTotal = manaAirEarth>0&&manaBlazeIce>0?Math.min(manaAirEarth,manaBlazeIce)*2:manaTotal;
+                var manaPerTick = blaze>0&&ice>0&&air>0&&earth>0?Mth.clamp(manaTotal / 1000, 1, 2000):50;
                 if (manaTotal > 0) {
                     burnTime = manaTotal;
                     perGeneration = manaPerTick;

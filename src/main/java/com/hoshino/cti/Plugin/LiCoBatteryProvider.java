@@ -30,7 +30,7 @@ public class LiCoBatteryProvider {
         public void appendServerData(CompoundTag data, ServerPlayer player, Level level, BlockEntity blockEntity, boolean showDetails) {
             if (blockEntity instanceof LiCoBatteryBlockEntity battery) {
                 data.putInt("wear", battery.getWear());
-                data.putInt("max_wear", LiCoBatteryBlockEntity.MAX_WEAR);
+                data.putInt("max_wear", battery.getMaxWear());
             }
         }
 

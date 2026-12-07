@@ -1789,7 +1789,7 @@
   "gui.cti.constrained_drain_hint": "通过该排液孔存入流体时，所存储流体的量不会超过阈值(mB)",
   "block.cti.li_co_battery": "钴酸锂电池",
   "block.cti.li_co_battery_used": "用尽的钴酸锂电池",
-  "tooltip.cti.li_co_battery": "以100kFE/t产生能量。",
+  "tooltip.cti.li_co_battery": "以250kFE/t产生能量。",
   "tooltip.cti.li_co_battery2": "累计输出600MFE后转变为用尽的钴酸锂电池。",
   "tooltip.cti.li_co_battery.wear": "损耗进度：%s",
   "tooltip.cti.li_co_battery_used": "已用尽的钴酸锂电池，无法继续发电。",

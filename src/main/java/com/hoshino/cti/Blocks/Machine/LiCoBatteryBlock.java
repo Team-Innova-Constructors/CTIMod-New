@@ -85,7 +85,7 @@ public class LiCoBatteryBlock extends BaseEntityBlock {
         CompoundTag tag = stack.getTag();
         if (tag != null && tag.contains(LiCoBatteryBlockEntity.TAG_WEAR) && tag.getInt(LiCoBatteryBlockEntity.TAG_WEAR) > 0) {
             String percent = String.format(Locale.ROOT, "%.1f%%",
-                    tag.getInt(LiCoBatteryBlockEntity.TAG_WEAR) * 100f / LiCoBatteryBlockEntity.MAX_WEAR);
+                    tag.getInt(LiCoBatteryBlockEntity.TAG_WEAR) * 100f / 600000);
             tooltip.add(Component.translatable("tooltip.cti.li_co_battery.wear", percent).withStyle(ChatFormatting.GOLD));
         }
     }

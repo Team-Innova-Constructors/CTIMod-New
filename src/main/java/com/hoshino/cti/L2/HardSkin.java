@@ -18,6 +18,7 @@ public class HardSkin extends MobTrait {
     private void LivingDamageEvent(LivingHurtEvent event) {
         var source = event.getSource();
         var target = event.getEntity();
+        if(source.isBypassInvul())return;
         if (target instanceof Mob mob) {
             LazyOptional<MobTraitCap> optional = mob.getCapability(MobTraitCap.CAPABILITY);
             if (optional.resolve().isPresent()) {

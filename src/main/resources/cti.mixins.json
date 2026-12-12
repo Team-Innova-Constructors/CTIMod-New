@@ -35,6 +35,7 @@
     "AetherMixin.SliderMixin",
     "AetherMixin.SpiritMixin",
     "AetherMixin.TreasureChestBlockMixin",
+    "AetherMixin.ValkyrieQueenMixin",
     "Aquamixin.CaptainCorneliaMixin",
     "Aquamixin.ScrollEffectsMixin",
     "BotaniaMixin.GaiaMixin",

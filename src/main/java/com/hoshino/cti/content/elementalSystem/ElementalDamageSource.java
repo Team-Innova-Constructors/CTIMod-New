@@ -29,6 +29,8 @@ public class ElementalDamageSource extends EntityDamageSource {
     @Getter
     protected boolean isChaotic = false;
     @Getter
+    protected boolean isRadiance = false;
+    @Getter
     protected int chaoticMinDamage = 0;
 
     public ElementalDamageSource setFiery(){
@@ -75,6 +77,10 @@ public class ElementalDamageSource extends EntityDamageSource {
         this.isChaotic = true;
         return this;
     }
+    public ElementalDamageSource setRadiance(){
+        this.isRadiance = true;
+        return this;
+    }
     public ElementalDamageSource setChaoticMinDamage(int i){
         this.chaoticMinDamage = i;
         return this;
@@ -82,7 +88,7 @@ public class ElementalDamageSource extends EntityDamageSource {
 
     @Override
     public boolean isBypassArmor() {
-        return this.isBurnt()||this.isChilled()||this.isElectrified()||this.isChaotic()||this.isRadiation()||this.isDragon()||super.isBypassArmor();
+        return this.isBurnt()||this.isChilled()||this.isElectrified()||this.isChaotic()||this.isRadiation()||this.isDragon()||this.isRadiance()||super.isBypassArmor();
     }
 
     public ElementalDamageSource(String pDamageTypeId, Entity pEntity) {
@@ -108,5 +114,9 @@ public class ElementalDamageSource extends EntityDamageSource {
     }
     public static ElementalDamageSource chaotic(Entity entity,int minDamage){
         return new ElementalDamageSource("cti.chaotic",entity).setChaotic().setChaoticMinDamage(minDamage);
+    }
+    /** 掣光流派的掣光伤害：独立的穿甲物理伤害，调用方需自行清空无敌帧。 */
+    public static ElementalDamageSource radiance(Entity entity){
+        return new ElementalDamageSource("cti.radiance",entity).setRadiance();
     }
 }

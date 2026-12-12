@@ -12,6 +12,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -39,6 +41,11 @@ public abstract class CaptainCorneliaMixin extends Monster {
     private void switchW(CallbackInfo ci) {
         if (getMainHandItem().isEmpty()) return;
         ci.cancel();
+    }
+
+    @Inject(method = "createAttributes", at = @At("RETURN"), cancellable = true)
+    private static void cti$overrideBaseHealth(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
+        cir.setReturnValue(cir.getReturnValue().add(Attributes.MAX_HEALTH, 6657f));
     }
 
     @Unique

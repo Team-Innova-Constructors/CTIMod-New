@@ -3,6 +3,7 @@ package com.hoshino.cti.Modifier.Race;
 import com.hoshino.cti.util.CommonUtil;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -16,7 +17,6 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 public class Cutter extends Modifier implements MeleeHitModifierHook , MeleeDamageModifierHook {
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
-        // 此前漏注册 MELEE_DAMAGE，描述中“每级额外提供15点基础增伤”从不生效
         hookBuilder.addHook(this, ModifierHooks.MELEE_HIT, ModifierHooks.MELEE_DAMAGE);
     }
 
@@ -26,7 +26,9 @@ public class Cutter extends Modifier implements MeleeHitModifierHook , MeleeDama
             var target = context.getLivingTarget();
             var attacker = context.getPlayerAttacker();
             if (target == null || attacker == null) return;
-            if(target.getArmorValue()<10)return;
+            if(target instanceof Player)return;
+            if(target.getArmorValue()<5)return;
+
             var maxArmorAttr = target.getAttribute(Attributes.ARMOR);
             if (maxArmorAttr != null) {
                 var modifierId = CommonUtil.UUIDFromAnyString("cutter");

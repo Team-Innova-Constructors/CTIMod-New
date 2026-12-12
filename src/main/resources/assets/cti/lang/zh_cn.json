@@ -1070,7 +1070,7 @@
 
   "modifier.cti.omnipotent": "无所不能",
   "modifier.cti.omnipotent.flavor": "我无所不能！",
-  "modifier.cti.omnipotent.description":"•使工具首个部件的词条额外施加两次，类似于均衡强化的材料特性效果\n对•工业/精炼,遗者/维格利德之影,盈满无效",
+  "modifier.cti.omnipotent.description":"•使工具首个部件的词条额外施加两次，类似于均衡强化的材料特性效果\n•对工业/精炼,遗者/维格利德之影,盈满无效\n•无法被任何方式刻印",
 
   "modifier.cti.ion_apocalypse": "离子启示录",
   "modifier.cti.ion_apocalypse.flavor": "没有什么比这个更绚烂，更致命。",
@@ -1488,15 +1488,15 @@
 
   "modifier.cti.gobber_etch_1": "戈伯刻印阿尔法",
   "modifier.cti.gobber_etch_1.flavor": "戈伯之力[其一]",
-  "modifier.cti.gobber_etch_1.description":"将部件所带有的第一个词条刻印到工具上，部件类型必须与工具兼容。\n §3·§r-15%工具的近战/远程属性",
+  "modifier.cti.gobber_etch_1.description":"将部件所带有的第一个词条刻印到工具上，部件类型必须与工具兼容。\n •§3·§r-15%工具的近战/远程属性\n •戈伯刻印只能存在一个",
 
   "modifier.cti.gobber_etch_2": "戈伯刻印贝塔",
   "modifier.cti.gobber_etch_2.flavor": "戈伯之力[其二]",
-  "modifier.cti.gobber_etch_2.description":"将部件所带有的第二个词条刻印到工具上，部件类型必须与工具兼容。\n §3·§r-10%工具的近战/远程属性",
+  "modifier.cti.gobber_etch_2.description":"将部件所带有的第二个词条刻印到工具上，部件类型必须与工具兼容。\n •§3·§r-10%工具的近战/远程属性\n •戈伯刻印只能存在一个",
 
   "modifier.cti.gobber_etch_3": "戈伯刻印伽马",
   "modifier.cti.gobber_etch_3.flavor": "戈伯之力[其三]",
-  "modifier.cti.gobber_etch_3.description":"将部件所带有的第三个词条刻印到工具上，部件类型必须与工具兼容。\n §3·§r-5%工具的近战/远程属性",
+  "modifier.cti.gobber_etch_3.description":"将部件所带有的第三个词条刻印到工具上，部件类型必须与工具兼容。\n •§3·§r-5%工具的近战/远程属性\n •戈伯刻印只能存在一个",
 
   "modifier.cti.advanced_igneous": "熔火者",
   "modifier.cti.advanced_igneous.flavor": "黑曜石家族特有的耐烧",
@@ -1743,6 +1743,7 @@
   "info.cti.requirement_blasphemy": "渎神强化需要 突破 为前置。",
 
   "attribute.cti.max_insatiable": "最大贪婪",
+  "attribute.cti.max_radiance": "最大掣光",
   "attribute.cti.burnt_inflict": "最大灼伤叠加",
   "attribute.cti.burnt_attack_speed": "灼伤攻击速度",
 
@@ -1816,5 +1817,20 @@
   "gui.cti.batched_caster.coolant_empty": "没有冷却剂",
   "gui.cti.batched_caster.coolant_no_tank": "结构中没有储罐",
   "gui.cti.batched_caster.structure_multiplier": "结构冷却倍率：%sx",
-  "gui.cti.batched_caster.total_speed": "当前冷却速度：%sx"
+  "gui.cti.batched_caster.total_speed": "当前冷却速度：%sx",
+  "key.cti.radiance_overload": "掣光过载",
+  "info.cti.radiance": "§e[工具机制|掣光]§r存储在工具上的掣光流派资源；主手工具只要带有掣光词条就会显示在屏幕最左侧中间，即使掣光值为 0 也显示。右键使用工具即刻完成时积累30%掣光，持续使用则每3tick补充2%掣光值上限的掣光值。掣光≥25%上限时造成伤害会在目标周围5格内生成一道耀斑，造成全额工具伤害并额外附加当前掣光值350%的穿甲掣光光束伤害（无视无敌帧，冷却20tick）。掣光≥60%上限时获得掣光祝福；掣光值攒满后不再自动触发，改为按掣光过载快捷键（默认 X）主动释放：清空全部掣光值并依次触发工具上所有掣光词条的过载技能。掣光值上限基础为50，由手持工具的流派词条提升。",
+  "cti.gui.radiance.value": "掣光 %s/%s",
+  "cti.gui.radiance.overload": "掣光过载",
+  "cti.gui.radiance.overload_ready": "按 %s 释放掣光过载",
+  "cti.message.radiance.not_ready": "掣光值未满，无法释放掣光过载",
+  "death.attack.cti.radiance": "%1$s 被掣光吞没了。",
+  "death.attack.cti.radiance.player": "%1$s 被 %2$s 的掣光吞没了。",
+
+  "modifier.cti.energy_loving": "嗜能",
+  "modifier.cti.energy_loving.flavor": "对能量的渴求！",
+  "modifier.cti.energy_loving.description": "+60掣光值上限\n•+30%掣光获取效率（与其他掣光词条相加）\n•释放耀斑时，额外产生电链连锁附近最近的一个目标\n•掣光过载:为玩家提供持续30秒的抗性提升3和力量5",
+  "modifier.cti.lightning_majesty": "热掣光",
+  "modifier.cti.lightning_majesty.flavor": "轰！",
+  "modifier.cti.lightning_majesty.description": "•每级+10掣光值上限\n•+20%掣光获取效率（与其他掣光词条相加）\n•每级+20%掣光光束伤害\n•掣光光束命中敌人时，向周围5格内的其他生物和本体溅射其20%的魔法伤害\n•掣光过载（快捷键X）：释放全部掣光值，对周围6格内所有生物造成一次300%工具伤害的间接魔法伤害，无视无敌帧"
 }

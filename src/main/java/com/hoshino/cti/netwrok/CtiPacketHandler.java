@@ -17,8 +17,9 @@ public class CtiPacketHandler {
      * 网络协议版本：新增/删除包、调整注册顺序或修改任一包的编解码字段时必须递增，
      * 握手阶段会据此拒绝版本不一致的客户端，避免连入后收到未知包 id 或按错误字段顺序解码而报错断线。
      * 2：新增 PHealthSyncS2C，PMachineEnergySync 结构变更。
+     * 5：新增 PRadianceOverloadC2S（掣光过载快捷键）。
      */
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "5";
     public static SimpleChannel INSTANCE;
     static int id = 0;
 
@@ -136,6 +137,11 @@ public class CtiPacketHandler {
                 .decoder(PBatchedCasterSyncS2C::new)
                 .encoder(PBatchedCasterSyncS2C::toByte)
                 .consumerMainThread(PBatchedCasterSyncS2C::handle)
+                .add();
+        INSTANCE.messageBuilder(PRadianceOverloadC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(PRadianceOverloadC2S::new)
+                .encoder(PRadianceOverloadC2S::toByte)
+                .consumerMainThread(PRadianceOverloadC2S::handle)
                 .add();
     }
 

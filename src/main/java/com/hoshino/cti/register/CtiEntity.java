@@ -54,12 +54,18 @@ public class CtiEntity {
                     .setTrackingRange(8)
                     .setShouldReceiveVelocityUpdates(true)
                     .updateInterval(4).build("thunder_burst"));
-    public static final RegistryObject<EntityType<FierySlashProjectile>> FIERY_SLASH = ENTITIES.register("fiery_slash", () ->
-            EntityType.Builder.of(FierySlashProjectile::new, MobCategory.MISC)
+    public static final RegistryObject<EntityType<FierySlashProjectile>> FIERY_SLASH = ENTITIES.register("fiery_slash", () ->            EntityType.Builder.of(FierySlashProjectile::new, MobCategory.MISC)
                     .sized(8F, 1F)
                     .setTrackingRange(4)
                     .setUpdateInterval(10)
                     .setCustomClientFactory((spawnEntity, world) -> new FierySlashProjectile(CtiEntity.FIERY_SLASH.get(), world))
+                    .setShouldReceiveVelocityUpdates(true));
+    public static final RegistryObject<EntityType<RadianceFlareEntity>> RADIANCE_FLARE = ENTITIES.register("radiance_flare", () ->
+            EntityType.Builder.<RadianceFlareEntity>of(RadianceFlareEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .setTrackingRange(8)
+                    .setUpdateInterval(2)
+                    .setCustomClientFactory((spawnEntity, world) -> new RadianceFlareEntity(CtiEntity.RADIANCE_FLARE.get(), world))
                     .setShouldReceiveVelocityUpdates(true));
     public static final RegistryObject<EntityType<RubyLaserEntity>> RUBY_LASER = ENTITIES.register("plasma_beam",()->EntityType.Builder.<RubyLaserEntity>of(RubyLaserEntity::new, MobCategory.MISC)
             .sized(0.01f,0.01f)

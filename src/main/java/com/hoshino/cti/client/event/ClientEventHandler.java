@@ -22,14 +22,17 @@ import com.hoshino.cti.client.hud.CurseInfoHud;
 import com.hoshino.cti.client.hud.EnvironmentalHud;
 import com.hoshino.cti.client.hud.FoxExposedOverlay;
 import com.hoshino.cti.client.hud.EjianOverlay;
+import com.hoshino.cti.client.hud.RadianceHud;
 import com.hoshino.cti.client.particle.*;
 import com.hoshino.cti.client.particle.ParticleType.StarFallParticleProvider;
 import com.hoshino.cti.client.renderer.projectile.FieryCircleSlashRenderer;
 import com.hoshino.cti.client.renderer.projectile.PlasmaCircleSlashRenderer;
+import com.hoshino.cti.client.renderer.projectile.RadianceBeamRenderer;
 import com.hoshino.cti.client.renderer.projectile.StarDragonAmmoRenderer;
 import com.hoshino.cti.client.util.RenderUtil;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.NksszsPacket;
+import com.hoshino.cti.netwrok.packet.PRadianceOverloadC2S;
 import com.hoshino.cti.netwrok.packet.StarHitPacket;
 import com.hoshino.cti.register.*;
 import com.hoshino.cti.util.Vec3Helper;
@@ -160,6 +163,7 @@ public class ClientEventHandler {
             event.registerEntityRenderer(CtiEntity.star_dragon_ammo.get(), StarDragonAmmoRenderer::new);
             event.registerEntityRenderer(CtiEntity.GEL_CLOUD.get(), NoopRenderer::new);
             event.registerEntityRenderer(CtiEntity.VOID_ARC.get(), NoopRenderer::new);
+            event.registerEntityRenderer(CtiEntity.RADIANCE_FLARE.get(), RadianceBeamRenderer::new);
             event.registerEntityRenderer(CtiEntity.RUSTED_FIREBALL.get(),pContext -> new RenderDragonFireCharge(pContext,true));
             event.registerEntityRenderer(CtiEntity.FIERY_CIRCLE_SLASH.get(), FieryCircleSlashRenderer::new);
             event.registerEntityRenderer(CtiEntity.PLASMA_CIRCLE_SLASH.get(), PlasmaCircleSlashRenderer::new);
@@ -191,6 +195,7 @@ public class ClientEventHandler {
                 event.registerAboveAll("curse", CurseInfoHud.CurseHUD);
                 event.registerAboveAll("exposed", FoxExposedOverlay.EXPOSED_OVERLAY);
                 event.registerAboveAll("ejian", EjianOverlay.VIGNETTE_OVERLAY);
+                event.registerAboveAll("radiance", RadianceHud.RADIANCE_OVERLAY);
                 event.registerAboveAll("overheat",(gui, poseStack, partialTick, screenWidth, screenHeight) -> {
                     var player = SafeClientAccess.getPlayer();
                     if (player!=null){
@@ -240,6 +245,7 @@ public class ClientEventHandler {
         public static void onKeyRegister(RegisterKeyMappingsEvent event) {
             event.register(CtiKeyBinding.STAR_HIT);
             event.register(CtiKeyBinding.NKSSZS);
+            event.register(CtiKeyBinding.RADIANCE_OVERLOAD);
         }
 
         @SubscribeEvent
@@ -383,6 +389,15 @@ public class ClientEventHandler {
                 if (mob != null) {
                     CtiPacketHandler.sendToServer(new NksszsPacket(mob.getUUID()));
                 }
+            }
+        }
+        @SubscribeEvent
+        public static void onRadianceOverloadPressed(InputEvent.Key event) {
+            Player player = Minecraft.getInstance().player;
+            if (player != null && player.level.isClientSide() && CtiKeyBinding.RADIANCE_OVERLOAD.consumeClick()) {
+                // 只要求主手是可改装的工具，是否有掣光流派词条、掣光值是否已满都交给服务端判定
+                if (!(player.getMainHandItem().getItem() instanceof IModifiable)) return;
+                CtiPacketHandler.sendToServer(new PRadianceOverloadC2S());
             }
         }
         @SubscribeEvent

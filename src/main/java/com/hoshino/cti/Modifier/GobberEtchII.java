@@ -11,7 +11,7 @@ import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
-public class GobberEtchII extends EtchedModifier implements ToolStatsModifierHook {
+public class GobberEtchII extends BaseGobberEtch implements ToolStatsModifierHook {
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         super.registerHooks(hookBuilder);
@@ -30,7 +30,7 @@ public class GobberEtchII extends EtchedModifier implements ToolStatsModifierHoo
     @Override
     public void addTraits(IToolContext context, ModifierEntry modifier, TraitBuilder builder, boolean firstEncounter) {
         var part = ItemStack.of(context.getPersistentData().getCompound(getId()));
-        var modifiers = CommonUtil.getModifiersFromPart(part);
+        var modifiers = EtchedModifier.filterBlockedTraits(CommonUtil.getModifiersFromPart(part));
         if (!part.isEmpty()&&firstEncounter&&modifiers.size()>1){
             builder.add(modifiers.get(1));
         }

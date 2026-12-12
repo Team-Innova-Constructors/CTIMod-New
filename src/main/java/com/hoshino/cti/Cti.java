@@ -120,6 +120,7 @@ public class Cti {
             AttributeEntry.add(CtiAttributes.BURNT_INFLICT,false,20000);
             AttributeEntry.add(CtiAttributes.BURNT_ATTACK_SPEED,false,20000);
             AttributeEntry.add(CtiAttributes.MAX_INSATIABLE,false,30000);
+        AttributeEntry.add(CtiAttributes.MAX_RADIANCE,false,30001);
 
             P2PTunnelAttunement.registerAttunementTag(CtiItem.ELECTRON_P2P_TUNNEL.get());
         });

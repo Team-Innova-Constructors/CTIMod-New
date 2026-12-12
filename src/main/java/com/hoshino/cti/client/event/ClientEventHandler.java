@@ -44,8 +44,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.nbt.CompoundTag;
@@ -151,10 +149,6 @@ public class ClientEventHandler {
                 MenuScreens.register(CtiMenu.CONSTRAINED_DRAIN_MENU.get(), ConstrainedDrainScreen::new);
                 MenuScreens.register(CtiMenu.BATCHED_CASTER_MENU.get(), BatchedCasterScreen::new);
                 CtiEntityRenderer.registerEntityRenderers();
-                ItemBlockRenderTypes.setRenderLayer(CtiBlock.SILICATED_GLASS.get(), RenderType.cutout());
-                ItemBlockRenderTypes.setRenderLayer(CtiBlock.SOUL_FORGE_GLASS.get(), RenderType.cutout());
-                ItemBlockRenderTypes.setRenderLayer(CtiBlock.HEPATIZON_COOLING_UNIT.get(), RenderType.cutout());
-                ItemBlockRenderTypes.setRenderLayer(CtiBlock.ZIRCONIUM_COOLING_UNIT.get(), RenderType.cutout());
             });
         }
 

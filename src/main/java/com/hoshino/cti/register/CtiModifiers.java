@@ -16,6 +16,7 @@ import com.hoshino.cti.Modifier.aetherCompact.*;
 import com.hoshino.cti.Modifier.genre.elemental.ElementalRelease;
 import com.hoshino.cti.Modifier.genre.elemental.common.PlasmaActivation;
 import com.hoshino.cti.Modifier.genre.elemental.fiery.*;
+import com.hoshino.cti.Modifier.genre.elemental.radiance.*;
 import com.hoshino.cti.Modifier.genre.floating.FloatingHandler;
 import com.hoshino.cti.Modifier.genre.floating.ReplacedTerritoralSky;
 import com.hoshino.cti.Modifier.genre.insatiable.*;
@@ -340,6 +341,10 @@ public class CtiModifiers {
     public static final StaticModifier<ThermalUnstable> THERMAL_UNSTABLE = MODIFIERS.register("thermal_unstable", ThermalUnstable::new);
     public static final StaticModifier<CriticalBoostBurnt> CRITICAL_BOOST_BURNT = MODIFIERS.register("critical_boost_burnt", CriticalBoostBurnt::new);
     public static final StaticModifier<FierySlashModifier> FIERY_SLASH = MODIFIERS.register("fiery_slash", FierySlashModifier::new);
+
+    // 掣光流派
+    public static final StaticModifier<EnergyLovingModifier> ENERGY_LOVING = MODIFIERS.register("energy_loving", EnergyLovingModifier::new);
+    public static final StaticModifier<LightningMajestyModifier> LIGHTNING_MAJESTY = MODIFIERS.register("lightning_majesty", LightningMajestyModifier::new);
 
     public static final StaticModifier<Immortal> IMMORTAL_STATIC_MODIFIER = MODIFIERS.register("immortal", Immortal::new);
     public static final StaticModifier<Full> FULL_STATIC_MODIFIER = MODIFIERS.register("full", Full::new);

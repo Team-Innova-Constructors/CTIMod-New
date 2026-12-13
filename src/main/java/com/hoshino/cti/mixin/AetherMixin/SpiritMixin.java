@@ -13,6 +13,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -43,6 +45,12 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
     @Shadow public abstract boolean isInvulnerableTo(DamageSource source);
 
     @Shadow(remap = false) public abstract boolean isBossFight();
+
+    @Inject(method = "createMobAttributes", at = @At("RETURN"), cancellable = true)
+    private static void cti$overrideBaseHealth(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
+        // 1500 级、healthFactor=0.03、坦克满级(x3) 时：350234 / (46 * 3) = 350234 / 138
+        cir.setReturnValue(cir.getReturnValue().add(Attributes.MAX_HEALTH, 350234.0D / 138.0D));
+    }
 
     protected SpiritMixin(EntityType<? extends PathfinderMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);

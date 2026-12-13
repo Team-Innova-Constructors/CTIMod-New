@@ -17,6 +17,7 @@ import com.hoshino.cti.Modifier.genre.insatiable.ReplacedWellTrained;
 import com.hoshino.cti.content.elementalSystem.ElementalDamageSource;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import com.hoshino.cti.content.radianceSystem.RadianceHandler;
 import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.*;
 import com.hoshino.cti.util.CurseUtil;
@@ -97,6 +98,9 @@ public class CommonLivingEvents {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
+        if (event.player instanceof ServerPlayer radiancePlayer) {
+            RadianceHandler.syncMaxRadianceAttribute(radiancePlayer);
+        }
         if (event.player instanceof ServerPlayer player && SuperpositionHandler.hasCurio(player, EnigmaticItems.THE_CUBE)) {
             boolean hasHarmful = false;
             for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {

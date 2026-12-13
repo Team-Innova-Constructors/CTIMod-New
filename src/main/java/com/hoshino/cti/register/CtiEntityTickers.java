@@ -42,5 +42,6 @@ public class CtiEntityTickers {
     public static final RegistryObject<EntityTicker> EJIAN = ENTITY_TICKERS.register("ejian", Ejian::new);
     public static final RegistryObject<EntityTicker> EJIAN_COOLDOWN = ENTITY_TICKERS.register("ejian_cooldown", EmptyTicker::new);
     public static final RegistryObject<EntityTicker> CRITICAL_BOOST_BURNT = ENTITY_TICKERS.register("critical_boost_burnt", ()->new EmptyTicker(MobEffectCategory.HARMFUL));
+    public static final RegistryObject<EntityTicker> RADIANCE_FLARE_CD = ENTITY_TICKERS.register("radiance_flare_cd", ()->new EmptyTicker(MobEffectCategory.BENEFICIAL));
 
 }

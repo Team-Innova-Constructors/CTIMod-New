@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.genre.resourceConsuming.overslime.combat;
 
+import cofh.core.init.CoreMobEffects;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.hoshino.cti.Entity.Projectiles.GelCloudEntity;
 import com.hoshino.cti.Modifier.genre.resourceConsuming.overslime.forTrait.OverslimeHandler;
@@ -7,6 +8,8 @@ import com.hoshino.cti.client.CtiParticleType;
 import com.hoshino.cti.register.CtiModifiers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -38,16 +41,11 @@ public class SlimeExplode extends EtSTBaseModifier {
                     living.invulnerableTime = 0;
                     living.hurt(DamageSource.mobAttack(attacker), damage * percentage);
                     living.invulnerableTime = 0;
+                    living.forceAddEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,200,modifier.getLevel()*2-1),living);
+                    living.forceAddEffect(new MobEffectInstance(CoreMobEffects.SUNDERED.get(),200,modifier.getLevel()-1),living);
                 });
                 if (level instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(CtiParticleType.GEL_EXPLOSION.get(), targetCenter.x, targetCenter.y, targetCenter.z, 1, 0, 0, 0, 0);
-                    GelCloudEntity entity = new GelCloudEntity(level);
-                    entity.damage = 0.05f * (modifier.getLevel()*0.125f+0.875f) * damage;
-                    entity.radius = 3 + modifier.getLevel();
-                    entity.lvl = modifier.getLevel();
-                    entity.setOwner(attacker);
-                    entity.setPos(targetCenter);
-                    serverLevel.addFreshEntity(entity);
                 }
             }
         }

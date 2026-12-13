@@ -1320,7 +1320,7 @@
 
   "modifier.cti.slime_explode": "胶黏爆破",
   "modifier.cti.slime_explode.flavor": "到处都黏糊糊的",
-  "modifier.cti.slime_explode.description":"攻击时消耗20黏液覆层释放黏液爆炸，对附近敌人造成25%伤害并产生一片能造成伤害、削减护甲和施加缓慢的烟雾。\n §3·§r工具每有40黏液覆层会增加1%的爆炸伤害比例，最多增加每级100%。",
+  "modifier.cti.slime_explode.description":"攻击时消耗20黏液覆层释放黏液爆炸，对附近敌人造成25%伤害并施加缓慢和碎裂效果。\n §3·§r工具每有40黏液覆层会增加1%的爆炸伤害比例，最多增加每级100%。",
 
   "modifier.cti.replaced_overempire": "黏液帝皇",
   "modifier.cti.replaced_overempire.flavor": "帝国荣光！",
@@ -1356,7 +1356,7 @@
 
   "modifier.cti.replace_overlost": "迷失",
   "modifier.cti.replace_overlost.flavor": "迷途之子",
-  "modifier.cti.replace_overlost.description":"每级+100黏液覆层上限，攻击时每级消耗5黏液覆层+30%近战伤害。\n §3·§r攻击时目标每级缓慢效果都会增加5%伤害和黏液覆层消耗。目标每10秒缓慢时长都会增加20伤害和1黏液覆层消耗。",
+  "modifier.cti.replace_overlost.description":"每级+100黏液覆层上限，攻击时每级消耗5黏液覆层+30%近战伤害。\n §3·§r攻击时目标每级缓慢效果都会增加12.5%伤害和黏液覆层消耗。目标每1秒缓慢时长都会增加2伤害和1黏液覆层消耗。",
 
   "modifier.cti.replace_overlost_armor": "迷失",
   "modifier.cti.replace_overlost_armor.flavor": "迷途之子",

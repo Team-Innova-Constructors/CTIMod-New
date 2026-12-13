@@ -40,7 +40,7 @@ public class ReplaceOverLost extends BasicOverslimeModifier {
                     os.addOverslime(tool,modifier,-boostAdd);
                     damage+= boostAdd *20;
                 }
-                var boostMul = amp*0.05f;
+                var boostMul = amp*0.125f;
                 var consumption = boostAdd*(1+boostMul);
                 consumption += tool.getStats().getInt(GenreManager.OVERSLIME_GENRE.consumption)*boostMul;
                 if (os.getShield(tool)>=consumption){

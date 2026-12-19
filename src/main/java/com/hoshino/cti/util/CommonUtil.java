@@ -1,6 +1,7 @@
 package com.hoshino.cti.util;
 
 import com.aetherteam.aether.data.resources.registries.AetherDimensions;
+import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon;
 import com.google.common.collect.Lists;
 import com.hoshino.cti.Modifier.Armor.AntiCurse;
 import com.hoshino.cti.Modifier.genre.elemental.ElementalRelease;
@@ -12,6 +13,9 @@ import com.hoshino.cti.register.CtiAttributes;
 import com.hoshino.cti.register.CtiEffects;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.mixin.IPlayerMixin;
+import com.marth7th.solidarytinker.tools.tinkeritem.ElectricBatons;
+import com.marth7th.solidarytinker.tools.tinkeritem.Rapier.PerceptionRapier;
+import com.marth7th.solidarytinker.tools.tinkeritem.Soulge.SoulGe;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -39,10 +43,7 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
-import slimeknights.tconstruct.library.tools.nbt.DummyToolStack;
-import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
-import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
-import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.library.tools.nbt.*;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.item.ArmorSlotType;
@@ -64,6 +65,10 @@ public class CommonUtil {
         Collection<String> collection1 = repository.getSelectedIds();
         Collection<String> collection2 = discoverNewPacks(repository, data, collection1);
         reloadPacks(collection2, server);
+    }
+    public static boolean isInteractTool(IToolStackView tool) {
+        var item = tool.getItem();
+        return item instanceof SoulGe||item instanceof ElectricBatons||item instanceof IonizedCannon;
     }
 
     public static void reloadPacks(Collection<String> p_138236_, MinecraftServer server) {

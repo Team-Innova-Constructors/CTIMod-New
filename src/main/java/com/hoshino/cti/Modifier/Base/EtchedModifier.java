@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.Base;
 
+import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.CommonUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -20,24 +21,9 @@ import java.util.List;
 
 
 public class EtchedModifier extends NoLevelsModifier implements ModifierTraitHook, ValidateModifierHook {
-    /**
-     * 刻印黑名单：这里列出的流派特性不会被任何刻印（辉煌刻印、戈伯刻印系列）复制到工具上。
-     * 默认拦住多彩合金绑定的 tinkersinnovation:omnipotent 以及 Cti 的 cti:omnipotent；
-     * 其它词条用 {@link #addBlockedTrait(ModifierId)} 追加
-     */
     private static final List<ModifierId> BLOCKED_TRAITS = new ArrayList<>(List.of(
-            new ModifierId("cti:omnipotent"),
-            new ModifierId("cti:omnipotent"),
-            new ModifierId("cti:omnipotent"),
             new ModifierId("cti:omnipotent")
     ));
-
-    public static void addBlockedTrait(ModifierId id) {
-        if (!BLOCKED_TRAITS.contains(id)) {
-            BLOCKED_TRAITS.add(id);
-        }
-    }
-
 
     /**
      * 该特性是否禁止被刻印。
@@ -71,7 +57,6 @@ public class EtchedModifier extends NoLevelsModifier implements ModifierTraitHoo
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         super.registerHooks(hookBuilder);
         hookBuilder.addHook(this, ModifierHooks.MODIFIER_TRAITS);
-        // 所有刻印（含辉煌刻印）统一在这里拦截黑名单特性，避免刻印完成后才被过滤
         hookBuilder.addHook(this, ModifierHooks.VALIDATE);
     }
 
@@ -86,15 +71,34 @@ public class EtchedModifier extends NoLevelsModifier implements ModifierTraitHoo
     @Override
     public @Nullable Component validate(IToolStackView tool, ModifierEntry modifier) {
         var part = ItemStack.of(tool.getPersistentData().getCompound(getId()));
-        if (part.isEmpty()) {
-            return null;
+        if (!part.isEmpty()) {
+            for (ModifierEntry trait : CommonUtil.getModifiersFromPart(part)) {
+                if (isBlockedTrait(trait.getId())) {
+                    return Component.literal("无法刻印：部件特性「").append(trait.getDisplayName()).append("」被列入刻印黑名单");
+                }
+            }
         }
-        for (ModifierEntry trait : CommonUtil.getModifiersFromPart(part)) {
-            if (isBlockedTrait(trait.getId())) {
-                return Component.literal("无法刻印：部件特性「").append(trait.getDisplayName()).append("」被列入刻印黑名单");
+        if (isLimitedEtch(modifier.getId())) {
+            if (modifier.getLevel() > 1) {
+                return Component.literal("刻印同时只能存在一个");
+            }
+            for (ModifierEntry entry : tool.getModifiers().getModifiers()) {
+                if (entry.getId().equals(modifier.getId())) {
+                    continue;
+                }
+                if (isLimitedEtch(entry.getId())) {
+                    return Component.literal("刻印同时只能存在一个");
+                }
             }
         }
         return null;
+    }
+
+    private static boolean isLimitedEtch(ModifierId id) {
+        return id.equals(CtiModifiers.GLORY_ETCH.getId())
+                || id.equals(CtiModifiers.GOBBER_ETCH_I.getId())
+                || id.equals(CtiModifiers.GOBBER_ETCH_II.getId())
+                || id.equals(CtiModifiers.GOBBER_ETCH_III.getId());
     }
 
     @Override

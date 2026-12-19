@@ -1,7 +1,11 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "loader": "mantle:connected",
   "render_type": "cutout",
+  "parent": "block/cube_all",
   "textures": {
     "all": "cti:block/aluminium_glass"
+  },
+  "connection": {
+    "textures": { "all": "cornerless_full" }
   }
 }

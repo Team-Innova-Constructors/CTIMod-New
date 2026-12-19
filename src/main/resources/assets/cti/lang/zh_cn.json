@@ -1484,7 +1484,7 @@
 
   "modifier.cti.glory_etch": "辉煌刻印",
   "modifier.cti.glory_etch.flavor": "做大做强，再创辉煌！",
-  "modifier.cti.glory_etch.description":"将部件所带有的词条刻印到工具上，部件类型必须与工具兼容。",
+  "modifier.cti.glory_etch.description":"将部件所带有的词条刻印到工具上，部件类型必须与工具兼容。\n •刻印只能存在一个",
 
   "modifier.cti.gobber_etch_1": "戈伯刻印阿尔法",
   "modifier.cti.gobber_etch_1.flavor": "戈伯之力[其一]",

@@ -60,8 +60,7 @@ public interface RadianceFlareDamageHook {
 
     record AllMerger(Collection<RadianceFlareDamageHook> modules) implements RadianceFlareDamageHook {
         @Override
-        public float modifyFlareDamage(IToolStackView tool, ModifierEntry modifier, Player attacker, LivingEntity target,
-                                       float baseDamage, float damage, boolean blessed) {
+        public float modifyFlareDamage(IToolStackView tool, ModifierEntry modifier, Player attacker, LivingEntity target, float baseDamage, float damage, boolean blessed) {
             float result = damage;
             for (RadianceFlareDamageHook hook : this.modules) {
                 result = hook.modifyFlareDamage(tool, modifier, attacker, target, baseDamage, result, blessed);

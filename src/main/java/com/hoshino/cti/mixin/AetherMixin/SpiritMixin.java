@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -42,13 +43,12 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
 
     @Shadow(remap = false) @Nullable public abstract BossRoomTracker<SunSpirit> getDungeon();
 
-    @Shadow public abstract boolean isInvulnerableTo(DamageSource source);
+    @Shadow public abstract boolean isInvulnerableTo(@NotNull DamageSource source);
 
     @Shadow(remap = false) public abstract boolean isBossFight();
 
     @Inject(method = "createMobAttributes", at = @At("RETURN"), cancellable = true)
     private static void cti$overrideBaseHealth(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
-        // 1500 级、healthFactor=0.03、坦克满级(x3) 时：350234 / (46 * 3) = 350234 / 138
         cir.setReturnValue(cir.getReturnValue().add(Attributes.MAX_HEALTH, 350234.0D / 138.0D));
     }
 

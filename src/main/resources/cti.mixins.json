@@ -142,6 +142,7 @@
     "TconMixin.TankItemFluidHandlerMixin",
     "TconMixin.TinkerStationMixin",
     "TconMixin.ToolStatsMixin",
+    "TconMixin.ToolTankHelperMixin",
     "ThermalMixin.FluidReservoirItemMixin",
     "TIMixin.ArmorRedHeartMixin",
     "TIMixin.BlowPipeMixin",

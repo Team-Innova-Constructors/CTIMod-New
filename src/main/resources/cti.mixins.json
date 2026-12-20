@@ -149,6 +149,7 @@
     "TIMixin.CurioExquisiteMixin",
     "TIMixin.GaiaGuardMixin",
     "TIMixin.KnightCrystalCurioMixin",
+    "TIMixin.LaserGunMixin",
     "TIMixin.PlayerAccessor",
     "TIMixin.ReactiveMixin",
     "TIMixin.ReboundMixin",

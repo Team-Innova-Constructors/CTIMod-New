@@ -25,10 +25,7 @@ import com.hoshino.cti.client.hud.EjianOverlay;
 import com.hoshino.cti.client.hud.RadianceHud;
 import com.hoshino.cti.client.particle.*;
 import com.hoshino.cti.client.particle.ParticleType.StarFallParticleProvider;
-import com.hoshino.cti.client.renderer.projectile.FieryCircleSlashRenderer;
-import com.hoshino.cti.client.renderer.projectile.PlasmaCircleSlashRenderer;
-import com.hoshino.cti.client.renderer.projectile.RadianceBeamRenderer;
-import com.hoshino.cti.client.renderer.projectile.StarDragonAmmoRenderer;
+import com.hoshino.cti.client.renderer.projectile.*;
 import com.hoshino.cti.client.util.RenderUtil;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.NksszsPacket;
@@ -161,6 +158,7 @@ public class ClientEventHandler {
             event.registerEntityRenderer(CtiEntity.RUSTED_FIREBALL.get(),pContext -> new RenderDragonFireCharge(pContext,true));
             event.registerEntityRenderer(CtiEntity.FIERY_CIRCLE_SLASH.get(), FieryCircleSlashRenderer::new);
             event.registerEntityRenderer(CtiEntity.PLASMA_CIRCLE_SLASH.get(), PlasmaCircleSlashRenderer::new);
+            event.registerEntityRenderer(CtiEntity.LASER_GUN_LASER.get(), LaserGunLaserRenderer::new);
 
             event.registerBlockEntityRenderer(CtiBlockEntityType.HEPATIZON_BASIN.get(), CastingBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(CtiBlockEntityType.HEPATIZON_TABLE.get(), CastingBlockEntityRenderer::new);

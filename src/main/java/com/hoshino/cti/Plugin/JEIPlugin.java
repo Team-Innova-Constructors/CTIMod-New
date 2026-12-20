@@ -19,7 +19,9 @@ import com.hoshino.cti.util.CommonUtil;
 import com.marth7th.solidarytinker.tools.Stats.PerceptionCoreStats;
 import com.marth7th.solidarytinker.tools.Stats.SoulGeHeartMaterialStats;
 import com.xiaoyue.tinkers_ingenuity.content.library.tools.TIMaterialStats;
+import com.xiaoyue.tinkers_ingenuity.content.tools.stats.BatteryMaterialStats;
 import com.xiaoyue.tinkers_ingenuity.content.tools.stats.CurioMainMaterialStats;
+import com.xiaoyue.tinkers_ingenuity.content.tools.stats.LaserMediumMaterialStats;
 import com.xiaoyue.tinkers_ingenuity.content.tools.stats.TIExtraMaterialStats;
 import me.paypur.tconjei.Utils;
 import me.paypur.tconjei.jei.MaterialStatsWrapper;
@@ -66,6 +68,7 @@ public class JEIPlugin implements IModPlugin {
     public static RecipeType<MaterialStatsWrapper> CURIO_STATS = RecipeType.create("cti", "curio_stats", MaterialStatsWrapper.class);
     public static RecipeType<MaterialStatsWrapper> ST_STATS = RecipeType.create("cti", "st_stats", MaterialStatsWrapper.class);
     public static RecipeType<MaterialStatsWrapper> ETST_STATS = RecipeType.create("cti", "etst_stats", MaterialStatsWrapper.class);
+    public static RecipeType<MaterialStatsWrapper> LASER_GUN_STATS = RecipeType.create("cti", "laser_gun_stats", MaterialStatsWrapper.class);
     //电解炉相关
     public static final ResourceLocation ELECTROLYSER_CATHODE_UID = new ResourceLocation(Cti.MOD_ID, "electrolyser_cathode");
     public static final ResourceLocation ELECTROLYSER_ANODE_UID = new ResourceLocation(Cti.MOD_ID, "electrolyser_anode");
@@ -103,6 +106,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectrodeWearRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(CtiItem.ELECTROLYSER_CATHODE_CONTROLLER.get())));
         registration.addRecipeCategories(new com.hoshino.cti.integration.jei.ElectroplatingRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get())));
         registration.addRecipeCategories(new CasterCoolantRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new TinkerLaserGunStatsCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -166,6 +170,8 @@ public class JEIPlugin implements IModPlugin {
                 w.hasStats(List.of(PlasmaGeneratorMaterialStats.ID, ionizerMaterialStats.ID))).toList());
         registration.addRecipes(ST_STATS, statsWrappers.stream().filter((w) ->
                 w.hasStats(List.of(SoulGeHeartMaterialStats.ID, PerceptionCoreStats.ID))).toList());
+        registration.addRecipes(LASER_GUN_STATS, statsWrappers.stream().filter((w) ->
+                w.hasStats(List.of(LaserMediumMaterialStats.ID, BatteryMaterialStats.ID))).toList());
     }
 
     @Override
@@ -197,9 +203,9 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(IModifiableDisplay.getDisplayStack(etshtinkerItems.constrained_plasma_saber.get()),CIRCUIT_CUTTING);
         registration.addRecipeCatalyst(TConstructJEIConstants.MODIFIER_TYPE,new ModifierEntry(CtiModifiers.CIRCUIT_CUTTING,1),CIRCUIT_CUTTING);
 
-        registration.addRecipeCatalyst(new ItemStack(TinkerTables.tinkerStation.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS});
-        registration.addRecipeCatalyst(new ItemStack(TinkerTables.tinkersAnvil.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS});
-        registration.addRecipeCatalyst(new ItemStack(TinkerTables.scorchedAnvil.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS});
+        registration.addRecipeCatalyst(new ItemStack(TinkerTables.tinkerStation.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS,LASER_GUN_STATS});
+        registration.addRecipeCatalyst(new ItemStack(TinkerTables.tinkersAnvil.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS,LASER_GUN_STATS});
+        registration.addRecipeCatalyst(new ItemStack(TinkerTables.scorchedAnvil.asItem()), new RecipeType[]{CURIO_STATS,ETST_STATS,ST_STATS,LASER_GUN_STATS});
         // 电解炉配方催化剂
         registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTROLYSER_CATHODE_CONTROLLER.get()), new RecipeType[]{ELECTROLYSER_CATHODE, ELECTRODE_WEAR, ELECTROPLATING});
         registration.addRecipeCatalyst(new ItemStack(CtiItem.ELECTROLYSER_ANODE_CONTROLLER.get()), new RecipeType[]{ELECTROLYSER_ANODE, ELECTRODE_WEAR, ELECTROPLATING});

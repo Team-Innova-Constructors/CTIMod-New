@@ -97,7 +97,12 @@ public class CtiEntity {
     public static final RegistryObject<EntityType<PlasmaCircleSlashEntity>> PLASMA_CIRCLE_SLASH = ENTITIES.register("plasma_circle_slash", () ->
             EntityType.Builder.<PlasmaCircleSlashEntity>of(PlasmaCircleSlashEntity::new, MobCategory.MISC).sized(3F, 0.1F)
                     .setTrackingRange(4).setUpdateInterval(10).setCustomClientFactory((spawnEntity, world) -> new PlasmaCircleSlashEntity(world)).setShouldReceiveVelocityUpdates(true));
-
+    public static final RegistryObject<EntityType<LaserGunLaserEntity>> LASER_GUN_LASER = ENTITIES.register("laser_gun_laser",()->EntityType.Builder.<LaserGunLaserEntity>of(LaserGunLaserEntity::new, MobCategory.MISC)
+            .sized(0.01f,0.01f)
+            .setCustomClientFactory(((spawnEntity, level) -> new LaserGunLaserEntity(CtiEntity.LASER_GUN_LASER.get(),level)))
+            .setTrackingRange(8)
+            .setShouldReceiveVelocityUpdates(true)
+            .setUpdateInterval(4));
 
     public static void register(IEventBus bus){
         ENTITIES.register(bus);

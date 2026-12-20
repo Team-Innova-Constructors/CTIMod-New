@@ -319,6 +319,7 @@ public class CtiModifiers {
     public static final StaticModifier<BrightnessBoostModifier> BRIGHTNESS_BOOST = MODIFIERS.register("brightness_boost", BrightnessBoostModifier::new);
     public static final StaticModifier<TurnBadToBlessing> TURN_BAD_TO_BLESSING = MODIFIERS.register("turn_bad_to_blessing", TurnBadToBlessing::new);
     public static final StaticModifier<NarrowEscapeModifier> NARROW_ESCAPE = MODIFIERS.register("narrow_escape", NarrowEscapeModifier::new);
+    public static final StaticModifier<LaserGunBasicModifier> LASER_GUN_BASIC = MODIFIERS.register("laser_gun_basic", LaserGunBasicModifier::new);
 
     public static final StaticModifier<ElementalRelease> ELEMENTAL_RELEASE = MODIFIERS.register("elemental_release", ElementalRelease::new);
 

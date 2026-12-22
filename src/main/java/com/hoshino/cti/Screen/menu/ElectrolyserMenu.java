@@ -1,13 +1,14 @@
 package com.hoshino.cti.Screen.menu;
 
+import com.c2h6s.etshtinker.util.C;
 import com.hoshino.cti.Blocks.BlockEntity.tinker.electrolyser.ElectrolyserControllerBlockEntity;
 import lombok.Getter;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
-import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.util.sync.ValidZeroDataSlot;
 import slimeknights.tconstruct.shared.inventory.TriggeringMultiModuleContainerMenu;
@@ -16,6 +17,7 @@ import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInvento
 import slimeknights.tconstruct.tables.menu.module.SideInventoryContainer;
 
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -35,8 +37,9 @@ public class ElectrolyserMenu extends TriggeringMultiModuleContainerMenu<Heating
     public int getEnergyCapacity() {
         return (int) Math.min(Integer.MAX_VALUE, energyCapacityLong);
     }
+    private final ContainerData data;
 
-    public ElectrolyserMenu(int id, @Nullable Inventory inv, @Nullable HeatingStructureBlockEntity structure) {
+    public ElectrolyserMenu(int id, @Nullable Inventory inv, @Nullable HeatingStructureBlockEntity structure,ContainerData data) {
         super(CtiMenu.ELECTROLYSER_MENU.get(), id, inv, structure);
         if (inv != null && structure != null) {
             MeltingModuleInventory inventory = structure.getMeltingInventory();
@@ -82,10 +85,26 @@ public class ElectrolyserMenu extends TriggeringMultiModuleContainerMenu<Heating
             sideInventory = null;
         }
         addInventorySlots();
+        this.data = data;
+        addDataSlots(this.data);
     }
 
     public ElectrolyserMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-        this(id, inv, getTileEntityFromBuf(buf, HeatingStructureBlockEntity.class));
+        this(id, inv, getTileEntityFromBuf(buf, HeatingStructureBlockEntity.class),new SimpleContainerData(3));
+    }
+
+    public void addWorkStateTooltips(List<Component> toolTips){
+        switch (this.data.get(0)){
+            case 1->{
+                toolTips.add(Component.literal("状态：电荷无法传导").withStyle(ChatFormatting.RED));
+                toolTips.add(Component.literal(" · 可传导:"+this.data.get(1)+"/需传导:"+this.data.get(2)).withStyle(ChatFormatting.GOLD));
+            }
+            case 2->toolTips.add(Component.literal("状态：无可用电极").withStyle(ChatFormatting.RED));
+            case 3->toolTips.add(Component.literal("状态：无可用配方").withStyle(ChatFormatting.RED));
+            case 4->toolTips.add(Component.literal("状态：输入流体不足").withStyle(ChatFormatting.RED));
+            case 5->toolTips.add(Component.literal("状态：输出空间不足").withStyle(ChatFormatting.RED));
+            case 6->toolTips.add(Component.literal("状态：能量不足").withStyle(ChatFormatting.RED));
+        }
     }
 
     @Override

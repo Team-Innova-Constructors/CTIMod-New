@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import slimeknights.mantle.client.screen.ElementScreen;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
 import slimeknights.tconstruct.library.client.GuiUtil;
@@ -20,8 +21,10 @@ import slimeknights.tconstruct.smeltery.client.screen.module.GuiMeltingModule;
 import slimeknights.tconstruct.smeltery.client.screen.module.GuiSmelteryTank;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * 电解炉GUI:与普通匠魂炉大部分一致,除了:
@@ -121,7 +124,10 @@ public class ElectrolyserScreen extends MultiModuleScreen<ElectrolyserMenu> impl
         // 能量tooltip
         int checkX = mouseX - leftPos, checkY = mouseY - topPos;
         if (GuiUtil.isHovered(checkX, checkY, ENERGY_X - 1, ENERGY_Y - 1, ENERGY_W + 2, ENERGY_H + 2)) {
-            renderTooltip(matrices, Component.translatable("gui.cti.tooltip.energy", menu.getEnergyStoredLong(), menu.getEnergyCapacityLong()).withStyle(ChatFormatting.GRAY), mouseX, mouseY);
+            var list = new ArrayList<>(List.of((Component)Component.translatable("gui.cti.tooltip.energy", menu.getEnergyStoredLong(), menu.getEnergyCapacityLong()).withStyle(ChatFormatting.GRAY)));
+            this.menu.addWorkStateTooltips(list);
+            Optional<TooltipComponent> optional = Optional.empty();
+            renderTooltip(matrices, list, optional, mouseX, mouseY);
         }
         // 带损耗值的电极槽tooltip:销毁电极
         if (te instanceof ElectrolyserControllerBlockEntity controller && hoveredSlot != null && hoveredSlot.hasItem()

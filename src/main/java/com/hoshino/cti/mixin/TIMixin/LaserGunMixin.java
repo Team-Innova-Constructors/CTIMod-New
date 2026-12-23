@@ -3,7 +3,7 @@ package com.hoshino.cti.mixin.TIMixin;
 import com.c2h6s.etshtinker.Modifiers.modifiers.etshmodifierfluxed;
 import com.c2h6s.etshtinker.init.etshtinkerToolStats;
 import com.hoshino.cti.Entity.Projectiles.LaserGunLaserEntity;
-import com.hoshino.cti.Modifier.genre.elemental.radiance.SpecialInteractHook;
+import com.hoshino.cti.Modifier.genre.elemental.radiance.InteractFinishHook;
 import com.hoshino.cti.register.CtiEntity;
 import com.xiaoyue.tinkers_ingenuity.content.capability.EnergyCapability;
 import com.xiaoyue.tinkers_ingenuity.content.library.tools.TIToolStats;
@@ -52,7 +52,7 @@ public class LaserGunMixin {
         ItemStack itemStack = player.getItemInHand(hand);
         ToolStack tool = ToolStack.from(itemStack);
         if (!tool.isBroken() && !level.isClientSide&& etshmodifierfluxed.removeEnergy(tool,2500,true,true)) {
-            SpecialInteractHook.beforeFinishAll(tool,player);
+            InteractFinishHook.beforeFinishAll(tool,player);
             float range = ConditionalStatModifierHook.getModifiedStat(tool, player, TIToolStats.LASER_RANGE);
             float cooldown = ConditionalStatModifierHook.getModifiedStat(tool, player, etshtinkerToolStats.COOLDOWN, (Float)tool.getStats().get(TIToolStats.COOLDOWN) * 20.0F);
             float damage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE)*(1+tool.getStats().get(etshtinkerToolStats.DAMAGEMULTIPLIER)));
@@ -68,7 +68,7 @@ public class LaserGunMixin {
             etshmodifierfluxed.removeEnergy(tool,2500,false,true);
             ItemUtils.addCooldown(player, TIItems.LASER_GUN.get(), Math.round(cooldown));
             player.level.playSound(null,player, ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("cataclysm:harbinger_laser")), SoundSource.PLAYERS,0.3f,1);
-            SpecialInteractHook.afterFinishAll(tool,player);
+            InteractFinishHook.afterFinishAll(tool,player);
             return InteractionResultHolder.consume(itemStack);
         }
 

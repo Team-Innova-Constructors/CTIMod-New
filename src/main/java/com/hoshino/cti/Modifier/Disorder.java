@@ -33,22 +33,22 @@ public class Disorder extends EtSTBaseModifier {
                 double d = EtSHrnd().nextDouble() * 1 + 2;
                 Vec3 direction = new Vec3(-(d) * vec3.x, -(d) * vec3.y, -(d) * vec3.z);
                 plasmaexplosionentity explosion = new plasmaexplosionentity(etshtinkerEntity.plasmaexplosionentity.get(), level);
-                explosion.special = "entropic";
                 explosion.damage = damage * i * 0.25f;
                 explosion.particle = etshtinkerParticleType.plasmaexplosionpurple.get();
                 explosion.setPos(new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ()).add(direction));
-                explosion.rayVec3 = vec3.scale(d * 2);
+                explosion.setDeltaMovement(vec3);
+                explosion.setLength((float) (d * 2));
                 level.addFreshEntity(explosion);
                 if (EtSHrnd().nextInt(10) <= modifier.getLevel()) {
                     vec3 = getScatteredVec3(new Vec3(0, EtSHrnd().nextInt(2) == 1 ? 1 : -1, 0), 80).normalize();
                     d = EtSHrnd().nextDouble() * 16 + 16;
                     direction = new Vec3(-(d) * vec3.x, -(d) * vec3.y, -(d) * vec3.z);
                     explosion = new plasmaexplosionentity(etshtinkerEntity.plasmaexplosionentity.get(), level);
-                    explosion.special = "entropic";
                     explosion.damage = damage * 8f / Math.max(1, i);
                     explosion.particle = etshtinkerParticleType.plasmaexplosionpurple.get();
                     explosion.setPos(new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ()).add(direction));
-                    explosion.rayVec3 = vec3.scale(d * 2);
+                    explosion.setDeltaMovement(vec3);
+                    explosion.setLength((float) (d * 2));
                     level.addFreshEntity(explosion);
                 }
             }

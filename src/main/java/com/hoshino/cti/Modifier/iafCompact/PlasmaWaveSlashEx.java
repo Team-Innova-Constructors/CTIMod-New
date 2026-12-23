@@ -1,6 +1,6 @@
 package com.hoshino.cti.Modifier.iafCompact;
 
-import com.c2h6s.etshtinker.Entities.plasmaexplosionentity;
+import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.c2h6s.etshtinker.hooks.PlasmaExplosionHitModifierHook;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
@@ -78,7 +78,7 @@ public class PlasmaWaveSlashEx extends EtSTBaseModifier implements LeftClickModi
     }
 
     @Override
-    public void afterPlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
+    public void afterPlasmaExplosionHit(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, boolean isCritical) {
         if (!explosion.getTags().contains("slash_created")&&explosion.getOwner() instanceof Player player){
             createslash(player,tool);
             explosion.addTag("slash_created");

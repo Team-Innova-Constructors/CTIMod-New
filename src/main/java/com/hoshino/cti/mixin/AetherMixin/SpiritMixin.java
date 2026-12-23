@@ -3,6 +3,8 @@ package com.hoshino.cti.mixin.AetherMixin;
 import com.aetherteam.aether.capability.AetherCapabilities;
 import com.aetherteam.aether.capability.player.AetherPlayer;
 import com.aetherteam.aether.entity.AetherBossMob;
+import com.aetherteam.aether.entity.AetherEntityTypes;
+import com.aetherteam.aether.entity.monster.dungeon.FireMinion;
 import com.aetherteam.aether.entity.monster.dungeon.boss.SunSpirit;
 import com.aetherteam.aether.event.AetherEventDispatch;
 import com.aetherteam.nitrogen.entity.BossRoomTracker;
@@ -10,8 +12,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -22,12 +24,12 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -56,9 +58,15 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
         super(pEntityType, pLevel);
     }
     @Unique
-    private DamageSource cti_new$currentSource;
-    @Unique
     private int cti$freezeTick;
+
+    @Unique
+    private void cti$syncVelocity() {
+        float healthPercentage = Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.1F, 1.0F);
+        double targetVelocity = 1.5D - healthPercentage / 2.0D;
+        this.velocity = Mth.clamp(targetVelocity, 0.1D, 2.0D);
+    }
+
     @Inject(method = "isInvulnerableTo",at = @At("HEAD"), cancellable = true)
     private void isInvulnerableTo(DamageSource source, CallbackInfoReturnable<Boolean> cir){
         if(cti$freezeTick >0){
@@ -70,20 +78,21 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
         if (cti$freezeTick > 0) {
             cti$freezeTick--;
         }
-        SunSpirit sunSpirit = (SunSpirit) (Object) this;
-        float healthPercentage = Math.max(0.1f, sunSpirit.getHealth() / sunSpirit.getMaxHealth());
-        double targetVelocity = 1.5D - healthPercentage / 2;
-        this.velocity = Mth.clamp(targetVelocity, 0.1D, 2.0D);
+        this.cti$syncVelocity();
     }
-    @Inject(method = "hurt", at = @At("HEAD"))
-    private void onHurtHead(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (this.level.isClientSide) return;
-        cti_new$currentSource = source;
-        if (source.getMsgId().equals("aether.ice_crystal")) {
+
+
+    /**
+     * @author
+     * @reason
+     */
+    @Overwrite
+    public boolean hurt(DamageSource source, float amount) {
+        if (!this.level.isClientSide && "aether.ice_crystal".equals(source.getMsgId())) {
             if (source.getEntity() instanceof Player player) {
                 LazyOptional<AetherPlayer> aetherPlayer = player.getCapability(AetherCapabilities.AETHER_PLAYER_CAPABILITY);
                 if (!isBossFight()) {
-                    this.chatWithNearby(Component.translatable("gui.aether.sun_spirit.line9").withStyle(ChatFormatting.GOLD));
+                    this.chatWithNearby(Component.literal("我超李的，我跟你爆了").withStyle(ChatFormatting.GOLD));
                     this.setBossFight(true);
                     if (this.getDungeon() != null) {
                         this.closeRoom();
@@ -94,18 +103,16 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
             }
             cti$freezeTick = 200;
         }
-    }
-    @Inject(method = "hurt", at = @At("RETURN"))
-    private void onHurtReturn(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        cti_new$currentSource = null;
-    }
-    @Redirect(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
-    private boolean redirectSpawnMinion(Level instance, Entity entity) {
-        if (cti_new$currentSource == null) return false;
-        if (cti_new$currentSource.getMsgId().equals("aether.ice_crystal")) {
-            return instance.addFreshEntity(entity);
+        boolean hurt = super.hurt(source, amount);
+        if (!this.level.isClientSide && hurt && this.getHealth() > 0.0F && "aether.ice_crystal".equals(source.getMsgId())
+                && source.getEntity() instanceof LivingEntity livingEntity) {
+            FireMinion fireMinion = new FireMinion(AetherEntityTypes.FIRE_MINION.get(), this.level);
+            fireMinion.setPos(this.position());
+            fireMinion.setTarget(livingEntity);
+            this.level.addFreshEntity(fireMinion);
         }
-        return false;
+        this.cti$syncVelocity();
+        return hurt;
     }
 
     @ModifyArg(method = "customServerAiStep",at = @At(value = "INVOKE", target = "Lcom/aetherteam/aether/entity/monster/dungeon/boss/SunSpirit;setFrozen(Z)V",remap = false))
@@ -114,10 +121,7 @@ public abstract class SpiritMixin extends PathfinderMob implements AetherBossMob
     }
     @Inject(method = "<init>", at = @At("TAIL"))
     private void onConstructorTail(EntityType<? extends PathfinderMob> type, Level level, CallbackInfo ci) {
-        SunSpirit sunSpirit = (SunSpirit) (Object) this;
-        float healthPercentage = Math.max(0.1f, sunSpirit.getHealth() / sunSpirit.getMaxHealth());
-        double targetVelocity = 1.5D -healthPercentage/2;
-        this.velocity = Mth.clamp(targetVelocity, 0.1D, 2.0D);
+        this.cti$syncVelocity();
     }
 
 }

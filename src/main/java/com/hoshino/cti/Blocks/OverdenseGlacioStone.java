@@ -40,10 +40,10 @@ public class OverdenseGlacioStone extends Block {
                     pLevel.setBlockAndUpdate(blockpos, blockState);
                     plasmaexplosionentity entity = new plasmaexplosionentity(etshtinkerEntity.plasmaexplosionentity.get(), pLevel);
                     entity.particle = etshtinkerParticleType.plasmaexplosionpurple.get();
-                    entity.special = "entropic";
-                    entity.scale = 2f;
+                    entity.setScale(2f);
                     entity.damage = 10000;
-                    entity.rayVec3 = new Vec3(0, pRandom.nextInt(12) + 4, 0);
+                    entity.setDeltaMovement(0, 1, 0);
+                    entity.setLength(pRandom.nextInt(12) + 4);
                     entity.setPos(blockpos.getX(), blockpos.getY() - 2, blockpos.getZ());
                     pLevel.addFreshEntity(entity);
                 }

@@ -2,7 +2,7 @@ package com.hoshino.cti.Modifier.aetherCompact;
 
 import com.aetherteam.aether.data.resources.AetherDamageTypes;
 import com.c2h6s.etshtinker.Entities.PlasmaSlashEntity;
-import com.c2h6s.etshtinker.Entities.plasmaexplosionentity;
+import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.c2h6s.etshtinker.hooks.AfterPlasmaSlashHitModifierHook;
 import com.c2h6s.etshtinker.hooks.BeforePlasmaSlashHitModifierHook;
@@ -52,12 +52,12 @@ public class ValkyrieBless extends EtSTBaseModifier implements PlasmaExplosionHi
     }
 
     @Override
-    public void beforePlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
+    public void beforePlasmaExplosionHit(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, boolean isCritical) {
         IN_SLASH_OR_EXPLOSION.set(true);
     }
 
     @Override
-    public void afterPlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
+    public void afterPlasmaExplosionHit(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, boolean isCritical) {
         IN_SLASH_OR_EXPLOSION.remove();
     }
 

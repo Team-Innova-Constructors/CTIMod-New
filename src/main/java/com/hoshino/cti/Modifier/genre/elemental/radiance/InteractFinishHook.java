@@ -44,15 +44,15 @@ import java.util.Collection;
  * {@code entity.level.isClientSide}；本钩子的上下文里没有「目标实体」，若效果需要目标，请在派发前把
  * 目标写进工具的 {@code persistentData}，由词条自己读取。
  */
-public interface SpecialInteractHook {
+public interface InteractFinishHook {
     /**
      * 钩子注册表。分发时通过 {@link #onUsingTickAll} / {@link #beforeFinishAll} / {@link #afterFinishAll}
      * 遍历词条、按词条取钩子，只有调用过 {@code hookBuilder.addHook(this, INTERACT_FINISH)} 的词条
      * 才会拿到自己的实现；未实现该接口的词条会被 {@code hasHook} 跳过。
      */
-    ModuleHook<SpecialInteractHook> INTERACT_FINISH = ModifierHooks.register(Cti.getResource("interact_finish"),
-            SpecialInteractHook.class, AllMerger::new,
-            new SpecialInteractHook() {});
+    ModuleHook<InteractFinishHook> INTERACT_FINISH = ModifierHooks.register(Cti.getResource("interact_finish"),
+            InteractFinishHook.class, AllMerger::new,
+            new InteractFinishHook() {});
 
     /**
      * 工具处于使用中时每个 tick 调用一次。
@@ -120,24 +120,24 @@ public interface SpecialInteractHook {
     /**
      * 多个词条同时实现本钩子时的合并器：本钩子的三个方法都没有返回值，逐个调用即可。
      */
-    record AllMerger(Collection<SpecialInteractHook> modules) implements SpecialInteractHook {
+    record AllMerger(Collection<InteractFinishHook> modules) implements InteractFinishHook {
         @Override
         public void onUsingTick(IToolStackView tool, ModifierEntry modifier, LivingEntity entity) {
-            for (SpecialInteractHook hook : this.modules) {
+            for (InteractFinishHook hook : this.modules) {
                 hook.onUsingTick(tool, modifier, entity);
             }
         }
 
         @Override
         public void beforeFinish(IToolStackView tool, ModifierEntry modifier, LivingEntity entity) {
-            for (SpecialInteractHook hook : this.modules) {
+            for (InteractFinishHook hook : this.modules) {
                 hook.beforeFinish(tool, modifier, entity);
             }
         }
 
         @Override
         public void afterFinish(IToolStackView tool, ModifierEntry modifier, LivingEntity entity) {
-            for (SpecialInteractHook hook : this.modules) {
+            for (InteractFinishHook hook : this.modules) {
                 hook.afterFinish(tool, modifier, entity);
             }
         }

@@ -3,6 +3,7 @@ package com.hoshino.cti.Modifier;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.hoshino.cti.api.interfaces.IModifierWithSpecialDesc;
 import com.hoshino.cti.content.environmentSystem.EDamageSource;
+import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
 import com.hoshino.cti.library.modifier.CtiModifierHook;
 import com.hoshino.cti.library.modifier.hooks.LeftClickModifierHook;
 import net.minecraft.world.entity.Entity;
@@ -44,7 +45,7 @@ public class PressureIndused extends EtSTBaseModifier implements LeftClickModifi
         Entity entity = context.getTarget();
         LivingEntity living = context.getAttacker();
         if (entity instanceof LivingEntity target && living instanceof Player player && !(entity instanceof Player)&&context.isFullyCharged()) {
-            target.hurt(EDamageSource.indirectPressure(false, player,modifier.getLevel()), damageDealt / 6);
+            EnvironmentalHandler.hurtEntity(target, EDamageSource.indirectPressure(false, player,modifier.getLevel()), damageDealt / 6);
         }
     }
 

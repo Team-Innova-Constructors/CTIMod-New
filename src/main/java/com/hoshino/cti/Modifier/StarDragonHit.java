@@ -1,5 +1,7 @@
 package com.hoshino.cti.Modifier;
 
+import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.Entity.Projectiles.StarDragonAmmo;
@@ -70,10 +72,10 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
         if(target instanceof Player)return;
         if(target instanceof TargetDummyEntity)return;
         if(shouldRemove&&!(target instanceof EnderDragon)&&!(target instanceof EntityDragonBase)){
-            EntityUtil.constantKill(target,DamageSource.playerAttack(attacker).bypassArmor().bypassMagic().bypassInvul());
+            EntityUtil.constantKill(target,DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(attacker), 5));
             target.discard();
         }else {
-            EntityUtil.constantKill(target,DamageSource.playerAttack(attacker).bypassArmor().bypassMagic().bypassInvul());
+            EntityUtil.constantKill(target,DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(attacker), 5));
         }
     }
     @Override

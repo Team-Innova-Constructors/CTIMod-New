@@ -2,8 +2,9 @@ package com.hoshino.cti.register;
 
 import com.c2h6s.etshtinker.Entities.damageSources.ThroughSources;
 import com.hoshino.cti.content.environmentSystem.EDamageSource;
+import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
 import com.hoshino.cti.Cti;
-import com.hoshino.cti.util.DamageSourceUtil;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -60,10 +61,10 @@ public class CtiFluid {
         @Override
         public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
             if (!(pEntity instanceof Player player&&player.isCreative())){
-                pEntity.hurt(EDamageSource.ionize(true,10),Float.MAX_VALUE);
-                pEntity.hurt(EDamageSource.scorched(true,10),Float.MAX_VALUE);
-                pEntity.hurt(EDamageSource.frozen(true,10),Float.MAX_VALUE);
-                pEntity.hurt(EDamageSource.pressure(true,10),Float.MAX_VALUE);
+                EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.ionize(true,10),Float.MAX_VALUE);
+                EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.scorched(true,10),Float.MAX_VALUE);
+                EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.frozen(true,10),Float.MAX_VALUE);
+                EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.pressure(true,10),Float.MAX_VALUE);
             }
         }
     });
@@ -113,7 +114,7 @@ public class CtiFluid {
         @Override
         public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
             if(pEntity.invulnerableTime!=0)return;
-            pEntity.hurt(EDamageSource.scorched(true,5),6);
+            EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.scorched(true,5),6);
             pEntity.invulnerableTime=3;
         }
     });

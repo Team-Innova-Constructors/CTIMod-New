@@ -1,5 +1,6 @@
 package com.hoshino.cti.mixin.Aquamixin;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.register.CtiEntityTickers;
@@ -51,8 +52,7 @@ public abstract class CaptainCorneliaMixin extends Monster {
     @Unique
     private static EntityDamageSource cti_new$KNLY(LivingEntity entity) {
         var s = new EntityDamageSource("keniliyahurt", entity);
-        s.bypassArmor().bypassMagic();
-        return s;
+        return DamageSourceUtil.setDamageLevel(s, 3);
     }
 
     @Inject(method = "m_7327_", at = @At("HEAD"))

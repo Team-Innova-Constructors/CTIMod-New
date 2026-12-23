@@ -1,7 +1,6 @@
 package com.hoshino.cti.mixin.L2;
 
 import com.gjhi.tinkersinnovation.register.TinkersInnovationModifiers;
-import com.hoshino.cti.content.environmentSystem.IEnvironmentalSource;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.SearchTools;
 import com.hoshino.cti.util.method.GetModifierLevel;
@@ -56,7 +55,6 @@ public abstract class UndyingTraitMixin extends LegendaryTrait {
         if (!this.validTarget(living)) return false;
         if (traitCap.hasTrait(LHTraits.SPLIT.get())) return false;
         if (source.isBypassInvul()) return false;
-        if (source instanceof IEnvironmentalSource) return false;
         if (living.getPersistentData().contains("atomic_dec") || living.getPersistentData().contains("quark_disassemble")) return false;
 
         var attacker = source.getEntity();

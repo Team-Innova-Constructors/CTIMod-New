@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.Meme;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Cti;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
@@ -30,7 +31,7 @@ public class Feima extends NoLevelsModifier implements MeleeHitModifierHook {
             var b=player.getArmorValue();
 
             var c=Math.sqrt((a * a) + (b * b));
-            context.getLivingTarget().hurt(DamageSource.playerAttack(player).setMagic().bypassArmor(),(float) c);
+            context.getLivingTarget().hurt(DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(player).setMagic(), 2),(float) c);
         }
     }
 }

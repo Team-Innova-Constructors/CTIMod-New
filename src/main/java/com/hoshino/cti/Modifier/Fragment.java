@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.register.CtiSounds;
 import net.minecraft.resources.ResourceLocation;
@@ -16,13 +17,11 @@ import net.minecraft.world.phys.AABB;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
-import slimeknights.tconstruct.library.modifiers.hook.armor.ModifyDamageModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.armor.OnAttackedModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
 import java.util.List;
 
@@ -40,7 +39,7 @@ public class Fragment extends Modifier implements OnAttackedModifierHook, Invent
 
     private void runHurt(Mob mob , DamageSource source ,float damage){
         mob.invulnerableTime=0;
-        mob.hurt(source,damage);
+        DamageSourceUtil.hurtWithDamageLevel(mob, source, damage, 2);
     }
 
     @Override
@@ -66,7 +65,7 @@ public class Fragment extends Modifier implements OnAttackedModifierHook, Invent
         iToolStackView.getPersistentData().putInt(FRAGMENT_COOLDOWN,3);
         var area = new AABB(entity.getOnPos()).inflate(8);
         List<Mob> targets = entity.level.getEntitiesOfClass(Mob.class, area, LivingEntity::isAlive);
-        var source = new EntityDamageSource("obsidianhurt", entity).setThorns().bypassArmor();
+        var source = new EntityDamageSource("obsidianhurt", entity).setThorns();
         float DurabilityDamage=iToolStackView.getCurrentDurability() * 0.02f;
         float baseDamage=DurabilityDamage + entity.getMaxHealth() * 0.2f + entity.getArmorValue() * 0.25f;
         targets.forEach(mob -> runHurt(mob,source, Math.min(baseDamage ,50 ) * modifierEntry.getLevel()));

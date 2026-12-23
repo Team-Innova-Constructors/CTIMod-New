@@ -1,36 +1,25 @@
 package com.hoshino.cti.content.elementalSystem;
 
+import com.hoshino.cti.util.Damage.DamageLevelAccess;
 import lombok.Getter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
 
+@Getter
 public class ElementalDamageSource extends EntityDamageSource {
-    @Getter
     protected boolean isFiery = false;
-    @Getter
     protected boolean isBurnt = false;
-    @Getter
     protected boolean isFrozen = false;
-    @Getter
     protected boolean isChilled = false;
-    @Getter
     protected boolean isLightning = false;
-    @Getter
     protected boolean isElectrified = false;
-    @Getter
     protected boolean isRadioactive = false;
-    @Getter
     protected boolean isRadiation = false;
-    @Getter
     protected boolean isDraconic = false;
-    @Getter
     protected boolean isDragon = false;
-    @Getter
     protected boolean isChaotic = false;
-    @Getter
     protected boolean isRadiance = false;
-    @Getter
     protected int chaoticMinDamage = 0;
 
     public ElementalDamageSource setFiery(){
@@ -88,6 +77,7 @@ public class ElementalDamageSource extends EntityDamageSource {
 
     @Override
     public boolean isBypassArmor() {
+        if (((DamageLevelAccess) this).cti$getDamageLevelOverride() != 0) return super.isBypassArmor();
         return this.isBurnt()||this.isChilled()||this.isElectrified()||this.isChaotic()||this.isRadiation()||this.isDragon()||this.isRadiance()||super.isBypassArmor();
     }
 

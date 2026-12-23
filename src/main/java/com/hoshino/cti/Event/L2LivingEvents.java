@@ -1,6 +1,10 @@
 package com.hoshino.cti.Event;
 
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
+import net.minecraft.world.damagesource.EntityDamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
@@ -35,6 +39,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Mod.EventBusSubscriber(modid = Cti.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class L2LivingEvents {
+    @SubscribeEvent
+    public static void prepareTraitDamage(DamageSourcePrepareEvent event) {
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        if (!(event.getSource() instanceof EntityDamageSource source)
+                || !(event.getAttacker() instanceof LivingEntity attacker)) return;
+        // 反射伤害和两个词条自己的追加伤害不再叠加摄魂、破魔。
+        String id = source.getMsgId();
+        if ("mobattackreflect".equals(id) || "dementor".equals(id) || "dispell".equals(id)) return;
+        if (!MobTraitCap.HOLDER.isProper(attacker)) return;
+        var traits = MobTraitCap.HOLDER.get(attacker);
+        if (traits.hasTrait(LHTraits.DISPELL.get())) event.setMinDamageLevel(3);
+        else if (traits.hasTrait(LHTraits.DEMENTOR.get())) event.setMinDamageLevel(2);
+    }
+
     private static final ModifierId VITALITY_ARMOR_ID = new ModifierId("tinkersinnovation:vitality_armor");
     private static final ModifierId HEAL_HALO_ID = new ModifierId("solidarytinker:healhalo");
     private static final ConcurrentHashMap<UUID, Long> LAST_CURSE_SYNC = new ConcurrentHashMap<>();

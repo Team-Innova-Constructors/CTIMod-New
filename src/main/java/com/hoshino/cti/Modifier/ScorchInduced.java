@@ -2,6 +2,7 @@ package com.hoshino.cti.Modifier;
 
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.hoshino.cti.content.environmentSystem.EDamageSource;
+import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,7 +26,7 @@ public class ScorchInduced extends EtSTBaseModifier {
         LivingEntity living = context.getAttacker();
         if (entity instanceof LivingEntity target && living instanceof Player player && !(entity instanceof Player)) {
             target.invulnerableTime = 0;
-            target.hurt(EDamageSource.indirectScorched(false,player,modifier.getLevel()), damageDealt / 6);
+            EnvironmentalHandler.hurtEntity(target, EDamageSource.indirectScorched(false,player,modifier.getLevel()), damageDealt / 6);
             if (getScorchResistance(target) <= 1.5 && getScorchValue(target) < 100) {
                 addScorchValue(target, 5 * modifier.getLevel());
             }
@@ -37,7 +38,7 @@ public class ScorchInduced extends EtSTBaseModifier {
     public boolean modifierOnProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
         if (target != null && projectile instanceof AbstractArrow arrow && attacker instanceof Player player && !(target instanceof Player)) {
             target.invulnerableTime = 0;
-            target.hurt(EDamageSource.indirectScorched(false,player,modifier.getLevel()), (float) (arrow.getBaseDamage() / 12));
+            EnvironmentalHandler.hurtEntity(target, EDamageSource.indirectScorched(false,player,modifier.getLevel()), (float) (arrow.getBaseDamage() / 12));
             if (getScorchResistance(target) <= 1.5 && getScorchValue(target) < 100) {
                 addScorchValue(target, 5 * modifier.getLevel());
             }

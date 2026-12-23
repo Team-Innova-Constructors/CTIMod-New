@@ -1,5 +1,6 @@
 package com.hoshino.cti.Event.AetherEvent;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.aetherteam.aether.entity.monster.dungeon.boss.Slider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +16,7 @@ import static com.hoshino.cti.Cti.MOD_ID;
 
 @Mod.EventBusSubscriber(modid = MOD_ID)
 public class Bosses {
-    private static final DamageSource hurt_for_slider=new DamageSource("special_damage_for_slider").bypassArmor().bypassInvul().bypassMagic();
+    private static final DamageSource SLIDER_DAMAGE = new DamageSource("special_damage_for_slider");
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onHurtStone(LivingDamageEvent event){
@@ -28,7 +29,7 @@ public class Bosses {
                 if(stack.getItem() instanceof ModifiableItem){
                     int digSpeed= ToolStack.from(stack).getStats().getInt(ToolStats.MINING_SPEED);
                     if (digSpeed > 0) {
-                        slider.hurt(hurt_for_slider, digSpeed * 10.0f);
+                        DamageSourceUtil.hurtWithDamageLevel(slider, SLIDER_DAMAGE, digSpeed * 10.0f, 5);
                     }
                 }
             }

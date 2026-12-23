@@ -1,7 +1,8 @@
 package com.hoshino.cti.mixin.AdAstraMixin;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.library.modifier.OxygenS;
-import com.hoshino.cti.util.ILivingEntityMixin;
+import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
 import earth.terrarium.ad_astra.common.entity.system.EntityOxygenSystem;
 import earth.terrarium.ad_astra.common.registry.ModDamageSource;
 import net.minecraft.network.chat.Component;
@@ -20,9 +21,7 @@ import java.util.UUID;
 @Mixin(value = EntityOxygenSystem.class, remap = false)
 public class EntityOxygenSystemMixin {
     @Unique
-    private static final DamageSource cti$OXYGEN_BYPASS_MAGIC = (new DamageSource("oxygen")).bypassArmor().bypassMagic();
-    @Unique
-    private static final DamageSource cti$OXYGEN_BYPASS_ALL = (new DamageSource("oxygen")).bypassArmor().bypassMagic().bypassInvul().bypassEnchantments();
+    private static final DamageSource cti$OXYGEN = new DamageSource("oxygen");
 
     @Inject(method = "oxygenTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z"), cancellable = true)
     private static void runHurt(LivingEntity entity, ServerLevel level, CallbackInfo ci) {
@@ -53,11 +52,12 @@ public class EntityOxygenSystemMixin {
             if (second < 20) {
                 entity.hurt(ModDamageSource.OXYGEN, totalHurt);
             } else if (second < 40) {
-                entity.hurt(cti$OXYGEN_BYPASS_MAGIC, totalHurt);
+                DamageSourceUtil.hurtWithDamageLevel(entity, cti$OXYGEN, totalHurt, 3);
             } else if (second < 60) {
-                entity.hurt(cti$OXYGEN_BYPASS_ALL, totalHurt);
+                DamageSourceUtil.hurtWithDamageLevel(entity, cti$OXYGEN, totalHurt, 5);
             } else {
-                ((ILivingEntityMixin) entity).cti$strictHurt(cti$OXYGEN_BYPASS_ALL, totalHurt, true);
+                var piercing = DamageSourceUtil.setDamageLevel(cti$OXYGEN, DamageSourceUtil.PIERCING_LEVEL);
+                PiercingDamageHooks.hurt(entity, piercing, totalHurt, true);
             }
 
             ci.cancel();

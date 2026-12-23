@@ -1,5 +1,6 @@
 package com.hoshino.cti.Effects;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,7 +13,7 @@ public class AncientDragonFlame extends StaticMobEffect {
     @Override
     public void applyEffectTick(LivingEntity living, int amplifier) {
         if (!living.level.isClientSide && living.tickCount % 20 == 0) {
-            living.hurt(DamageSource.indirectMobAttack(living, living).bypassInvul().bypassArmor().bypassMagic(), living.getMaxHealth() * 0.03f);
+            DamageSourceUtil.hurtWithDamageLevel(living, DamageSource.indirectMobAttack(living, living), living.getMaxHealth() * 0.03f, 5);
         }
     }
 }

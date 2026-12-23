@@ -1,6 +1,7 @@
 package com.hoshino.cti.Entity.Projectiles;
 
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Modifier.StarDragonHit;
 import com.hoshino.cti.client.particle.ParticleType.StarFallParticleType;
 import com.hoshino.cti.register.CtiEntity;
@@ -22,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
 public class StarDragonAmmo extends BaseFallenAmmo {
     public StarDragonAmmo(EntityType<? extends Projectile> pEntityType, Level pLevel) {
@@ -30,8 +30,7 @@ public class StarDragonAmmo extends BaseFallenAmmo {
     }
     private  EntityDamageSource starHit(Player player){
         var source=new EntityDamageSource("star_dragon_hit",player);
-        source.bypassArmor().bypassMagic();
-        return source;
+        return DamageSourceUtil.setDamageLevel(source, 3);
     }
 
     public StarDragonAmmo(LivingEntity owner, Level level, BlockPos targetPosition, float damageAmount, float killThreshold) {

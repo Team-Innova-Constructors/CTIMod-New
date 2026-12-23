@@ -1,5 +1,6 @@
 package com.hoshino.cti.Items.pncMinigunAmmo;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.c2h6s.etshtinker.init.etshtinkerEffects;
 import me.desht.pneumaticcraft.common.config.ConfigHelper;
 import me.desht.pneumaticcraft.common.core.ModUpgrades;
@@ -52,7 +53,7 @@ public class ElectroniumAmmo extends AbstractGunAmmoItem {
     }
 
     protected DamageSource getDamageSource(Minigun minigun) {
-        return DamageSource.playerAttack(minigun.getPlayer()).bypassMagic().bypassArmor();
+        return DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(minigun.getPlayer()), 3);
     }
 
     @Override

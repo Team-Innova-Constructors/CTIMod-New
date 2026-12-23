@@ -1,7 +1,8 @@
 package com.hoshino.cti.Entity.Projectiles.base;
 
 import com.hoshino.cti.util.EntityInRangeUtil;
-import com.hoshino.cti.util.ILivingEntityMixin;
+import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.ProjectileUtil;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import lombok.Getter;
@@ -211,7 +212,9 @@ public class BasicFlyingSwordEntity extends Projectile{
         DamageSource source = this.createDamageSource();
 
 
-        boolean didHit = isTrueHurt&&targetLiving!=null? ((ILivingEntityMixin)targetLiving).cti$strictHurt(source,damage,true) : targetEntity.hurt(source,damage);
+        boolean didHit = isTrueHurt && targetLiving != null
+                ? PiercingDamageHooks.hurt(targetLiving, DamageSourceUtil.setDamageLevel(source, DamageSourceUtil.PIERCING_LEVEL), damage, true)
+                : targetEntity.hurt(source, damage);
 
         this.doAfterHitEffect(targetEntity,damage);
 

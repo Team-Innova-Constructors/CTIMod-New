@@ -37,7 +37,7 @@ public class IonizeIndused extends EtSTBaseModifier implements LeftClickModifier
         if (player.getAttackStrengthScale(0)>0.8&&!level.isClientSide){
             if (target instanceof LivingEntity living && !(target instanceof Player)) {
                 living.invulnerableTime = 0;
-                living.hurt(EDamageSource.indirectIonize(false, player,entry.getLevel()), (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE)/2);
+                EnvironmentalHandler.hurtEntity(living, EDamageSource.indirectIonize(false, player,entry.getLevel()), (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE)/2);
                 if (EnvironmentalHandler.getIonizeResistance(living) <= 1.5 &&EnvironmentalHandler.getIonizeValue(living) < 50) {
                     EnvironmentalHandler.addIonizeValue(living, 4 * entry.getLevel());
                 }

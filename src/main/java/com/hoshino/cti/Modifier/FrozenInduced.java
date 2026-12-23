@@ -26,7 +26,7 @@ public class FrozenInduced extends EtSTBaseModifier {
         LivingEntity living = context.getAttacker();
         if (entity instanceof LivingEntity target && living instanceof Player player && !(target instanceof Player)) {
             target.invulnerableTime = 0;
-            target.hurt(EDamageSource.indirectIonize(false, player,modifier.getLevel()), damageDealt / 4);
+            EnvironmentalHandler.hurtEntity(target, EDamageSource.indirectIonize(false, player,modifier.getLevel()), damageDealt / 4);
             if (getFrozenResistance(target) <= 1.5 && getFrozenValue(target) < 1000) {
                 addFrozenValue(target, 10 * modifier.getLevel());
             }
@@ -38,7 +38,7 @@ public class FrozenInduced extends EtSTBaseModifier {
     public boolean modifierOnProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
         if (target != null && projectile instanceof AbstractArrow arrow && attacker instanceof Player player && !(target instanceof Player)) {
             target.invulnerableTime = 0;
-            target.hurt(EDamageSource.indirectIonize(false, player,modifier.getLevel()), (float) arrow.getBaseDamage() / 4);
+            EnvironmentalHandler.hurtEntity(target, EDamageSource.indirectIonize(false, player,modifier.getLevel()), (float) arrow.getBaseDamage() / 4);
             if (getFrozenResistance(target) <= 1.5 && getFrozenValue(target) < 1000) {
                 addFrozenValue(target, 10 * modifier.getLevel());
             }

@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.iafCompact;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.c2h6s.etshtinker.hooks.PlasmaExplosionHitModifierHook;
@@ -7,7 +8,6 @@ import com.c2h6s.etshtinker.init.etshtinkerHook;
 import com.c2h6s.etshtinker.util.vecCalc;
 import com.github.alexthe666.iceandfire.misc.IafDamageRegistry;
 import com.hoshino.cti.Entity.Projectiles.PlasmaWaveSlashProjectile;
-import com.hoshino.cti.content.environmentSystem.EDamageSource;
 import com.hoshino.cti.library.modifier.CtiModifierHook;
 import com.hoshino.cti.library.modifier.hooks.LeftClickModifierHook;
 import com.hoshino.cti.register.CtiEntity;
@@ -26,7 +26,6 @@ import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
 public class PlasmaWaveSlashEx extends EtSTBaseModifier implements LeftClickModifierHook, PlasmaExplosionHitModifierHook {
     @Override
@@ -69,7 +68,7 @@ public class PlasmaWaveSlashEx extends EtSTBaseModifier implements LeftClickModi
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
         if (context.isExtraAttack()) {
-            DamageSource source = new EntityDamageSource("cti.ionized",context.getAttacker()).bypassArmor().bypassMagic();
+            DamageSource source = DamageSourceUtil.setDamageLevel(new EntityDamageSource("cti.ionized",context.getAttacker()), 3);
             context.getTarget().invulnerableTime = 0;
             context.getTarget().hurt(IafDamageRegistry.causeIndirectDragonLightningDamage(context.getAttacker(), context.getAttacker()), damage*0.5f);
             context.getTarget().invulnerableTime = 0;

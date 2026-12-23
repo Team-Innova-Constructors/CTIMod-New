@@ -5,10 +5,10 @@ import com.c2h6s.etshtinker.init.etshtinkerToolStats;
 import com.c2h6s.etshtinker.util.C;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.TConstruct;
@@ -41,7 +41,7 @@ public class TrinityBlessing extends EtSTBaseModifier implements ToolStatsModifi
     }
 
     public TrinityBlessing() {
-        MinecraftForge.EVENT_BUS.addListener(this::livingattackevent);
+        MinecraftForge.EVENT_BUS.addListener(this::prepareDamage);
         MinecraftForge.EVENT_BUS.addListener(this::livinghurtevent);
     }
 
@@ -62,23 +62,17 @@ public class TrinityBlessing extends EtSTBaseModifier implements ToolStatsModifi
         }
     }
 
-    private void livingattackevent(LivingAttackEvent event) {
-        Entity entity = event.getSource().getEntity();
-        if (entity instanceof LivingEntity attacker) {
-            attacker.getCapability(TinkerDataCapability.CAPABILITY).ifPresent((holder) -> {
-                int level = holder.get(key, 0);
-                if (level > 0) {
-                    event.getSource().bypassArmor();
-                }
-            });
-            if (getMainLevel(attacker, this) > 0) {
-                event.getSource().bypassArmor();
-            } else if (getOffLevel(attacker, this) > 0) {
-                event.getSource().bypassArmor();
-            }
+    private void prepareDamage(DamageSourcePrepareEvent event) {
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        if (!(event.getAttacker() instanceof LivingEntity attacker)) return;
+        if (getMainLevel(attacker, this) > 0 || getOffLevel(attacker, this) > 0) {
+            event.setMinDamageLevel(2);
+            return;
         }
+        attacker.getCapability(TinkerDataCapability.CAPABILITY).ifPresent(holder -> {
+            if (holder.get(key, 0) > 0) event.setMinDamageLevel(2);
+        });
     }
-
 
     @Override
     public void addToolStats(IToolContext context, ModifierEntry modifier, ModifierStatsBuilder builder) {

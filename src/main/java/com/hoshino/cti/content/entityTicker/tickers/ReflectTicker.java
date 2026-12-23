@@ -1,5 +1,6 @@
 package com.hoshino.cti.content.entityTicker.tickers;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.content.entityTicker.EntityTicker;
 import com.hoshino.cti.util.DelayDamageTickerRecord;
 import net.minecraft.server.level.ServerLevel;
@@ -7,7 +8,6 @@ import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,8 +32,8 @@ public class ReflectTicker extends EntityTicker {
                     float Magnification = traitLevel * 0.3F;
                     float reflectAmount =Math.min(living.getHealth() * Magnification, record.totalDamage()) *0.08f*traitLevel;
                     EntityDamageSource mobAttackReflect=new EntityDamageSource("mobattackreflect",living).setThorns();
-                    mobAttackReflect.setScalesWithDifficulty().setMagic().bypassArmor();
-                    livingAttacker.hurt(mobAttackReflect,reflectAmount);
+                    mobAttackReflect.setScalesWithDifficulty().setMagic();
+                    DamageSourceUtil.hurtWithDamageLevel(livingAttacker, mobAttackReflect, reflectAmount, 2);
                 }
             }
         }

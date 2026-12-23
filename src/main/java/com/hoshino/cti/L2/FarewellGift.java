@@ -2,14 +2,12 @@ package com.hoshino.cti.L2;
 
 import com.hoshino.cti.register.CtiHostilityTrait;
 import com.hoshino.cti.register.CtiSounds;
-import com.hoshino.cti.util.ILivingEntityMixin;
 import com.hoshino.cti.util.HealthSync;
 import com.hoshino.cti.util.L2.ExHurtHelper;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
-import dev.xkmc.l2hostility.init.registrate.LHTraits;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -47,12 +45,6 @@ public class FarewellGift extends LegendaryTrait {
                     return;
                 }
                 var gift=new EntityDamageSource("farewell_gift",mob);
-                if(cap.getTraitLevel(LHTraits.DEMENTOR.get())>0){
-                    gift.bypassArmor();
-                }
-                if(cap.getTraitLevel(LHTraits.DISPELL.get())>0){
-                    gift.bypassMagic();
-                }
                 var mobLevel= DifficultyLevel.ofAny(mob);
                 var extraScale=1+mobLevel * 0.005f;
                 var distance=player.distanceTo(target);

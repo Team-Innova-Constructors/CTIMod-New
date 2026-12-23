@@ -2,7 +2,6 @@ package com.hoshino.cti.Modifier;
 
 import com.hoshino.cti.register.CtiToolStats;
 import com.hoshino.cti.util.EntityUtil;
-import com.hoshino.cti.util.ILivingEntityMixin;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;

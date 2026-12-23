@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.genre.resourceConsuming.mana;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Modifier.genre.insatiable.BasicInsatiableModifier;
 import com.hoshino.cti.Modifier.genre.insatiable.forTrait.InsatiableHandler;
 import com.hoshino.cti.client.CtiParticleType;
@@ -13,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
@@ -60,7 +60,7 @@ public class ManaOverload extends BasicInsatiableModifier implements ModifyBurst
     public void afterBurstHitEntity(@Nullable IToolStackView tool, ModifierEntry modifier, List<ModifierEntry> modifierList, @NotNull Entity owner, @NotNull LivingEntity target, ManaBurst burst, IManaBurstExtra burstExtra, float damage) {
         if (tool!=null&&owner instanceof Player player&&player.level instanceof ServerLevel serverLevel&&!burst.entity().getTags().contains("mana_overload_tag")){
             burst.entity().addTag("mana_overload_tag");
-            var source = new EntityDamageSource("cti_mana",owner).bypassArmor().bypassMagic();
+            var source = DamageSourceUtil.setDamageLevel(new EntityDamageSource("cti_mana",owner), 3);
             var slashDamage = damage*0.1f;
             slashDamage = CtiModifiers.OVERSLIME_HANDLER.get().getMeleeDamage(tool,modifier,new ToolAttackContext(player,player, InteractionHand.MAIN_HAND,target,target,false,1,true),slashDamage,slashDamage);
             serverLevel.sendParticles(CtiParticleType.MANA_STRIKE.get(),target.getX(),target.getY()+0.5*target.getBbHeight(),target.getZ(),1,0,0,0,0);
@@ -86,7 +86,7 @@ public class ManaOverload extends BasicInsatiableModifier implements ModifyBurst
             if (ManaItemHandlerImpl.INSTANCE.requestManaExactForTool(((ToolStack)tool).createStack(),player, manaCost,true)){
                 serverLevel.sendParticles(CtiParticleType.MANA_STRIKE.get(),living.getX(),living.getY()+0.5*living.getBbHeight(),living.getZ(),1,0,0,0,0);
                 living.invulnerableTime = 0;
-                living.hurt(new EntityDamageSource("cti_mana",player).bypassArmor(), (float) insatiableLv);
+                living.hurt(DamageSourceUtil.setDamageLevel(new EntityDamageSource("cti_mana",player), 2), (float) insatiableLv);
             }
         }
     }

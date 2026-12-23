@@ -1,23 +1,17 @@
 package com.hoshino.cti.mixin.L2;
 
-import com.hoshino.cti.util.ILivingEntityMixin;
+import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.L2.ExHurtHelper;
-import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
 import dev.xkmc.l2hostility.content.traits.legendary.DementorTrait;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
-import mekanism.common.registries.MekanismItems;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.EntityDamageSource;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Unique;
-import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 @Mixin(value = DementorTrait.class, remap = false)
 public class DementorMixin extends LegendaryTrait {
@@ -35,15 +29,10 @@ public class DementorMixin extends LegendaryTrait {
 
     /**
      * @author firefly
-     * @reason 不让反射伤害被修改
+     * @reason 穿透已在 L2LivingEvents.prepareTraitDamage 中处理，禁止原版回调再次修改共享伤害源。
      */
     @Overwrite
     public void onCreateSource(int level, LivingEntity attacker, LivingAttackEvent event) {
-        if (!(event.getSource() instanceof EntityDamageSource)) return;
-        if (event.getSource().getMsgId().equals("mobattackreflect")) return;
-        if (event.getSource().getMsgId().equals("dispell")) return;
-        if (event.getSource().getMsgId().equals("dementor")) return;
-        event.getSource().bypassArmor();
     }
 
 
@@ -58,7 +47,7 @@ public class DementorMixin extends LegendaryTrait {
             if(totalHurt==0)return;
             if(target.isDeadOrDying()||!target.isAlive())return;
             target.invulnerableTime=0;
-            ((ILivingEntityMixin)target).cti$strictHurt(source,totalHurt,false);
+            PiercingDamageHooks.hurt(target, DamageSourceUtil.setDamageLevel(source, DamageSourceUtil.PIERCING_LEVEL), totalHurt);
         }
     }
 }

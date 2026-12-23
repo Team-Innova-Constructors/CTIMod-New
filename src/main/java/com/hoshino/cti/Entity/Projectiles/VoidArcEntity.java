@@ -1,5 +1,6 @@
 package com.hoshino.cti.Entity.Projectiles;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Entity.Projectiles.base.BasicHurtingFieldEntity;
 import com.hoshino.cti.client.CtiParticleType;
 import com.hoshino.cti.register.CtiEntity;
@@ -38,7 +39,7 @@ public class VoidArcEntity extends BasicHurtingFieldEntity {
     @Override
     public void hurtEntity(LivingEntity living) {
         if (this.getOwner() instanceof LivingEntity)
-            living.hurt(new EntityDamageSource("cti_slime_void",this.getOwner()).bypassArmor().bypassMagic(),getDamage());
+            living.hurt(DamageSourceUtil.setDamageLevel(new EntityDamageSource("cti_slime_void",this.getOwner()), 3),getDamage());
     }
 
     @Override

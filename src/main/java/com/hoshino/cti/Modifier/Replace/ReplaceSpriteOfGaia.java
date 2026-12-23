@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.Replace;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.xiaoyue.tinkers_ingenuity.utils.LoadingUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.world.damagesource.DamageSource;
@@ -47,8 +48,7 @@ public class ReplaceSpriteOfGaia extends Modifier implements MeleeHitModifierHoo
     }
     private EntityDamageSource wither(LivingEntity living){
         var s= new EntityDamageSource(DamageSource.WITHER.msgId,living);
-        s.bypassArmor();
-        return s;
+        return DamageSourceUtil.setDamageLevel(s, 2);
     }
 
     @Override

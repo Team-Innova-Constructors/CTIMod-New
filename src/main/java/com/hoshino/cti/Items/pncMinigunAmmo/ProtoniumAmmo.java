@@ -1,5 +1,6 @@
 package com.hoshino.cti.Items.pncMinigunAmmo;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import me.desht.pneumaticcraft.common.config.ConfigHelper;
 import me.desht.pneumaticcraft.common.core.ModUpgrades;
 import me.desht.pneumaticcraft.common.item.minigun.AbstractGunAmmoItem;
@@ -49,7 +50,7 @@ public class ProtoniumAmmo extends AbstractGunAmmoItem {
     }
 
     protected DamageSource getDamageSource(Minigun minigun, Float amount) {
-        return DamageSource.playerAttack(minigun.getPlayer()).bypassMagic().bypassArmor();
+        return DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(minigun.getPlayer()), 3);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.hoshino.cti.util;
 
+import com.hoshino.cti.util.Damage.DamageImmunity;
 import com.hoshino.cti.Modifier.genre.elemental.fiery.CoronationBurnt;
 import com.hoshino.cti.Modifier.genre.elemental.fiery.Exothermic;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
@@ -123,6 +124,7 @@ public class EntityUtil {
         return false;
     }
     public static void constantKill(LivingEntity entity, DamageSource source){
+        if (DamageImmunity.isAbsolute(entity)) return;
         if (entity.level.isClientSide || entity.isRemoved()) return;
         Entity attacker = source.getEntity();
         entity.invulnerableTime = 0;

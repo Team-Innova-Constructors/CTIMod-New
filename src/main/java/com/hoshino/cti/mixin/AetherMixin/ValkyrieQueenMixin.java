@@ -2,7 +2,6 @@ package com.hoshino.cti.mixin.AetherMixin;
 
 import com.aetherteam.aether.entity.AetherBossMob;
 import com.aetherteam.aether.entity.monster.dungeon.boss.ValkyrieQueen;
-import com.hoshino.cti.util.mixin.slider.ISliderMixin;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;

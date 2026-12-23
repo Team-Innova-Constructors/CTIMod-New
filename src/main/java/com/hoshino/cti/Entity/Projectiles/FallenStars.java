@@ -106,7 +106,7 @@ public class FallenStars extends ItemProjectile {
                     if (living != null && living != this.getOwner() && !hitList.contains(living) && !(living instanceof Player)) {
                         if (this.getOwner() instanceof Player player) {
                             living.invulnerableTime = 0;
-                            living.hurt(getSource(player, living), this.baseDamage);
+                            EnvironmentalHandler.hurtEntity(living, getSource(player, living), this.baseDamage);
                             if (world1 instanceof ServerLevel serverLevel) {
                                 serverLevel.sendParticles(ParticleTypes.EXPLOSION, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), 1, 0, 0, 0, 0);
                                 if (this.environmental == CtiItem.star_frozen.get()) {

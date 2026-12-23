@@ -1,5 +1,6 @@
 package com.hoshino.cti.Event;
 
+import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
 import com.hoshino.cti.content.elementalSystem.ElementalDamageSource;
 import com.hoshino.cti.content.elementalSystem.ElementalHandler;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
@@ -8,8 +9,8 @@ import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiEffects;
 import com.hoshino.cti.register.CtiEntityTickers;
 import com.hoshino.cti.register.CtiModifiers;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.method.GetModifierLevel;
-import com.marth7th.solidarytinker.register.SolidarytinkerModifiers;
 import earth.terrarium.ad_astra.common.util.OxygenUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -18,11 +19,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -39,6 +38,8 @@ public class CommonLivingHurt {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void LivingEntityEffectHurt(LivingHurtEvent event) {
         var entity = event.getEntity();
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        if (entity.getTags().contains("wick")) event.setAmount(event.getAmount() * 3.88F);
         if (event.getSource().getEntity() instanceof ServerPlayer player && player.hasEffect(CtiEffects.numerical_perception.get())) {
             event.setAmount(event.getAmount() * 2);
         }
@@ -69,11 +70,10 @@ public class CommonLivingHurt {
         }
     }
     @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void playerHurtHydra(LivingAttackEvent event) {
-        if (event.getSource().getEntity() instanceof Player) {
-            if (event.getEntity() instanceof Hydra) {
-                event.getSource().bypassArmor();
-            }
+    public static void playerHurtHydra(DamageSourcePrepareEvent event) {
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        if (event.getAttacker() instanceof Player && event.getEntity() instanceof Hydra) {
+            event.setMinDamageLevel(2);
         }
     }
 
@@ -102,6 +102,13 @@ public class CommonLivingHurt {
             event.setCanceled(false);
         }
     }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void prepareWickDamage(DamageSourcePrepareEvent event) {
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        if (event.getEntity().getTags().contains("wick")) event.setMinDamageLevel(3);
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void livingAttackHighest(LivingAttackEvent event){
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {

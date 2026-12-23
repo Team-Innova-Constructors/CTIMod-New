@@ -218,7 +218,7 @@
 
   "modifier.cti.timetojudge": "审判时刻",
   "modifier.cti.timetojudge.flavor": "自此刻起，下达判决",
-  "modifier.cti.timetojudge.description":"攻击怪物后将永久为其施加“罪恶者”标签，当怪物具有这个标签的时候此生物受到所有伤害增加388%(包括其他玩家伤害和虚空伤害）,并且其收到的所有伤害穿透魔法抗性",
+  "modifier.cti.timetojudge.description":"攻击怪物后将永久为其施加“罪恶者”标签，当怪物具有这个标签的时候此生物受到所有伤害增加288%(包括其他玩家伤害和虚空伤害）,并且其收到的所有伤害穿透魔法抗性",
 
   "modifier.cti.netherfire": "地狱之火",
   "modifier.cti.netherfire.flavor": "最后审判已至",

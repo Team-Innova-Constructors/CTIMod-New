@@ -4,7 +4,7 @@ import cofh.core.init.CoreParticles;
 import com.c2h6s.etshtinker.init.etshtinkerParticleType;
 import com.hoshino.cti.Capabilitiess.*;
 import com.hoshino.cti.mixin.EntityAccessor;
-import com.hoshino.cti.util.ILivingEntityMixin;
+import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.PFrozenValueSync;
 import com.hoshino.cti.netwrok.packet.PIonizeValueSync;
@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
@@ -77,21 +78,15 @@ public class EnvironmentalHandler {
     }
 
 
-    //为了避免环境伤害被减免，使用自定义的伤害方法
-    public static boolean hurtEntity(LivingEntity living, DamageSource source, float amount){
-        if (source instanceof IEnvironmentalSource environmental){
-            if (environmental.fromBiomes()) return ((ILivingEntityMixin) living).cti$strictHurt(source,amount,true);
-            else {
-                double protection = 0;
-                AttributeInstance instance = living.getAttribute(environmental.getResistAttribute());
-                if (instance!=null){
-                    protection = instance.getValue();
-                }
-                double multiplier =Math.max(0,environmental.getLevel()-protection) ;
-                return ((ILivingEntityMixin) living).cti$strictHurt(source, (float) (amount*multiplier),true);
-            }
-        }
-        return false;
+    public static boolean hurtEntity(Entity target, DamageSource source, float amount) {
+        return target instanceof LivingEntity living
+                ? hurtEntity(living, source, amount)
+                : target.hurt(source, amount);
+    }
+
+    /** 环境伤害忽略 LivingDeathEvent 的取消结果。 */
+    public static boolean hurtEntity(LivingEntity living, DamageSource source, float amount) {
+        return PiercingDamageHooks.hurt(living, source, amount, true);
     }
 
     //环境刻，每10tick运行一次

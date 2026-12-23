@@ -1,5 +1,6 @@
 package com.hoshino.cti.Event;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.Entity.DisposibleFakePlayer;
 import com.hoshino.cti.Entity.Projectiles.MeteorEntity;
@@ -9,7 +10,6 @@ import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.content.entityTicker.tickers.Ejian;
 import com.hoshino.cti.content.entityTicker.tickers.ReflectTicker;
 import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
-import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.library.modifier.OxygenS;
 import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiModifiers;
@@ -20,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
@@ -82,7 +81,7 @@ public class ServerEvent {
             if (event.getEntity() instanceof ItemEntity||event.getEntity() instanceof ExperienceOrb) event.setCanceled(true);
             else if (event.getEntity()==bolt.getCause()) event.setCanceled(true);
             else if (bolt.getTags().contains("valkyrie")){
-                DamageSource source = new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId,bolt.getCause()).bypassArmor();
+                DamageSource source = DamageSourceUtil.setDamageLevel(new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId,bolt.getCause()), 2);
                 event.getEntity().invulnerableTime=0;
                 event.getEntity().hurt(source,bolt.getDamage());
                 event.getEntity().invulnerableTime=0;

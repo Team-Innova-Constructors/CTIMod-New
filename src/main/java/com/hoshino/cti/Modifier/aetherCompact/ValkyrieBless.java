@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.aetherCompact;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.aetherteam.aether.data.resources.AetherDamageTypes;
 import com.c2h6s.etshtinker.Entities.PlasmaSlashEntity;
 import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
@@ -77,7 +78,7 @@ public class ValkyrieBless extends EtSTBaseModifier implements PlasmaExplosionHi
                 entity.level.addFreshEntity(bolt);
                 IN_SLASH_OR_EXPLOSION.remove();
             } else {
-                DamageSource source = new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId, context.getAttacker()).bypassArmor();
+                DamageSource source = DamageSourceUtil.setDamageLevel(new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId, context.getAttacker()), 2);
                 entity.invulnerableTime = 0;
                 entity.hurt(source, damage * 0.5f * modifier.getLevel());
                 entity.invulnerableTime = 0;

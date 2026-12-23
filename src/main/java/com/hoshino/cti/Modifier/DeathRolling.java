@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.EntityDamageSource;
@@ -12,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -47,7 +47,7 @@ public class DeathRolling extends Modifier implements EntityInteractionModifierH
             for(Mob mob:mobList){
                 EntityDamageSource skd=new EntityDamageSource("skd",player);
                 if(player.getMaxHealth() >80){
-                    skd.bypassArmor();
+                    skd = DamageSourceUtil.setDamageLevel(skd, 2);
                 }
                 mob.hurt(skd,player.getMaxHealth() * 0.2f);
             }

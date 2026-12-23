@@ -1,7 +1,7 @@
 package com.hoshino.cti.Modifier;
 
-import com.hoshino.cti.content.environmentSystem.EDamageSource;
-import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
+import com.hoshino.cti.content.piercingDamage.PiercingDamageSource;
+import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
 import com.marth7th.solidarytinker.register.SolidarytinkerToolstats;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -24,7 +24,7 @@ public class BreakThrough extends NoLevelsModifier implements MeleeHitModifierHo
 
     @Override
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback) {
-        EnvironmentalHandler.hurtEntity(context.getAttacker(),EDamageSource.selfDamage(1),0.075f*context.getAttacker().getMaxHealth());
+        PiercingDamageHooks.hurt(context.getAttacker(),PiercingDamageSource.selfDamage(),0.075f*context.getAttacker().getMaxHealth());
         return knockback;
     }
 

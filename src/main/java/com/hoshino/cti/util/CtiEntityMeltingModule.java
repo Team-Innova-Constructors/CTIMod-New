@@ -3,14 +3,12 @@ package com.hoshino.cti.util;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.register.CtiEntityTickers;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.fluids.FluidStack;
@@ -22,10 +20,8 @@ import slimeknights.tconstruct.library.recipe.entitymelting.EntityMeltingRecipe;
 import slimeknights.tconstruct.library.recipe.entitymelting.EntityMeltingRecipeCache;
 import slimeknights.tconstruct.smeltery.block.entity.module.EntityMeltingModule;
 
-import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
-import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -37,6 +33,7 @@ import java.util.function.Supplier;
  * <p>由 {@code soul_forge} 多方块冶炼炉在 {@code heat()} 中调用。</p>
  */
 public class CtiEntityMeltingModule {
+    private static final DamageSource SOUL_FORGE = new DamageSource("cti_soulforge");
     public static final DamageSource SMELTERY_DAMAGE = EntityMeltingModule.SMELTERY_DAMAGE;
     public static final DamageSource SMELTERY_MAGIC = EntityMeltingModule.SMELTERY_MAGIC;
 
@@ -109,9 +106,7 @@ public class CtiEntityMeltingModule {
                         fluid = new FluidStack(fluid.getFluid(), fluid.getAmount() * multiplier, fluid.getTag());
                     }
                     entity.invulnerableTime = 0;
-                    var source = new DamageSource("cti_soulforge").bypassArmor().bypassEnchantments()
-                            .bypassInvul().bypassMagic();
-                    if (temp>=7000||entity.hurt(source, damage)) {
+                    if (temp >= 7000 || DamageSourceUtil.hurtWithDamageLevel(entity, SOUL_FORGE, damage, 5)) {
                         tank.fill(fluid, FluidAction.EXECUTE);
                         meltedCount++;
                     }

@@ -1,5 +1,6 @@
 package com.hoshino.cti.Modifier.Contributors;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import net.minecraft.world.damagesource.DamageSource;
@@ -37,7 +38,7 @@ public class ArcaneFilling extends BattleModifier {
             int range = level * 2;
             List<Mob> mobbbb = player.level.getEntitiesOfClass(Mob.class, new AABB(x + range, y + range, z + range, x - range, y - range, z - range));
             for (Mob target : mobbbb) {
-                target.hurt(DamageSource.playerAttack(player).bypassArmor().setMagic(), damage);
+                target.hurt(DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(player).setMagic(), 2), damage);
             }
         }
         return damage;

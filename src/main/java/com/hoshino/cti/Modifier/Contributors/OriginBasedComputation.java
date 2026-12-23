@@ -2,13 +2,13 @@ package com.hoshino.cti.Modifier.Contributors;
 
 
 import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
-import net.minecraft.server.level.ServerPlayer;
+import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
 import net.minecraftforge.eventbus.api.Event;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
@@ -18,6 +18,7 @@ import static com.hoshino.cti.register.CtiModifiers.originbasedcomputation;
 public class OriginBasedComputation extends BattleModifier {
     public OriginBasedComputation() {
         MinecraftForge.EVENT_BUS.addListener(this::OnLivingCriticalHit);
+        MinecraftForge.EVENT_BUS.addListener(this::prepareDamage);
     }
 
     @Override
@@ -35,14 +36,19 @@ public class OriginBasedComputation extends BattleModifier {
         }
     }
 
+    private boolean hasOriginWeapon(Entity attacker) {
+        return attacker instanceof Player player
+                && ModifierUtil.getModifierLevel(player.getMainHandItem(), getId()) > 0;
+    }
+
+    private void prepareDamage(DamageSourcePrepareEvent event) {
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        if (hasOriginWeapon(event.getAttacker())) event.setMinDamageLevel(5);
+    }
+
     @Override
     public void LivingAttackEvent(LivingAttackEvent event) {
-        Entity a = event.getSource().getEntity();
-        if (a instanceof Player player) {
-            if (ModifierUtil.getModifierLevel(player.getItemBySlot(EquipmentSlot.MAINHAND), originbasedcomputation.getId()) > 0) {
-                event.getEntity().invulnerableTime = 0;
-                event.getSource().bypassArmor().bypassMagic().bypassInvul().bypassEnchantments();
-            }
-        }
+        // 清除无敌帧和穿透等级独立，保留原触发时机（包括六级攻击）。
+        if (hasOriginWeapon(event.getSource().getEntity())) event.getEntity().invulnerableTime = 0;
     }
 }

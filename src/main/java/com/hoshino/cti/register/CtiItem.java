@@ -263,6 +263,7 @@ public class CtiItem {
         ThermalAugmentRules.flagUniqueAugment(CtiItem.UPGRADE_AUGMENTS_6.get());
         ThermalAugmentRules.flagUniqueAugment(CtiItem.UPGRADE_AUGMENTS_7.get());
         ThermalAugmentRules.flagUniqueAugment(CtiItem.UPGRADE_AUGMENTS_8.get());
+        ThermalAugmentRules.flagUniqueAugment(CtiItem.UPGRADE_AUGMENTS_9.get());
     }
     public static final RegistryObject<Item> UPGRADE_AUGMENTS_4 = ITEMS.register("upgrade_augment_4", () -> new AugmentItem(new Item.Properties().tab(CtiTab.MIXC), AugmentDataHelper.builder()
             .type(TAG_AUGMENT_TYPE_UPGRADE)

@@ -149,6 +149,7 @@
     "TconMixin.ToolStatsMixin",
     "TconMixin.ToolTankHelperMixin",
     "ThermalMixin.FluidReservoirItemMixin",
+    "thermal.ThermalAugmentRulesMixin",
     "TIMixin.ArmorRedHeartMixin",
     "TIMixin.BlowPipeMixin",
     "TIMixin.CurioExquisiteMixin",

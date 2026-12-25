@@ -15,12 +15,14 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraftforge.common.ForgeHooks;
 
 
-/** 环境伤害和其他6级伤害共用的受伤流程。常规 Forge 增减伤事件只接收通知。 */
+/** 6、7 级穿刺伤害共用的受伤流程。常规 Forge 增减伤事件只接收通知。 */
 public final class StrictDamageHooks {
     private StrictDamageHooks() {}
 
-    private static void applyDamage(LivingEntity living, DamageSource pDamageSource, float pDamageAmount) {
-        pDamageAmount = StrictDamageProcess.getStrictDamageForEntity(living,pDamageAmount,pDamageSource);
+    private static void applyDamage(LivingEntity living, DamageSource pDamageSource, float pDamageAmount, boolean unmitigated) {
+        if (!unmitigated) {
+            pDamageAmount = StrictDamageProcess.getStrictDamageForEntity(living, pDamageAmount, pDamageSource);
+        }
         ForgeHooks.onLivingHurt(living, pDamageSource, pDamageAmount);
         ForgeHooks.onLivingDamage(living, pDamageSource, pDamageAmount);
         float f1 = living.getHealth();
@@ -31,7 +33,8 @@ public final class StrictDamageHooks {
 
     public static boolean hurtPrepared(LivingEntity living, DamageSource pSource, float pAmount, boolean bypassRespawn) {
         LivingEntityAccessor accessor = (LivingEntityAccessor) living;
-        if (pSource instanceof IPiercingSource piercing && DamageSourceUtil.isPiercingDamage(pSource)) {
+        boolean unmitigated = DamageSourceUtil.isUnmitigatedDamage(pSource);
+        if (!unmitigated && pSource instanceof IPiercingSource piercing && DamageSourceUtil.isPiercingDamage(pSource)) {
             pAmount = piercing.adjustPiercingAmount(living, pAmount);
         }
         ForgeHooks.onLivingAttack(living, pSource, pAmount);
@@ -50,25 +53,25 @@ public final class StrictDamageHooks {
             boolean flag = false;
             living.animationSpeed = 1.5F;
             boolean flag1 = true;
-            if ((float)living.invulnerableTime > 10.0F) {
+            if (!unmitigated && living.invulnerableTime > 10) {
                 if (pAmount <= accessor.getLastHurt()) {
                     return false;
                 }
 
-                applyDamage(living, pSource, pAmount - accessor.getLastHurt());
+                applyDamage(living, pSource, pAmount - accessor.getLastHurt(), false);
                 accessor.setLastHurt(pAmount);
                 flag1 = false;
             } else {
                 accessor.setLastHurt(pAmount);
                 living.invulnerableTime = 20;
-                applyDamage(living, pSource, pAmount);
+                applyDamage(living, pSource, pAmount, unmitigated);
                 living.hurtDuration = 10;
                 living.hurtTime = living.hurtDuration;
             }
 
             if (pSource.isDamageHelmet() && !living.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 accessor.hurtHelmet(pSource, pAmount);
-                pAmount *= 0.75F;
+                if (!unmitigated) pAmount *= 0.75F;
             }
 
             living.hurtDir = 0.0F;
@@ -137,7 +140,7 @@ public final class StrictDamageHooks {
                 if (flag1 && soundevent != null) {
                     living.playSound(soundevent, accessor.getSoundVolume(), living.getVoicePitch());
                 }
-                StrictDeathHandler.die(living, pSource, bypassRespawn);
+                StrictDeathHandler.die(living, pSource, unmitigated || bypassRespawn);
             } else if (flag1) {
                 accessor.playHurtSound(pSource);
             }

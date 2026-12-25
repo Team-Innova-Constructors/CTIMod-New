@@ -2,6 +2,8 @@ package com.hoshino.cti.Modifier;
 
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import dev.xkmc.l2hostility.content.traits.base.MobTrait;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +25,8 @@ import java.util.List;
 import java.util.Set;
 
 public class CleanAndRemove extends Modifier implements MeleeHitModifierHook {
+    private static final ResourceLocation ROARING_DUMMY = new ResourceLocation("cti_integration", "roaring_dummy");
+
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         super.registerHooks(hookBuilder);
@@ -32,6 +36,7 @@ public class CleanAndRemove extends Modifier implements MeleeHitModifierHook {
     @Override
     public void afterMeleeHit(@NotNull IToolStackView tool, @NotNull ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
         if (context.getTarget() instanceof LivingEntity living && context.isFullyCharged() && !living.level.isClientSide()) {
+            if (ROARING_DUMMY.equals(EntityType.getKey(living.getType()))) return;
             if(hasMiracle(tool)){
                 living.getCapability(MobTraitCap.CAPABILITY).ifPresent(cap -> {
                     Set<MobTrait> set = cap.traits.keySet();

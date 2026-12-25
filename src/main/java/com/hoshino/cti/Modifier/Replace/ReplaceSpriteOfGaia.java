@@ -48,7 +48,7 @@ public class ReplaceSpriteOfGaia extends Modifier implements MeleeHitModifierHoo
     }
     private EntityDamageSource wither(LivingEntity living){
         var s= new EntityDamageSource(DamageSource.WITHER.msgId,living);
-        return DamageSourceUtil.setDamageLevel(s, 2);
+        return DamageSourceUtil.copyWithDamageLevel(s, 2);
     }
 
     @Override

@@ -30,7 +30,7 @@ public class StarDragonAmmo extends BaseFallenAmmo {
     }
     private  EntityDamageSource starHit(Player player){
         var source=new EntityDamageSource("star_dragon_hit",player);
-        return DamageSourceUtil.setDamageLevel(source, 3);
+        return DamageSourceUtil.copyWithDamageLevel(source, 3);
     }
 
     public StarDragonAmmo(LivingEntity owner, Level level, BlockPos targetPosition, float damageAmount, float killThreshold) {

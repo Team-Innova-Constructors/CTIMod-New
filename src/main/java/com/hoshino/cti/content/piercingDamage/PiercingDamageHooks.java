@@ -31,7 +31,7 @@ public final class PiercingDamageHooks {
     public static boolean hurt(LivingEntity target, DamageSource source, float amount, boolean bypassRespawn) {
         if (!DamageSourceUtil.isPiercingDamage(source)) {
             if (!bypassRespawn) return target.hurt(source, amount);
-            source = DamageSourceUtil.setDamageLevel(source, DamageSourceUtil.PIERCING_LEVEL);
+            source = DamageSourceUtil.copyWithDamageLevel(source, DamageSourceUtil.PIERCING_LEVEL);
         }
         if (DamageImmunity.isAbsolute(target)) return false;
         return onPiercingAttack(target, DamageSourcePrepareEvent.prepare(target, source, amount), amount, bypassRespawn);

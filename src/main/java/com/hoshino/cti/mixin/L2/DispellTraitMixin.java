@@ -9,7 +9,6 @@ import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
 import dev.xkmc.l2hostility.content.traits.legendary.DispellTrait;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
 import net.minecraft.ChatFormatting;
-import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -79,14 +78,14 @@ public class DispellTraitMixin extends LegendaryTrait {
             return;
         }
         if (ExHurtHelper.shouldHurt(target)) {
-            var source = new EntityDamageSource("dispell", attacker);
+            var source = DamageSourceUtil.newDamageSourceWithLevel("dispell", attacker, DamageSourceUtil.PIERCING_LEVEL);
             var mobLevel = DifficultyLevel.ofAny(attacker);
             float scale = ExHurtHelper.getScale(target);
             float totalHurt = mobLevel * 0.02f * level * scale;
             if (totalHurt == 0) return;
             if (target.isDeadOrDying() || !target.isAlive()) return;
             target.invulnerableTime = 0;
-            PiercingDamageHooks.hurt(target, DamageSourceUtil.setDamageLevel(source, DamageSourceUtil.PIERCING_LEVEL), totalHurt);
+            PiercingDamageHooks.hurt(target, source, totalHurt);
         }
     }
 

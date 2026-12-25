@@ -1,14 +1,12 @@
 package com.hoshino.cti.L2;
 
 import com.aetherteam.aether.entity.AetherBossMob;
-import com.aetherteam.nitrogen.entity.BossMob;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.content.entityTicker.tickers.Ejian;
 import com.hoshino.cti.register.CtiEntityTickers;
-import com.hoshino.cti.util.HealthSync;
+import com.hoshino.cti.netwrok.Sync.HealthSync;
 import com.hoshino.cti.util.method.GetModifierLevel;
-import dev.xkmc.l2hostility.content.traits.base.MobTrait;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;

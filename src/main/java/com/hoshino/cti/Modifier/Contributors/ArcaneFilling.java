@@ -38,7 +38,7 @@ public class ArcaneFilling extends BattleModifier {
             int range = level * 2;
             List<Mob> mobbbb = player.level.getEntitiesOfClass(Mob.class, new AABB(x + range, y + range, z + range, x - range, y - range, z - range));
             for (Mob target : mobbbb) {
-                target.hurt(DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(player).setMagic(), 2), damage);
+                target.hurt(DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(player).setMagic(), 2), damage);
             }
         }
         return damage;

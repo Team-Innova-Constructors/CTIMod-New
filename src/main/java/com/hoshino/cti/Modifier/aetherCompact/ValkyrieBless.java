@@ -11,7 +11,6 @@ import com.c2h6s.etshtinker.hooks.PlasmaExplosionHitModifierHook;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
@@ -78,7 +77,7 @@ public class ValkyrieBless extends EtSTBaseModifier implements PlasmaExplosionHi
                 entity.level.addFreshEntity(bolt);
                 IN_SLASH_OR_EXPLOSION.remove();
             } else {
-                DamageSource source = DamageSourceUtil.setDamageLevel(new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId, context.getAttacker()), 2);
+                DamageSource source = DamageSourceUtil.newDamageSourceWithLevel(DamageSource.LIGHTNING_BOLT.msgId, context.getAttacker(), 2);
                 entity.invulnerableTime = 0;
                 entity.hurt(source, damage * 0.5f * modifier.getLevel());
                 entity.invulnerableTime = 0;

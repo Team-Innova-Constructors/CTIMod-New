@@ -47,7 +47,7 @@ public class DeathRolling extends Modifier implements EntityInteractionModifierH
             for(Mob mob:mobList){
                 EntityDamageSource skd=new EntityDamageSource("skd",player);
                 if(player.getMaxHealth() >80){
-                    skd = DamageSourceUtil.setDamageLevel(skd, 2);
+                    skd = DamageSourceUtil.copyWithDamageLevel(skd, 2);
                 }
                 mob.hurt(skd,player.getMaxHealth() * 0.2f);
             }

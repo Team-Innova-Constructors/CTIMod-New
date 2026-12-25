@@ -8,7 +8,6 @@ import com.hoshino.cti.util.ParticleContext;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,8 +37,9 @@ public class VoidArcEntity extends BasicHurtingFieldEntity {
 
     @Override
     public void hurtEntity(LivingEntity living) {
-        if (this.getOwner() instanceof LivingEntity)
-            living.hurt(DamageSourceUtil.setDamageLevel(new EntityDamageSource("cti_slime_void",this.getOwner()), 3),getDamage());
+        if (this.getOwner() instanceof LivingEntity owner) {
+            living.hurt(DamageSourceUtil.newDamageSourceWithLevel("cti_slime_void", owner, 3), getDamage());
+        }
     }
 
     @Override

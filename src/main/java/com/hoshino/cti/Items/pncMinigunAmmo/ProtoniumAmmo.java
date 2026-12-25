@@ -50,7 +50,7 @@ public class ProtoniumAmmo extends AbstractGunAmmoItem {
     }
 
     protected DamageSource getDamageSource(Minigun minigun, Float amount) {
-        return DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(minigun.getPlayer()), 3);
+        return DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(minigun.getPlayer()), 3);
     }
 
     @Override

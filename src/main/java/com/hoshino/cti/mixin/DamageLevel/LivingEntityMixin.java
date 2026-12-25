@@ -2,6 +2,7 @@ package com.hoshino.cti.mixin.DamageLevel;
 
 import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
 import com.hoshino.cti.util.Damage.DamageImmunity;
+import com.hoshino.cti.util.Damage.DamageLevelAccess;
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.world.damagesource.CombatRules;
 import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
@@ -19,6 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+    // 显式等级从 1 级起无视格挡。未覆盖的穿甲伤害和穿透箭沿用原版判定。
+    @Inject(method = "isDamageSourceBlocked", at = @At("HEAD"), cancellable = true, require = 1)
+    private void cti$bypassShield(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        if (((DamageLevelAccess) source).cti$getDamageLevelOverride() >= 1) {
+            cir.setReturnValue(false);
+        }
+    }
+
     // 只拦截已入世玩家的服务端扣血，避免干扰初始化、读档、治疗及客户端同步。
     @Inject(method = "setHealth", at = @At("HEAD"), cancellable = true, require = 1)
     private void cti$preventDirectHealthLoss(float health, CallbackInfo ci) {

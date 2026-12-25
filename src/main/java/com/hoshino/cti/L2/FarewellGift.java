@@ -2,7 +2,7 @@ package com.hoshino.cti.L2;
 
 import com.hoshino.cti.register.CtiHostilityTrait;
 import com.hoshino.cti.register.CtiSounds;
-import com.hoshino.cti.util.HealthSync;
+import com.hoshino.cti.netwrok.Sync.HealthSync;
 import com.hoshino.cti.util.L2.ExHurtHelper;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;

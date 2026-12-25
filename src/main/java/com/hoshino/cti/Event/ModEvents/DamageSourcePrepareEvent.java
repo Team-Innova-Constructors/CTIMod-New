@@ -49,8 +49,9 @@ public final class DamageSourcePrepareEvent extends LivingEvent {
     }
 
     public void setDamageLevel(int level) {
+        level = DamageSourceUtil.clampDamageLevel(level);
         if (!DamageSourceUtil.isPiercingDamage(source) && level != getDamageLevel()) {
-            source = DamageSourceUtil.setDamageLevel(source, level);
+            source = DamageSourceUtil.copyWithDamageLevel(source, level);
         }
     }
 
@@ -63,6 +64,6 @@ public final class DamageSourcePrepareEvent extends LivingEvent {
     }
 
     public void addDamageLevel(int delta) {
-        setDamageLevel((int) Math.max(1L, Math.min(5L, (long) getDamageLevel() + delta)));
+        setDamageLevel(DamageSourceUtil.clampDamageLevel((long) getDamageLevel() + delta));
     }
 }

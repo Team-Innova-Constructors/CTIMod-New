@@ -1,6 +1,7 @@
 package com.hoshino.cti.mixin.L2;
 
 import com.gjhi.tinkersinnovation.register.TinkersInnovationModifiers;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.SearchTools;
 import com.hoshino.cti.util.method.GetModifierLevel;
@@ -39,6 +40,7 @@ public abstract class UndyingTraitMixin extends LegendaryTrait {
      */
     @Overwrite()
     public void onDeath(int level, LivingEntity entity, LivingDeathEvent event) {
+        if (DamageSourceUtil.isBypassRespawn(event.getSource())) return;
         if (!entity.getLevel().isClientSide()) {
             if(!cti_new$shouldRespawn(entity,event.getSource()))return;
             entity.setHealth(entity.getMaxHealth());

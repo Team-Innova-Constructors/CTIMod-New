@@ -40,8 +40,14 @@ public final class StrictDeathHandler {
         if (living.isRemoved() || accessor.getDead()) {
             return;
         }
-        if (ForgeHooks.onLivingDeath(living, pDamageSource)&&!bypassRespawn) {
+        bypassRespawn |= DamageSourceUtil.isUnmitigatedDamage(pDamageSource);
+        DamageSource eventSource = DamageSourceUtil.forDeathEvent(pDamageSource, bypassRespawn);
+        if (ForgeHooks.onLivingDeath(living, eventSource) && !bypassRespawn) {
             return;
+        }
+        // 绕过免死时，清除死亡监听器恢复的生命值，再继续死亡流程。
+        if (bypassRespawn && living.getHealth() > 0) {
+            living.setHealth(0);
         }
         if (living instanceof ServerPlayer player){
             accessor.setDead(true);
@@ -100,7 +106,7 @@ public final class StrictDeathHandler {
             player.getCombatTracker().recheckStatus();
             player.setLastDeathLocation(Optional.of(GlobalPos.of(player.level.dimension(), player.blockPosition())));
         }else {
-            living.setHealth(0);
+            if (!bypassRespawn) living.setHealth(0);
             if (!living.isRemoved() && !accessor.getDead()) {
                 Entity entity = pDamageSource.getEntity();
                 LivingEntity livingentity = living.getKillCredit();

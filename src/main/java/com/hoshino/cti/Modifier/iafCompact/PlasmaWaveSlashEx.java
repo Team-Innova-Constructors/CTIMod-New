@@ -13,7 +13,6 @@ import com.hoshino.cti.library.modifier.hooks.LeftClickModifierHook;
 import com.hoshino.cti.register.CtiEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -68,7 +67,7 @@ public class PlasmaWaveSlashEx extends EtSTBaseModifier implements LeftClickModi
     @Override
     public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
         if (context.isExtraAttack()) {
-            DamageSource source = DamageSourceUtil.setDamageLevel(new EntityDamageSource("cti.ionized",context.getAttacker()), 3);
+            DamageSource source = DamageSourceUtil.newDamageSourceWithLevel("cti.ionized", context.getAttacker(), 3);
             context.getTarget().invulnerableTime = 0;
             context.getTarget().hurt(IafDamageRegistry.causeIndirectDragonLightningDamage(context.getAttacker(), context.getAttacker()), damage*0.5f);
             context.getTarget().invulnerableTime = 0;

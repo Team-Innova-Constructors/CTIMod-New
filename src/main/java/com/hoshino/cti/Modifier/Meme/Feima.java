@@ -31,7 +31,7 @@ public class Feima extends NoLevelsModifier implements MeleeHitModifierHook {
             var b=player.getArmorValue();
 
             var c=Math.sqrt((a * a) + (b * b));
-            context.getLivingTarget().hurt(DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(player).setMagic(), 2),(float) c);
+            context.getLivingTarget().hurt(DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(player).setMagic(), 2),(float) c);
         }
     }
 }

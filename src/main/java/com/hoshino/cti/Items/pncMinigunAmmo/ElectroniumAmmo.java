@@ -53,7 +53,7 @@ public class ElectroniumAmmo extends AbstractGunAmmoItem {
     }
 
     protected DamageSource getDamageSource(Minigun minigun) {
-        return DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(minigun.getPlayer()), 3);
+        return DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(minigun.getPlayer()), 3);
     }
 
     @Override

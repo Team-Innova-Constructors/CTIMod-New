@@ -213,7 +213,7 @@ public class BasicFlyingSwordEntity extends Projectile{
 
 
         boolean didHit = isTrueHurt && targetLiving != null
-                ? PiercingDamageHooks.hurt(targetLiving, DamageSourceUtil.setDamageLevel(source, DamageSourceUtil.PIERCING_LEVEL), damage, true)
+                ? PiercingDamageHooks.hurt(targetLiving, DamageSourceUtil.copyWithDamageLevel(source, DamageSourceUtil.PIERCING_LEVEL), damage, true)
                 : targetEntity.hurt(source, damage);
 
         this.doAfterHitEffect(targetEntity,damage);

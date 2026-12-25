@@ -1,6 +1,7 @@
 package com.hoshino.cti.Event;
 
 import cofh.core.init.CoreMobEffects;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import com.aizistral.enigmaticlegacy.registries.EnigmaticItems;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
@@ -397,6 +398,7 @@ public class CommonLivingEvents {
 
     @SubscribeEvent
     public static void miziPreventDeath(LivingDeathEvent event) {
+        if (DamageSourceUtil.isBypassRespawn(event.getSource())) return;
         if (!(event.getEntity() instanceof Player player) || player.level.isClientSide) return;
         var mainStack = player.getMainHandItem();
         if (mainStack.getItem() instanceof IModifiable) {

@@ -1,6 +1,7 @@
 package com.hoshino.cti.Event;
 
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Items.SlimeCanItem;
 import com.hoshino.cti.library.modifier.CtiModifierHook;
 import com.hoshino.cti.library.modifier.hooks.LeftClickModifierHook;
@@ -115,7 +116,8 @@ public class ToolEvents {
         if (livingEntity.level.isClientSide || !livingEntity.isDeadOrDying()) return;
         DamageSource source = event.getSource();
         EquipmentContext context = new EquipmentContext(livingEntity);
-        float healthRemain = OnHoldingPreventDeathHook.onHoldingPreventDeath(CtiModifierHook.PREVENT_DEATH, context, source, livingEntity);
+        float healthRemain = DamageSourceUtil.isBypassRespawn(source) ? 0
+                : OnHoldingPreventDeathHook.onHoldingPreventDeath(CtiModifierHook.PREVENT_DEATH, context, source, livingEntity);
         if (healthRemain > 0) {
             event.setCanceled(true);
             livingEntity.setHealth(healthRemain);

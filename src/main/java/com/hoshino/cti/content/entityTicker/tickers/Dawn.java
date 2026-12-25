@@ -1,14 +1,13 @@
 package com.hoshino.cti.content.entityTicker.tickers;
 
 import com.hoshino.cti.content.entityTicker.EntityTicker;
-import com.hoshino.cti.util.HealthSync;
+import com.hoshino.cti.netwrok.Sync.HealthSync;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.ForgeEventFactory;
-import org.jetbrains.annotations.Nullable;
 
 public class Dawn extends EntityTicker {
     public Dawn() {

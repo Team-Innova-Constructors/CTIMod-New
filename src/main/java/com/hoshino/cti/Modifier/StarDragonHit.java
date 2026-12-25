@@ -72,10 +72,10 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
         if(target instanceof Player)return;
         if(target instanceof TargetDummyEntity)return;
         if(shouldRemove&&!(target instanceof EnderDragon)&&!(target instanceof EntityDragonBase)){
-            EntityUtil.constantKill(target,DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(attacker), 5));
+            EntityUtil.constantKill(target,DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(attacker), 5));
             target.discard();
         }else {
-            EntityUtil.constantKill(target,DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(attacker), 5));
+            EntityUtil.constantKill(target,DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(attacker), 5));
         }
     }
     @Override

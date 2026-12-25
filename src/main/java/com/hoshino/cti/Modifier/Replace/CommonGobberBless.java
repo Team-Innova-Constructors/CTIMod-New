@@ -59,7 +59,7 @@ public class CommonGobberBless extends Modifier implements MeleeDamageModifierHo
     @Override
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
         if (context.getLivingTarget() instanceof WitherBoss wither && context.getAttacker() instanceof Player player && !player.level.isClientSide) {
-            wither.hurt(DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(player), 3), wither.getMaxHealth() * 0.06F);
+            wither.hurt(DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(player), 3), wither.getMaxHealth() * 0.06F);
         }
     }
 

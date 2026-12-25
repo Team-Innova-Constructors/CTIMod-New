@@ -1,4 +1,4 @@
-package com.hoshino.cti.util;
+package com.hoshino.cti.netwrok.Sync;
 
 import com.hoshino.cti.netwrok.CtiPacketHandler;
 import com.hoshino.cti.netwrok.packet.PHealthSyncS2C;

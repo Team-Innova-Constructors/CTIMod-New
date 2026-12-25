@@ -56,7 +56,7 @@ public class EntityOxygenSystemMixin {
             } else if (second < 60) {
                 DamageSourceUtil.hurtWithDamageLevel(entity, cti$OXYGEN, totalHurt, 5);
             } else {
-                var piercing = DamageSourceUtil.setDamageLevel(cti$OXYGEN, DamageSourceUtil.PIERCING_LEVEL);
+                var piercing = DamageSourceUtil.copyWithDamageLevel(cti$OXYGEN, DamageSourceUtil.PIERCING_LEVEL);
                 PiercingDamageHooks.hurt(entity, piercing, totalHurt, true);
             }
 

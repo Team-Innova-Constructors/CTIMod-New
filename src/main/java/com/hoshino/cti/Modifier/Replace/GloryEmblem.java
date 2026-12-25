@@ -53,7 +53,7 @@ public class GloryEmblem extends Modifier implements MeleeHitModifierHook, Proje
         if (getEmblem(tool) >= 10 && targetHealth > playerHealth * 10f) {
             setEmblem(tool,currentEmblem-10);
             var finalDamage=Math.min(targetHealth * 0.15f,500 * level) ;
-            ToolAttackUtil.attackEntitySecondary(DamageSourceUtil.setDamageLevel(DamageSource.playerAttack(player), 2), finalDamage, target, player, true);
+            ToolAttackUtil.attackEntitySecondary(DamageSourceUtil.copyWithDamageLevel(DamageSource.playerAttack(player), 2), finalDamage, target, player, true);
         }
     }
 

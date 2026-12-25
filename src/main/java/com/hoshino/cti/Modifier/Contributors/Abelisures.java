@@ -1,6 +1,7 @@
 package com.hoshino.cti.Modifier.Contributors;
 
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.register.CtiEffects;
 import com.marth7th.solidarytinker.extend.superclass.ArmorModifier;
 import dev.xkmc.l2library.base.effects.EffectUtil;
@@ -33,6 +34,7 @@ public class Abelisures extends ArmorModifier {
     }
 
     private void DeathEvent(LivingDeathEvent event) {
+        if (DamageSourceUtil.isBypassRespawn(event.getSource())) return;
         if (event.getEntity() instanceof Player player && !player.level.isClientSide && player.hasEffect(CtiEffects.Abel.get())) {
             player.setHealth(1);
             event.setCanceled(true);

@@ -21,7 +21,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
@@ -77,11 +76,12 @@ public class ServerEvent {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLightningStrikeEntity(EntityStruckByLightningEvent event){
         LightningBolt bolt = event.getLightning();
-        if (bolt.getCause()!=null){
+        var cause = bolt.getCause();
+        if (cause != null) {
             if (event.getEntity() instanceof ItemEntity||event.getEntity() instanceof ExperienceOrb) event.setCanceled(true);
-            else if (event.getEntity()==bolt.getCause()) event.setCanceled(true);
+            else if (event.getEntity() == cause) event.setCanceled(true);
             else if (bolt.getTags().contains("valkyrie")){
-                DamageSource source = DamageSourceUtil.setDamageLevel(new EntityDamageSource(DamageSource.LIGHTNING_BOLT.msgId,bolt.getCause()), 2);
+                DamageSource source = DamageSourceUtil.newDamageSourceWithLevel(DamageSource.LIGHTNING_BOLT.msgId, cause, 2);
                 event.getEntity().invulnerableTime=0;
                 event.getEntity().hurt(source,bolt.getDamage());
                 event.getEntity().invulnerableTime=0;

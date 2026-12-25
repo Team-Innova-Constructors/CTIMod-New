@@ -52,7 +52,7 @@ public abstract class CaptainCorneliaMixin extends Monster {
     @Unique
     private static EntityDamageSource cti_new$KNLY(LivingEntity entity) {
         var s = new EntityDamageSource("keniliyahurt", entity);
-        return DamageSourceUtil.setDamageLevel(s, 3);
+        return DamageSourceUtil.copyWithDamageLevel(s, 3);
     }
 
     @Inject(method = "m_7327_", at = @At("HEAD"))

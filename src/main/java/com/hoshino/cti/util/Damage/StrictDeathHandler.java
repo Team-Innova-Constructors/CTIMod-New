@@ -53,7 +53,7 @@ public final class StrictDeathHandler {
             accessor.setDead(true);
             ServerPlayerAccessor playerAccessor = (ServerPlayerAccessor) player;
             living.gameEvent(GameEvent.ENTITY_DIE);
-            if (!(player instanceof FakePlayer) && player.connection != null) {
+            if (!(player instanceof FakePlayer)) {
                 boolean flag = player.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
                 if (flag) {
                     Component component = player.getCombatTracker().getDeathMessage();

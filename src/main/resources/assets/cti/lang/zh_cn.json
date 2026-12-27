@@ -1,4 +1,10 @@
 {
+  "gui.ad_astra.text.rainbow_moon": "虹月",
+  "gui.ad_astra.text.frost_moon": "霜月",
+  "dimension.ad_astra.rainbow_moon": "虹月",
+  "dimension.ad_astra.rainbow_moon_orbit": "虹月轨道",
+  "dimension.ad_astra.frost_moon": "霜月",
+  "dimension.ad_astra.frost_moon_orbit": "霜月轨道",
   "itemGroup.cti.materials": "CTI-材料",
   "itemGroup.cti.mixc": "CTI-杂项",
   "itemGroup.cti.machine": "CTI-机器",
@@ -48,7 +54,7 @@
 
   "modifier.cti.refined": "精炼",
   "modifier.cti.refined.flavor": "由最先进的科技炼成，有着至强的效用。",
-  "modifier.cti.refined.description": "•每级提供大部分面板属性(魂戈,刺剑,电棍的专有属性提升至多生效5级)\n•提供能力槽,升级槽,防御槽各1个,增加25%（最大100%）不消耗耐久的概率。\n\n•作为护甲时基于全身词条等级获得每级8%，最大80%的伤害减免\n•该减免对穿魔伤害具有一半的效力.对穿透无敌无效",
+  "modifier.cti.refined.description": "•每级提供大部分面板属性(魂戈,刺剑,电棍的专有属性提升至多生效5级)\n•提供能力槽,升级槽,防御槽各1个,增加25%（最大100%）不消耗耐久的概率。\n\n•护甲免伤等级为4级，全身护甲每级精炼提供8%基础免伤，最终免伤上限为80%。",
 
 
   "effect.cti.ev": "狩猎",
@@ -1022,7 +1028,7 @@
 
   "modifier.cti.industrial_armor": "工业",
   "modifier.cti.industrial_armor.flavor": "工业化量产的材料，品质稳定的同时效力也不错。",
-  "modifier.cti.industrial_armor.description":"•增加防御槽和能力槽 词条等级个(不会超过3个)\n•每级增加8%面板 护甲值,护甲韧性,耐久和耐久修补量\n•增加8%（最大80%）不消耗耐久的概率\n•基于全身等级获得5%（最大80%）的非穿魔伤害减免(伤害穿甲这个效益减半,上限不变)\n•无论承受多高的伤害都至多消耗2耐久。",
+  "modifier.cti.industrial_armor.description":"•增加防御槽和能力槽 词条等级个(不会超过3个)\n•每级增加8%面板 护甲值,护甲韧性,耐久和耐久修补量\n•增加8%（最大80%）不消耗耐久的概率\n•护甲免伤等级为2级，全身护甲每级工业提供5%基础免伤，最终免伤上限为80%。\n•无论承受多高的伤害都至多消耗2耐久。",
 
   "modifier.cti.carcinogenic": "永久创伤",
   "modifier.cti.carcinogenic.flavor": "小心职业暴露！",

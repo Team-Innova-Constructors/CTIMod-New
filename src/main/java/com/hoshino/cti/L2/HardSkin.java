@@ -32,7 +32,8 @@ public class HardSkin extends MobTrait {
                 if(blockAmount>500){
                     blockAmount=500;
                 }
-                event.setAmount(Math.max(0,event.getAmount() - blockAmount));
+                // 格挡后至少保留 1 点伤害，让后续伤害事件继续处理。
+                event.setAmount(Math.max(1.0F, event.getAmount() - blockAmount));
             }
         }
     }

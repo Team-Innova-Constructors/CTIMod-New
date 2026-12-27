@@ -3,6 +3,8 @@ package com.hoshino.cti.Modifier;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.c2h6s.etshtinker.init.etshtinkerToolStats;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.util.Damage.DamageReductionUtil;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.DynamicColorEnum;
 import com.marth7th.solidarytinker.register.SolidarytinkerItem;
 import com.marth7th.solidarytinker.register.SolidarytinkerToolstats;
@@ -42,20 +44,25 @@ public class Refined extends EtSTBaseModifier implements VolatileDataModifierHoo
 
     public static final TinkerDataCapability.TinkerDataKey<Integer> KEY_REFINE = TinkerDataCapability.TinkerDataKey.of(Cti.getResource("refined"));
 
+    private static final int DEFENSE_LEVEL = 4;
+
+    public static float reduceDamage(float amount, int modifierLevel, int damageLevel) {
+        if (modifierLevel <= 0) return amount;
+        float efficiency = DamageReductionUtil.getEfficiency(damageLevel, DEFENSE_LEVEL);
+        float reduction = Math.min(0.8F, modifierLevel * 0.08F * efficiency);
+        return amount * (1F - reduction);
+    }
+
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity() != null) {
-            event.getEntity().getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap -> {
-                int level = cap.get(KEY_REFINE, 0);
-                if (level > 0) {
-                    float reduce = level * 0.08f * (event.getSource().isBypassMagic() ? 0.5f : 1f);
-                    if (reduce > 0.8f) {
-                        reduce = 0.8f;
-                    }
-                    event.setAmount(event.getAmount() * (1 - reduce));
-                }
-            });
-        }
+        // 6、7 级穿刺伤害不参与常规免伤。
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        event.getEntity().getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap -> {
+            int level = cap.get(KEY_REFINE, 0);
+            if (level > 0) {
+                event.setAmount(reduceDamage(event.getAmount(), level, DamageSourceUtil.getDamageLevel(event.getSource())));
+            }
+        });
     }
 
     public static StatsGroup[] classicStatsArray = new StatsGroup[]{

@@ -266,4 +266,17 @@ public class L2LivingEvents {
             }
         }
     }
+    /**
+     * 带有榴弹/潜影词条的怪物受到爆炸伤害时，将最终伤害固定为 1 点
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void capShulkerExplosionDamage(LivingDamageEvent event) {
+        if (!event.getSource().isExplosion()) return;
+        LivingEntity entity = event.getEntity();
+        if (!MobTraitCap.HOLDER.isProper(entity)) return;
+        MobTraitCap cap = MobTraitCap.HOLDER.get(entity);
+        if (cap.hasTrait(LHTraits.GRENADE.get()) || cap.hasTrait(LHTraits.SHULKER.get())) {
+            event.setAmount(1.0F);
+        }
+    }
 }

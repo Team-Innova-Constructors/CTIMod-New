@@ -111,7 +111,8 @@ public class CtiItem {
             Component.translatable("cti.tooltip.item.xenoglarium_ingot2").withStyle(ChatFormatting.DARK_AQUA),
             Component.translatable("cti.tooltip.item.xenoglarium_ingot3").withStyle(ChatFormatting.AQUA),
             Component.translatable("etshtinker.item.tooltip.special").withStyle(ChatFormatting.LIGHT_PURPLE),
-            Component.translatable("etshtinker.item.tooltip.special2").withStyle(ChatFormatting.LIGHT_PURPLE)
+            Component.translatable("etshtinker.item.tooltip.special2").withStyle(ChatFormatting.YELLOW),
+            Component.translatable("etshtinker.item.tooltip.special3").withStyle(ChatFormatting.GOLD)
     )));
     public static final RegistryObject<BlockItem> qi_yao_matrix = ITEMS.register("qi_yao_matrix", () -> new BlockItem(CtiBlock.qi_yao_matrix.get(), new Item.Properties().tab(CtiTab.MIXC)){
         @Override

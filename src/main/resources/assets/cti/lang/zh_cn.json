@@ -1646,6 +1646,11 @@
   "modifier.cti.fiery_slash.flavor": "以火为刃",
   "modifier.cti.fiery_slash.description":"每级+25(75)最大灼伤叠加和+0(0.25)灼伤攻击速度。\n §3·§r过热期间：挥舞武器发射烈火斩击，造成50%武器伤害并叠加5灼伤。",
 
+  "modifier.cti.replaced_simbiotic": "共生",
+  "modifier.cti.replaced_simbiotic.flavor": "友谊治愈力！",
+  "modifier.cti.replaced_simbiotic.description":"玩家血量在50%以上时，获得10%伤害减免。若在90%以上，该减免变为20%。\n §3·§r每秒恢复玩家每级1.25%最大生命，若玩家血量小于50%时恢复量翻倍。",
+
+
 
   "dimension.ad_astra.infernal": "炼狱",
   "dimension.ad_astra.uranus": "天王星",

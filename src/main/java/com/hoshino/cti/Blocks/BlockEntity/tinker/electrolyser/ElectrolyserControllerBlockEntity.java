@@ -10,6 +10,7 @@ import com.hoshino.cti.recipe.ElectrodeWearRecipe;
 import com.hoshino.cti.recipe.ElectrolyserRecipe;
 import com.hoshino.cti.recipe.ElectroplatingRecipe;
 import com.hoshino.cti.recipe.ctiRecipes;
+import com.hoshino.cti.util.MultiblockServantRepair;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -164,6 +165,11 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
      */
     @Override
     protected void heat() {
+        // 每5秒一次结构维护:修复与控制器解绑的从属方块(阴极靠传导孔发送电子,阳极靠传导孔代理接受电子,
+        // 两侧的传导孔都依赖主从绑定,而原位替换方块不会触发结构重检,解绑只能由控制器主动补偿)
+        if (level != null && !level.isClientSide && level.getGameTime() % MultiblockServantRepair.MAINTENANCE_INTERVAL == 0) {
+            maintainStructure();
+        }
         if (side != ElectrodeSide.CATHODE) {
             return;
         }
@@ -268,21 +274,34 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
             return List.of();
         }
         if (electronPortsDirty) {
-            List<BlockPos> ports = new ArrayList<>();
-            AtomicBoolean allLoaded = new AtomicBoolean(true);
-            structure.forEachContained(pos -> {
-                if (!level.isLoaded(pos)) {
-                    allLoaded.set(false);
-                    return;
-                }
-                if (level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
-                    ports.add(pos.immutable());
-                }
-            });
-            cachedElectronPorts = ports;
-            electronPortsDirty = !allLoaded.get();
+            maintainStructure();
         }
         return cachedElectronPorts;
+    }
+
+    /**
+     * 结构维护:遍历结构内所有位置,修复与控制器解绑的从属方块并重建电荷传导孔坐标缓存。
+     * 成型结构内的位置被原位替换成另一个合法结构方块(如把砖换成传导孔)时,新方块实体不会触发结构重检,
+     * 也不会被 assignMaster 绑定,由此解绑的传导孔在这里定期补偿
+     */
+    private void maintainStructure() {
+        if (structure == null || level == null || level.isClientSide) {
+            return;
+        }
+        List<BlockPos> ports = new ArrayList<>();
+        AtomicBoolean allLoaded = new AtomicBoolean(true);
+        structure.forEachContained(pos -> {
+            if (!level.isLoaded(pos)) {
+                allLoaded.set(false);
+                return;
+            }
+            MultiblockServantRepair.repairBinding(level, pos, this);
+            if (level.getBlockEntity(pos) instanceof ElectronPortBlockEntity) {
+                ports.add(pos.immutable());
+            }
+        });
+        cachedElectronPorts = ports;
+        electronPortsDirty = !allLoaded.get();
     }
 
     /**

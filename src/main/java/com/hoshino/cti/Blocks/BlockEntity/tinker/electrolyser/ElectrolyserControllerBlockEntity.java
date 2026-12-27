@@ -435,6 +435,7 @@ public class ElectrolyserControllerBlockEntity extends HeatingStructureBlockEnti
      * 执行一次电解:处理流体、损耗电极、消耗能量
      */
     private void executeCycle(ElectrolysisCycle cycle) {
+        this.failReason = 0;
         if (level == null) {
             return;
         }

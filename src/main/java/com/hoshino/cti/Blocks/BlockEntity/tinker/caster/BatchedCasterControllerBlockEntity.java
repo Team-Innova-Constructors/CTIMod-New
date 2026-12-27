@@ -5,6 +5,7 @@ import com.hoshino.cti.netwrok.packet.PBatchedCasterSyncS2C;
 import com.hoshino.cti.recipe.ctiRecipes;
 import com.hoshino.cti.register.CtiBlock;
 import com.hoshino.cti.register.CtiBlockEntityType;
+import com.hoshino.cti.util.MultiblockServantRepair;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -135,6 +136,11 @@ public class BatchedCasterControllerBlockEntity extends HeatingStructureBlockEnt
     protected void heat() {
         if (structure == null || level == null || level.isClientSide) {
             return;
+        }
+        // 每5秒一次结构维护:修复与控制器解绑的从属方块。成型后的控制器不会轮询结构,
+        // 而原位替换方块(如把砖换成端口)不会触发结构重检,解绑只能由控制器主动补偿
+        if (level.getGameTime() % MultiblockServantRepair.MAINTENANCE_INTERVAL == 0) {
+            maintainStructure();
         }
         switch (tick % 4) {
             // tick0: 为存有物品的槽位设定配方并转移流体
@@ -296,19 +302,7 @@ public class BatchedCasterControllerBlockEntity extends HeatingStructureBlockEnt
             return ports;
         }
         if (outputPortsDirty) {
-            List<BlockPos> positions = new ArrayList<>();
-            AtomicBoolean allLoaded = new AtomicBoolean(true);
-            structure.forEachContained(pos -> {
-                if (!level.isLoaded(pos)) {
-                    allLoaded.set(false);
-                    return;
-                }
-                if (level.getBlockEntity(pos) instanceof SilicatedItemOutputBlockEntity) {
-                    positions.add(pos.immutable());
-                }
-            });
-            cachedOutputPorts = positions;
-            outputPortsDirty = !allLoaded.get();
+            maintainStructure();
         }
         for (BlockPos pos : cachedOutputPorts) {
             if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SilicatedItemOutputBlockEntity port) {
@@ -318,6 +312,31 @@ public class BatchedCasterControllerBlockEntity extends HeatingStructureBlockEnt
             }
         }
         return ports;
+    }
+
+    /**
+     * 结构维护:遍历结构内所有位置,修复与控制器解绑的从属方块并重建硅碳物品端口坐标缓存。
+     * 成型结构内的位置被原位替换成另一个合法结构方块(如把砖换成端口)时,新方块实体不会触发结构重检,
+     * 也不会被 assignMaster 绑定,由此解绑的接口方块在这里定期补偿
+     */
+    private void maintainStructure() {
+        if (structure == null || level == null || level.isClientSide) {
+            return;
+        }
+        List<BlockPos> positions = new ArrayList<>();
+        AtomicBoolean allLoaded = new AtomicBoolean(true);
+        structure.forEachContained(pos -> {
+            if (!level.isLoaded(pos)) {
+                allLoaded.set(false);
+                return;
+            }
+            MultiblockServantRepair.repairBinding(level, pos, this);
+            if (level.getBlockEntity(pos) instanceof SilicatedItemOutputBlockEntity) {
+                positions.add(pos.immutable());
+            }
+        });
+        cachedOutputPorts = positions;
+        outputPortsDirty = !allLoaded.get();
     }
 
     /**

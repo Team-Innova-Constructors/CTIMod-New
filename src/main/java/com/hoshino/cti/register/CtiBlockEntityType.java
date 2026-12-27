@@ -150,6 +150,19 @@ public class CtiBlockEntityType {
             BLOCK_ENTITIES.register("constrained_silicated_drain_be", () ->
                     BlockEntityType.Builder.of(ConstrainedDrainBlockEntity::new, CtiBlock.CONSTRAINED_SILICATED_DRAIN.get())
                             .build(null));
+    // 硅碳/熔魂的排液孔、疏导孔、滑槽使用CTI自己的方块实体类型,使结构破坏/重成型时方块实体能被保留
+    public static final RegistryObject<BlockEntityType<CtiDrainBlockEntity>> DRAIN =
+            BLOCK_ENTITIES.register("drain", () ->
+                    BlockEntityType.Builder.of(CtiDrainBlockEntity::new, CtiBlock.SILICATED_DRAIN.get(), CtiBlock.SOUL_FORGE_DRAIN.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<CtiDuctBlockEntity>> DUCT =
+            BLOCK_ENTITIES.register("duct", () ->
+                    BlockEntityType.Builder.of(CtiDuctBlockEntity::new, CtiBlock.SILICATED_DUCT.get(), CtiBlock.SOUL_FORGE_DUCT.get())
+                            .build(null));
+    public static final RegistryObject<BlockEntityType<CtiChuteBlockEntity>> CHUTE =
+            BLOCK_ENTITIES.register("chute", () ->
+                    BlockEntityType.Builder.of(CtiChuteBlockEntity::new, CtiBlock.SILICATED_CHUTE.get(), CtiBlock.SOUL_FORGE_CHUTE.get())
+                            .build(null));
 
     public static final RegistryObject<BlockEntityType<ManaInterfaceBE>> MANA_INTERFACE =
             BLOCK_ENTITIES.register("mana_interface",()-> {

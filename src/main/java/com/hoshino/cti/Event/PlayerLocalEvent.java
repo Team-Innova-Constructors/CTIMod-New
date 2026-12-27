@@ -43,7 +43,8 @@ public class PlayerLocalEvent {
                             Component.literal("太阳的诅咒已被消除，昼夜更替已得到恢复。").withStyle(ChatFormatting.AQUA),
                             Component.literal("于失而复得的夜晚，向神明献上来自异域的供品，等待群星的回应。").withStyle(ChatFormatting.DARK_AQUA),
                             Component.translatable("etshtinker.item.tooltip.special").withStyle(ChatFormatting.LIGHT_PURPLE),
-                            Component.translatable("etshtinker.item.tooltip.special2").withStyle(ChatFormatting.LIGHT_PURPLE)
+                            Component.translatable("etshtinker.item.tooltip.special2").withStyle(ChatFormatting.YELLOW),
+                            Component.translatable("etshtinker.item.tooltip.special3").withStyle(ChatFormatting.GOLD)
                     ).forEach(c -> event.getToolTip().add(c));
                 } else {
                     event.getToolTip().add(Component.translatable("etshtinker.item.tooltip.shift").withStyle(ChatFormatting.YELLOW));

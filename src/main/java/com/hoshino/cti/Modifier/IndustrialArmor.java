@@ -2,6 +2,8 @@ package com.hoshino.cti.Modifier;
 
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtSTBaseModifier;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.util.Damage.DamageReductionUtil;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.DynamicColorEnum;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,17 +36,23 @@ public class IndustrialArmor extends EtSTBaseModifier implements VolatileDataMod
     }
     public static final TinkerDataCapability.TinkerDataKey<Integer> KEY_INDUSTRIAL = TinkerDataCapability.TinkerDataKey.of(Cti.getResource("industrial"));
 
+    private static final int DEFENSE_LEVEL = 2;
+
+    public static float reduceDamage(float amount, int modifierLevel, int damageLevel) {
+        if (modifierLevel <= 0) return amount;
+        float efficiency = DamageReductionUtil.getEfficiency(damageLevel, DEFENSE_LEVEL);
+        float reduction = Math.min(0.8F, modifierLevel * 0.05F * efficiency);
+        return amount * (1F - reduction);
+    }
+
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event){
-        if (event.getEntity()!=null&&!event.getSource().isBypassMagic()) event.getEntity().getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap->{
-            int level = cap.get(KEY_INDUSTRIAL,0);
-            if (level>0){
-                var scale=0.05f;
-                if(event.getSource().isBypassArmor()){
-                    scale=scale*0.5f;
-                }
-                float cost=(float) Math.min(0.8,level * scale);
-                event.setAmount(event.getAmount()*(1-cost));
+    public static void onLivingHurt(LivingHurtEvent event) {
+        // 6、7 级穿刺伤害不参与常规免伤。
+        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
+        event.getEntity().getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap -> {
+            int level = cap.get(KEY_INDUSTRIAL, 0);
+            if (level > 0) {
+                event.setAmount(reduceDamage(event.getAmount(), level, DamageSourceUtil.getDamageLevel(event.getSource())));
             }
         });
     }

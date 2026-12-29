@@ -1,21 +1,25 @@
 package com.hoshino.cti.Modifier.slot;
 
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import org.jetbrains.annotations.NotNull;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.build.VolatileDataModifierHook;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 
-public class Improve extends BattleModifier {
+public class Improve extends NoLevelsModifier implements VolatileDataModifierHook {
     @Override
-    public boolean hidden() {
-        return true;
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.VOLATILE_DATA);
     }
 
     @Override
-    public boolean havenolevel() {
-        return true;
+    public boolean shouldDisplay(boolean advanced) {
+        return advanced;
     }
 
     @Override

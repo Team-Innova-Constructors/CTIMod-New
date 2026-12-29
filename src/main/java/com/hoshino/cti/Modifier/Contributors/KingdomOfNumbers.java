@@ -1,15 +1,13 @@
 package com.hoshino.cti.Modifier.Contributors;
 
-
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.register.CtiEffects;
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import com.marth7th.solidarytinker.Util.Compound.DynamicComponentUtil;
-import net.minecraft.ChatFormatting;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,19 +21,29 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.build.ModifierRemovalHook;
+import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
-import javax.annotation.Nullable;
-import java.util.List;
-
 import static com.hoshino.cti.register.CtiModifiers.kingdomofnumbers;
 
-public class KingdomOfNumbers extends BattleModifier {
+public class KingdomOfNumbers extends Modifier implements
+        ModifierRemovalHook, TooltipModifierHook, InventoryTickModifierHook {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.REMOVE, ModifierHooks.TOOLTIP, ModifierHooks.INVENTORY_TICK);
+    }
+
     public KingdomOfNumbers() {
+        MinecraftForge.EVENT_BUS.addListener(this::onLivingHurt);
     }
 
     private static final ResourceLocation numerical_perception_time = Cti.getResource("numerical_perception_time");
@@ -46,8 +54,7 @@ public class KingdomOfNumbers extends BattleModifier {
         return null;
     }
 
-    @Override
-    public void LivingHurtEvent(LivingHurtEvent event) {
+    private void onLivingHurt(LivingHurtEvent event) {
         Entity a = event.getSource().getEntity();
         if (a instanceof Player player && event.getEntity() != null) {
             if (player.getMainHandItem().getItem() instanceof IModifiable) {

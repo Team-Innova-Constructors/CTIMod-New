@@ -1,6 +1,13 @@
 package com.hoshino.cti.Modifier;
 
-import com.hoshino.cti.content.piercingDamage.PiercingDamageHooks;
+import com.hoshino.cti.mixin.EntityAccessor;
+import com.hoshino.cti.eventually.DeletionPacket;
+import com.hoshino.cti.register.CtiModifiers;
+import com.hoshino.cti.util.method.GetModifierLevel;
+import com.marth7th.solidarytinker.register.TinkerCuriosModifier;
+import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.hoshino.cti.Cti;
@@ -37,9 +44,6 @@ import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.NamespacedNBT;
 
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class StarDragonHit extends Modifier implements MeleeHitModifierHook , MeleeDamageModifierHook , TooltipModifierHook , ProjectileHitModifierHook , InventoryTickModifierHook{
     public static final ResourceLocation STAR_DUST = Cti.getResource("star_dust");
@@ -48,7 +52,14 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
     public int getPriority() {
         return 6;
     }
-    public static final Map<UUID, Float> DAMAGE_SHOULD_BE = new ConcurrentHashMap<>();
+    public static boolean isMarked(LivingEntity target) {
+        var data = ((EntityAccessor) target).cti$getRawPersistentData();
+        return data != null && data.getBoolean("star_extra_hurt");
+    }
+
+    public static float meteorDamage(IToolStackView tool, int level) {
+        return tool.getStats().get(ToolStats.ATTACK_DAMAGE) + 850f * level;
+    }
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         hookBuilder.addHook(this, ModifierHooks.MELEE_HIT,ModifierHooks.MELEE_DAMAGE,ModifierHooks.TOOLTIP,ModifierHooks.PROJECTILE_HIT,ModifierHooks.INVENTORY_TICK);
@@ -61,13 +72,41 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
         if (player == null || target == null || player.level.isClientSide) return;
         if(target instanceof Player)return;
         if(target instanceof TargetDummyEntity)return;
-        if(target.isDeadOrDying())return;
-        if(!target.isAlive())return;
-        if(target.getHealth()/target.getMaxHealth()<0.18f){
-            runSpecialKill(target,player,false);
+        if (target.isDeadOrDying()) {
+            finishStarKill(target, player);
+            return;
+        }
+        if (!target.isAlive()) return;
+        if(StarExecution.melee(target.getHealth(), target.getMaxHealth())){
+            executeAndCollect(target, player, false);
             player.getLevel().playSound(null,player,SoundEvents.ENDER_DRAGON_AMBIENT, SoundSource.AMBIENT,0.3f,1f);
         }
     }
+    public static void executeAndCollect(LivingEntity target, Player player, boolean meteor) {
+        if (target instanceof Player || target instanceof TargetDummyEntity || !target.isAlive() || target.isRemoved()) return;
+        runSpecialKill(target, player, false);
+        finishStarKill(target, player, meteor);
+    }
+
+    public static void finishStarKill(LivingEntity target, Player player) {
+        finishStarKill(target, player, false);
+    }
+
+    private static void finishStarKill(LivingEntity target, Player player, boolean forceRemoval) {
+        if (target.level.isClientSide || target instanceof Player || target instanceof TargetDummyEntity) return;
+        boolean protectedDragon = target instanceof EnderDragon || target instanceof EntityDragonBase;
+        if (!target.isDeadOrDying() && !target.isRemoved() && (!forceRemoval || protectedDragon)) return;
+        DeletionPacket.send(target, true);
+        if (!target.isRemoved() && !protectedDragon) {
+            target.discard();
+        }
+        if (!(player.getMainHandItem().getItem() instanceof IModifiable)) return;
+        var weapon = ToolStack.from(player.getMainHandItem());
+        if (weapon.getModifierLevel(CtiModifiers.STAR_DARGON_HIT_STATIC_MODIFIER.getId()) <= 0) return;
+        var data = weapon.getPersistentData();
+        data.putInt(STAR_DUST, data.getInt(STAR_DUST) + 1);
+    }
+
     public static void runSpecialKill(LivingEntity target,Player attacker,boolean shouldRemove){
         if(target instanceof Player)return;
         if(target instanceof TargetDummyEntity)return;
@@ -80,10 +119,6 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
     }
     @Override
     public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage) {
-        var player=context.getPlayerAttacker();
-        if (player != null && !player.level.isClientSide) {
-            DAMAGE_SHOULD_BE.put(player.getUUID(), damage + 850 * modifier.getLevel());
-        }
         return damage+850 * modifier.getLevel();
     }
 
@@ -98,11 +133,17 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
     @Override
     public boolean onProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
         if (attacker instanceof Player player && !player.level.isClientSide && target != null) {
-            int starDust = persistentData.getInt(STAR_DUST);
+            if (!(player.getMainHandItem().getItem() instanceof IModifiable)) return false;
+            var weapon = ToolStack.from(player.getMainHandItem());
+            int level = weapon.getModifierLevel(getId());
+            if (level <= 0 || weapon.isBroken() || getFreezeTick(weapon) > 0 || target instanceof Player) return false;
+            int starDust = weapon.getPersistentData().getInt(STAR_DUST);
             if (starDust >= 10) {
-                persistentData.putInt(STAR_DUST, starDust - 10);
-                float damageShouldBe=DAMAGE_SHOULD_BE.getOrDefault(player.getUUID(),1000f);
-                var ammo=new StarDragonAmmo(player,player.getLevel(),target.blockPosition(),damageShouldBe,Math.min(0.21f+(starDust / 100f * 0.01f),0.78f));
+                weapon.getPersistentData().putInt(STAR_DUST, starDust - 10);
+                setFreezeTick(weapon, GetModifierLevel.curioModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId()) > 0 ? 1 : 10);
+                target.getPersistentData().putBoolean("star_extra_hurt", true);
+                float damageShouldBe=meteorDamage(weapon, level);
+                var ammo=new StarDragonAmmo(player,player.getLevel(),target.blockPosition(),damageShouldBe,StarExecution.threshold(starDust));
                 player.getLevel().addFreshEntity(ammo);
             }
         }

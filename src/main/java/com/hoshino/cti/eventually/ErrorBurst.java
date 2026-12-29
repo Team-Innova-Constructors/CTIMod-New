@@ -5,7 +5,7 @@ import com.mojang.math.Matrix4f;
 import net.minecraft.util.Mth;
 
 final class ErrorBurst {
-    private static final int RED = 0xff203f, CYAN = 0x34f5ff, WHITE = 0xfff5ef;
+    private static final int BLUE = 0x268aff, CYAN = 0x85eaff, WHITE = 0xedfaff;
     private static final String[] ERROR = {
             "111 110 110 111 110",
             "100 101 101 101 101",
@@ -29,20 +29,20 @@ final class ErrorBurst {
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sy = -1; sy <= 1; sy += 2) {
                 float bx = sx * edge + sy * jitter, by = sy * top;
-                p.box(bx - sx * unit * 3, by, unit * 7, unit, RED, fade);
-                p.box(bx, by - sy * unit * 3, unit, unit * 7, RED, fade);
+                p.box(bx - sx * unit * 3, by, unit * 7, unit, BLUE, fade);
+                p.box(bx, by - sy * unit * 3, unit, unit * 7, BLUE, fade);
                 p.box(bx + 2 * unit * sx, by, unit, unit, CYAN, fade);
             }
         }
         if (age < 12) {
             float labelY = top + 5 * unit;
-            p.box(0, labelY, 23 * unit, 7 * unit, 0x190612, 0.88F);
+            p.box(0, labelY, 23 * unit, 7 * unit, 0x031332, 0.88F);
             for (int row = 0; row < ERROR.length; row++) {
                 String line = ERROR[row];
                 for (int i = 0; i < line.length(); i++) {
                     if (line.charAt(i) == '1') {
                         p.box((i - 9) * unit + (row == 2 ? jitter : 0), labelY + (2 - row) * unit,
-                                unit, unit, age < 3 ? WHITE : RED, 1);
+                                unit, unit, age < 3 ? WHITE : BLUE, 1);
                     }
                 }
             }
@@ -58,20 +58,20 @@ final class ErrorBurst {
             width *= (1 - drift) * (0.82F + seed * 0.16F);
             float alpha = (1 - drift) * fade;
             p.box(x - unit, rowY, width, h / 30, CYAN, 0.8F * alpha);
-            p.box(x + unit, rowY, width, h / 30, RED, alpha);
-            p.box(x, rowY, width, h / 30, i % 5 == 0 ? 0x99213f : 0x210b24, alpha);
+            p.box(x + unit, rowY, width, h / 30, BLUE, alpha);
+            p.box(x, rowY, width, h / 30, i % 5 == 0 ? 0x165cc4 : 0x071943, alpha);
             if (drift > 0) p.box(-x, rowY + seed * drift, unit * 2, unit * 2, i % 3 == 0 ? CYAN : WHITE, alpha);
         }
         if (scan < 1) {
-            p.box(0, y, w * 1.6F, unit * 5, RED, 0.27F);
+            p.box(0, y, w * 1.6F, unit * 5, BLUE, 0.27F);
             p.box(0, y, w * 1.56F, unit, WHITE, 1);
         }
         if (age >= 8) {
             float size = (target.strike() ? 0.85F : 0.5F) * w * fade;
             for (int i = -10; i <= 10; i++) {
                 float offset = i * size / 10;
-                p.box(offset, offset, size / 6, size / 6, RED, fade);
-                p.box(offset, -offset, size / 6, size / 6, RED, fade);
+                p.box(offset, offset, size / 6, size / 6, BLUE, fade);
+                p.box(offset, -offset, size / 6, size / 6, BLUE, fade);
             }
             p.box(jitter, 0, size * 3, unit, WHITE, fade);
             p.star(0, 0, size * 0.68F, WHITE, fade);

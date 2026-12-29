@@ -1,11 +1,17 @@
 package com.hoshino.cti.Modifier.Replace;
 
+import slimeknights.tconstruct.library.modifiers.Modifier;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.ranged.ProjectileHitModifierHook;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
+import slimeknights.tconstruct.library.modifiers.hook.build.VolatileDataModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
 import com.gjhi.tinkersinnovation.register.TinkersInnovationModifiers;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.register.CtiSlots;
 import com.hoshino.cti.util.DynamicColorEnum;
 import com.james.tinkerscalibration.Utils;
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import com.xiaoyue.tinkers_ingenuity.register.TIModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,7 +32,18 @@ import tcintegrations.items.TCIntegrationsModifiers;
 
 import java.util.List;
 
-public class DeepOceanEcho extends BattleModifier {
+public class DeepOceanEcho extends Modifier implements
+        MeleeDamageModifierHook, ProjectileHitModifierHook, VolatileDataModifierHook, TooltipModifierHook {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this,
+                ModifierHooks.MELEE_DAMAGE,
+                ModifierHooks.PROJECTILE_HIT,
+                ModifierHooks.VOLATILE_DATA,
+                ModifierHooks.TOOLTIP);
+    }
+
     private int SeaLevel(ItemStack tool) {
         return ModifierUtil.getModifierLevel(tool, TIModifiers.SEA_DREAM.getId()) + ModifierUtil.getModifierLevel(tool, TCIntegrationsModifiers.WATER_POWERED_MODIFIER.getId())
                 + ModifierUtil.getModifierLevel(tool, TIModifiers.DIVISION.getId()) + ModifierUtil.getModifierLevel(tool, TinkersInnovationModifiers.poseidite_weapon.getId()) + ModifierUtil.getModifierLevel(tool, Utils.hydrophilous.getId());
@@ -45,7 +62,12 @@ public class DeepOceanEcho extends BattleModifier {
     }
 
     @Override
-    public float staticdamage(IToolStackView tool, int level, ToolAttackContext context, LivingEntity attacker, LivingEntity livingTarget, float baseDamage, float damage) {
+    public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context,
+                                float baseDamage, float damage) {
+        LivingEntity livingTarget = context.getLivingTarget();
+        if (livingTarget == null) return damage;
+        LivingEntity attacker = context.getAttacker();
+        int level = modifier.getLevel();
         if (attacker instanceof Player player) {
             ItemStack Stack = player.getMainHandItem();
             float TrueDamageBoost = this.DamageAddAmount(player, Stack, level);
@@ -57,7 +79,10 @@ public class DeepOceanEcho extends BattleModifier {
     }
 
     @Override
-    public void arrowhurt(ModifierNBT modifiers, NamespacedNBT persistentData, int level, Projectile projectile, EntityHitResult hit, AbstractArrow arrow, LivingEntity attacker, LivingEntity target) {
+    public boolean onProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier,
+                                         Projectile projectile, EntityHitResult hit, LivingEntity attacker, LivingEntity target) {
+        if (attacker == null || target == null || !(projectile instanceof AbstractArrow arrow)) return false;
+        int level = modifier.getLevel();
         if (attacker instanceof Player player) {
             ItemStack Stack = player.getMainHandItem();
             float TrueDamageBoost = this.DamageAddAmount(player, Stack, level);
@@ -65,6 +90,7 @@ public class DeepOceanEcho extends BattleModifier {
                 arrow.setBaseDamage(0);
             } else arrow.setBaseDamage(arrow.getBaseDamage() + TrueDamageBoost);
         }
+        return false;
     }
 
     @Override

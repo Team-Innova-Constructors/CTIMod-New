@@ -12,6 +12,9 @@ import com.hoshino.cti.netwrok.packet.PPressureValueSync;
 import com.hoshino.cti.netwrok.packet.PScorchValueSync;
 import com.hoshino.cti.register.CtiAttributes;
 import com.hoshino.cti.util.CtiTagkey;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
+import earth.terrarium.ad_astra.common.util.ModUtils;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -87,6 +90,16 @@ public class EnvironmentalHandler {
     /** 环境伤害忽略 LivingDeathEvent 的取消结果。 */
     public static boolean hurtEntity(LivingEntity living, DamageSource source, float amount) {
         return PiercingDamageHooks.hurt(living, source, amount, true);
+    }
+
+    // 仅升级太空群系中防护不足的伤害，脱险后的残余积累仍按原等级结算。
+    private static void hurtBiome(LivingEntity living, DamageSource source, float amount, float exposure) {
+        var level = living.level;
+        if (exposure > 0 && level.dimension() != Level.OVERWORLD &&
+                ("ad_astra".equals(level.dimension().location().getNamespace()) || ModUtils.isSpacelevel(level))) {
+            source = DamageSourceUtil.copyWithDamageLevel(source, DamageSourceUtil.UNMITIGATED_LEVEL);
+        }
+        hurtEntity(living, source, amount);
     }
 
     //环境刻，每10tick运行一次
@@ -209,12 +222,12 @@ public class EnvironmentalHandler {
 
                 //压强的大伤害
                 if (pressureLevel>=1.5){
-                    hurtEntity(living,EDamageSource.pressure(true,10),Float.MAX_VALUE);
+                    hurtBiome(living, EDamageSource.pressure(true, 10), Float.MAX_VALUE, pressureLevel);
                 }
 
                 float harmLevel = (float) getScorchValue(living)/volume;
                 if (harmLevel>0.5){
-                    hurtEntity(living,EDamageSource.scorched(true,(int) harmLevel),harmLevel*baseDamage);
+                    hurtBiome(living, EDamageSource.scorched(true, (int) harmLevel), harmLevel * baseDamage, scorchLevel);
                     postScorchEffect(harmLevel,living);
                     if (living.level instanceof ServerLevel serverLevel){
                         serverLevel.sendParticles(ParticleTypes.FLAME, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), (int) (harmLevel * 10), 0, 0, 0, 0.25);
@@ -222,7 +235,7 @@ public class EnvironmentalHandler {
                 }
                 harmLevel = (float) getFrozenValue(living)/volume;
                 if (harmLevel>0.25){
-                    hurtEntity(living,EDamageSource.frozen(true,(int) harmLevel),harmLevel*baseDamage*0.5f);
+                    hurtBiome(living, EDamageSource.frozen(true, (int) harmLevel), harmLevel * baseDamage * 0.5f, frozenLevel);
                     postFrozenEffect(harmLevel,living);
                     if (living.level instanceof ServerLevel serverLevel){
                         serverLevel.sendParticles(CoreParticles.FROST.get(), living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), (int) (harmLevel * 10), 0, 0, 0, 0.25);
@@ -230,7 +243,7 @@ public class EnvironmentalHandler {
                 }
                 harmLevel = (float) getPressureValue(living)/volume;
                 if (harmLevel>0.1){
-                    hurtEntity(living,EDamageSource.pressure(true,(int) harmLevel),harmLevel*baseMultiplier*5*living.getMaxHealth());
+                    hurtBiome(living, EDamageSource.pressure(true, (int) harmLevel), harmLevel * baseMultiplier * 5 * living.getMaxHealth(), pressureLevel);
                     postPressureEffect(harmLevel,living);
                     if (living.level instanceof ServerLevel serverLevel){
                         serverLevel.sendParticles(ParticleTypes.SMOKE, living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), (int) (harmLevel * 10), 0, 0, 0, 0.25);
@@ -238,7 +251,7 @@ public class EnvironmentalHandler {
                 }
                 harmLevel = (float) getIonizeValue(living)/volume;
                 if (harmLevel>0.1){
-                    hurtEntity(living,EDamageSource.ionize(true,(int) harmLevel),harmLevel*baseMultiplier*living.getMaxHealth());
+                    hurtBiome(living, EDamageSource.ionize(true, (int) harmLevel), harmLevel * baseMultiplier * living.getMaxHealth(), ionizeLevel);
                     postIonizeEffect(harmLevel,living);
                     if (living.level instanceof ServerLevel serverLevel){
                         serverLevel.sendParticles(etshtinkerParticleType.electric.get(), living.getX(), living.getY() + 0.5 * living.getBbHeight(), living.getZ(), (int) (harmLevel * 10), 0, 0, 0, 0.25);

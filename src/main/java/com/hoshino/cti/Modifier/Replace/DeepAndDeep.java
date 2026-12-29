@@ -1,6 +1,6 @@
 package com.hoshino.cti.Modifier.Replace;
 
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
+import slimeknights.tconstruct.library.modifiers.Modifier;
 
-public class DeepAndDeep extends BattleModifier {
+public class DeepAndDeep extends Modifier {
 }

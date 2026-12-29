@@ -42,9 +42,23 @@ public final class StrictDeathHandler {
         }
         bypassRespawn |= DamageSourceUtil.isUnmitigatedDamage(pDamageSource);
         DamageSource eventSource = DamageSourceUtil.forDeathEvent(pDamageSource, bypassRespawn);
+        // These bosses build their chest in die() and disable normal loot. Their
+        // super.die() posts LivingDeathEvent, so delegate before posting it here.
+        if (living instanceof TwilightBossDeath
+                && DamageSourceUtil.getDamageLevel(pDamageSource) == DamageSourceUtil.PIERCING_LEVEL) {
+            living.die(eventSource);
+            return;
+        }
         if (ForgeHooks.onLivingDeath(living, eventSource) && !bypassRespawn) {
             return;
         }
+        finishDeath(living, pDamageSource, bypassRespawn);
+    }
+
+    /** Only used after Forge has already dispatched the death event. */
+    public static void finishDeath(LivingEntity living, DamageSource pDamageSource, boolean bypassRespawn) {
+        LivingEntityAccessor accessor = (LivingEntityAccessor) living;
+        if (living.isRemoved() || accessor.getDead()) return;
         // 绕过免死时，清除死亡监听器恢复的生命值，再继续死亡流程。
         if (bypassRespawn && living.getHealth() > 0) {
             living.setHealth(0);

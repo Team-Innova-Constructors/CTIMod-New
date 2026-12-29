@@ -4,6 +4,7 @@ import com.hoshino.cti.register.CtiHostilityTrait;
 import com.hoshino.cti.register.CtiSounds;
 import com.hoshino.cti.netwrok.Sync.HealthSync;
 import com.hoshino.cti.util.L2.ExHurtHelper;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import dev.xkmc.l2hostility.content.logic.DifficultyLevel;
@@ -11,7 +12,6 @@ import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
@@ -44,7 +44,6 @@ public class FarewellGift extends LegendaryTrait {
                 if(GetModifierLevel.equipHasModifierLevel(player,EjianTrait.FULL)||GetModifierLevel.curioHasModifierLevel(player,EjianTrait.FULL)){
                     return;
                 }
-                var gift=new EntityDamageSource("farewell_gift",mob);
                 var mobLevel= DifficultyLevel.ofAny(mob);
                 var extraScale=1+mobLevel * 0.005f;
                 var distance=player.distanceTo(target);
@@ -66,6 +65,7 @@ public class FarewellGift extends LegendaryTrait {
                 }
                 cap.traitEvent((k, v) -> k.postHurtImpl(level, mob, player));
                 if (distance>15)return;
+                var gift = DamageSourceUtil.newDamageSourceWithLevel("farewell_gift", mob, 3);
                 player.invulnerableTime=0;
                 player.hurt(gift,mob.getMaxHealth() * 0.05f * level * scale* extraScale);
                 HealthSync.sync(serverPlayer);

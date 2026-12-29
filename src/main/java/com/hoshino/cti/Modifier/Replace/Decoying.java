@@ -1,6 +1,9 @@
 package com.hoshino.cti.Modifier.Replace;
 
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
+import slimeknights.tconstruct.library.modifiers.Modifier;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
+import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeHitModifierHook;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -15,7 +18,12 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 import java.util.List;
 
-public class Decoying extends BattleModifier {
+public class Decoying extends Modifier implements MeleeHitModifierHook {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.MELEE_HIT);
+    }
 
     public void SummonLivingEntity(Level Level, Vec3 Position, LivingEntity lv) {
         lv.setPos(Position);

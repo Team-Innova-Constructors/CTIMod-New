@@ -1,6 +1,5 @@
 package com.hoshino.cti.register;
 
-import com.c2h6s.etshtinker.Entities.damageSources.ThroughSources;
 import com.hoshino.cti.content.environmentSystem.EDamageSource;
 import com.hoshino.cti.content.environmentSystem.EnvironmentalHandler;
 import com.hoshino.cti.Cti;
@@ -24,8 +23,9 @@ import net.minecraftforge.fluids.ForgeFlowingFluid;
 import slimeknights.mantle.registration.deferred.FluidDeferredRegister;
 import slimeknights.mantle.registration.object.FlowingFluidObject;
 import slimeknights.mantle.registration.object.FluidObject;
-import slimeknights.tconstruct.fluids.block.BurningLiquidBlock;
 
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -60,7 +60,7 @@ public class CtiFluid {
     public static final FluidObject<ForgeFlowingFluid> molten_stellar_manyullyn = register("molten_stellar_manyullyn", 131072,supplier-> new LiquidBlock(supplier, BlockBehaviour.Properties.of(Material.LAVA)){
         @Override
         public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-            if (!(pEntity instanceof Player player&&player.isCreative())){
+            if (!(pEntity instanceof Player player && (player.isCreative() || player.isSpectator()))) {
                 EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.ionize(true,10),Float.MAX_VALUE);
                 EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.scorched(true,10),Float.MAX_VALUE);
                 EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.frozen(true,10),Float.MAX_VALUE);
@@ -93,40 +93,29 @@ public class CtiFluid {
     public static final FluidObject<ForgeFlowingFluid> molten_aluminium_glass = register("molten_aluminium_glass", 1565);
     public static final FluidObject<ForgeFlowingFluid> molten_feima = register("molten_feima", 888);
 
-    public static final FluidObject<ForgeFlowingFluid> LAVA_HEATED = register("lava_heated", 2000,(supplier)->new BurningLiquidBlock(supplier,BlockBehaviour.Properties.of(Material.LAVA),2000,20));
-    public static final FluidObject<ForgeFlowingFluid> LAVA_OVERHEATED = register("lava_overheated", 3500,supplier -> new LiquidBlock(supplier,BlockBehaviour.Properties.of(Material.LAVA)){
-        @Override
-        public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-            if(pEntity.invulnerableTime!=0)return;
-            pEntity.hurt(DamageSource.LAVA,2);
-            pEntity.invulnerableTime=4;
-        }
-    });
-    public static final FluidObject<ForgeFlowingFluid> LAVA_GASEOUS = register("lava_gaseous", 5000,supplier -> new LiquidBlock(supplier,BlockBehaviour.Properties.of(Material.LAVA)){
-        @Override
-        public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-            if(pEntity.invulnerableTime!=0)return;
-            pEntity.hurt(DamageSourceUtil.lavaArmorMagicBypass(), 5);
-            pEntity.invulnerableTime=4;
-        }
-    });
-    public static final FluidObject<ForgeFlowingFluid> LAVA_PLASMATIC = register("lava_plasmatic", 7000,supplier -> new LiquidBlock(supplier,BlockBehaviour.Properties.of(Material.LAVA)){
-        @Override
-        public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-            if(pEntity.invulnerableTime!=0)return;
-            EnvironmentalHandler.hurtEntity(pEntity, EDamageSource.scorched(true,5),6);
-            pEntity.invulnerableTime=3;
-        }
-    });
-    public static final FluidObject<ForgeFlowingFluid> LAVA_ATOMIC = register("lava_atomic", 9000,supplier -> new LiquidBlock(supplier,BlockBehaviour.Properties.of(Material.LAVA)){
-        @Override
-        public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-            if (pEntity instanceof LivingEntity living) {
-                if(living.invulnerableTime!=0)return;
-                ThroughSources.atomic(10).hurtEntity(living);
-                pEntity.invulnerableTime = 2;
-            }
-        }
-    });
+    // 五档熔岩共用接触冷却，跨方块不重复扣血，也不修改实体的战斗无敌帧。
+    private static final Map<Entity, Integer> LAST_LAVA_HIT = new WeakHashMap<>();
+    private static final int LAVA_INTERVAL = 10;
 
+    public static final FluidObject<ForgeFlowingFluid> LAVA_HEATED = registerLava("lava_heated", 2000, 2, 2);
+    public static final FluidObject<ForgeFlowingFluid> LAVA_OVERHEATED = registerLava("lava_overheated", 3500, 3, 3);
+    public static final FluidObject<ForgeFlowingFluid> LAVA_GASEOUS = registerLava("lava_gaseous", 5000, 4, 4);
+    public static final FluidObject<ForgeFlowingFluid> LAVA_PLASMATIC = registerLava("lava_plasmatic", 7000, 5, 5);
+    public static final FluidObject<ForgeFlowingFluid> LAVA_ATOMIC = registerLava("lava_atomic", 9000, 6, 6);
+
+    private static FluidObject<ForgeFlowingFluid> registerLava(String name, int temperature, int damageLevel, float amount) {
+        return register(name, temperature, supplier -> new LiquidBlock(supplier, BlockBehaviour.Properties.of(Material.LAVA)) {
+            @Override
+            public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+                if (level.isClientSide || !entity.isAlive() || entity.isSpectator()) return;
+                if (entity instanceof Player player && player.isCreative()) return;
+                if (entity.getFluidTypeHeight(getFluid().getFluidType()) <= 0) return;
+
+                Integer last = LAST_LAVA_HIT.get(entity);
+                if (last != null && entity.tickCount - last < LAVA_INTERVAL) return;
+                LAST_LAVA_HIT.put(entity, entity.tickCount);
+                DamageSourceUtil.hurtWithDamageLevel(entity, DamageSource.LAVA, amount, damageLevel);
+            }
+        });
+    }
 }

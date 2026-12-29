@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#twilightforest:bosses",
+    "iceandfire:hydra",
+    "iceandfire:sea_serpent",
+    "iceandfire:cyclops",
+    "iceandfire:siren",
+    "iceandfire:gorgon",
+    "iceandfire:myrmex_queen",
+    "iceandfire:ice_dragon",
+    "iceandfire:fire_dragon",
+    "iceandfire:lightning_dragon"
+  ]
+}

@@ -1,7 +1,7 @@
 package com.hoshino.cti.Modifier.Contributors;
 
 import com.hoshino.cti.util.method.GetModifierLevel;
-import com.marth7th.solidarytinker.extend.superclass.ArmorModifier;
+import java.util.List;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,18 +9,16 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
 
-import java.util.List;
-
-public class CelestialLight extends ArmorModifier {
-    @Override
-    public boolean havenolevel() {
-        return true;
+public class CelestialLight extends NoLevelsModifier {
+    public CelestialLight() {
+        MinecraftForge.EVENT_BUS.addListener(this::onLivingHurt);
     }
 
-    @Override
-    public void LivingHurtEvent(LivingHurtEvent event) {
+    private void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity() != null && GetModifierLevel.getSlotModifierLevel(event.getEntity(), this.getId(),EquipmentSlot.MAINHAND) > 0 && GetModifierLevel.equipHasModifierLevel(event.getEntity(), this.getId())) {
             if (event.getEntity() instanceof Player player) {
                 if (event.getAmount() > player.getHealth() && !player.getCooldowns().isOnCooldown(player.getItemBySlot(EquipmentSlot.MAINHAND).getItem())) {

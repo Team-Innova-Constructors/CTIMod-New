@@ -1,18 +1,17 @@
 package com.hoshino.cti.Modifier.Contributors;
 
 import com.hoshino.cti.util.method.GetModifierLevel;
-import com.marth7th.solidarytinker.extend.superclass.ArmorModifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
 
-public class Subspace extends ArmorModifier {
-    @Override
-    public boolean havenolevel() {
-        return true;
+public class Subspace extends NoLevelsModifier {
+    public Subspace() {
+        MinecraftForge.EVENT_BUS.addListener(this::onLivingHurt);
     }
 
-    @Override
-    public void LivingHurtEvent(LivingHurtEvent event) {
+    private void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity() instanceof Player player && GetModifierLevel.equipHasModifierLevel(player, this.getId())) {
             if (event.getSource().isMagic() || event.getSource().isProjectile()) {
                 event.setAmount(event.getAmount() * 0.4f);

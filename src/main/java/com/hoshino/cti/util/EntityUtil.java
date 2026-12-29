@@ -6,12 +6,11 @@ import com.hoshino.cti.Modifier.genre.elemental.fiery.Exothermic;
 import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.register.CtiAttributes;
-import com.hoshino.cti.register.CtiBlock;
 import com.hoshino.cti.register.CtiEntityTickers;
 import com.hoshino.cti.register.CtiModifiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -68,16 +67,25 @@ public class EntityUtil {
         }
     }
     public static boolean hasAlGlass(LivingEntity entity) {
-        var level = entity.level;
-        var targetBlock = CtiBlock.aluminium_glass.get();
-        int minX = Mth.floor(entity.getX() - 6);
-        int maxX = Mth.floor(entity.getX() + 6);
-        int minY = Math.max(level.getMinBuildHeight(), Mth.floor(entity.getY() - 6));
-        int maxY = Math.min(level.getMaxBuildHeight() - 1, Mth.floor(entity.getY() + 6));
-        int minZ = Mth.floor(entity.getZ() - 6);
-        int maxZ = Mth.floor(entity.getZ() + 6);
+        return countAlGlass(entity, 6, 1) != 0;
+    }
+
+    public static int attackReductionPercent(LivingEntity attacker) {
+        return countAlGlass(attacker, 4, 40);
+    }
+
+    private static int countAlGlass(LivingEntity entity, int radius, int limit) {
+        Level level = entity.level;
+        BlockPos center = entity.blockPosition();
+        int count = 0;
+        int minX = center.getX() - radius;
+        int maxX = center.getX() + radius;
+        int minY = Math.max(level.getMinBuildHeight(), center.getY() - radius);
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, center.getY() + radius);
+        int minZ = center.getZ() - radius;
+        int maxZ = center.getZ() + radius;
         if (minY > maxY) {
-            return false;
+            return count;
         }
         var chunkSource = level.getChunkSource();
         int minCX = SectionPos.blockToSectionCoord(minX);
@@ -102,26 +110,17 @@ public class EntityUtil {
                         continue;
                     }
                     LevelChunkSection section = chunk.getSection(secIdx);
-                    if (section == null || section.hasOnlyAir() || !section.maybeHas(s -> s.is(targetBlock))) {
-                        continue;
-                    }
+                    if (section == null || section.hasOnlyAir()) continue;
+                    AluminiumGlassIndex index = ((AluminiumGlassIndex.Access) section).cti$getGlassIndex();
+                    if (index == null) continue;
                     int y0 = Math.max(minY, sy << 4);
                     int y1 = Math.min(maxY, (sy << 4) + 15);
-                    for (int y = y0; y <= y1; y++) {
-                        int ly = y & 15;
-                        for (int x = x0; x <= x1; x++) {
-                            int lx = x & 15;
-                            for (int z = z0; z <= z1; z++) {
-                                if (section.getBlockState(lx, ly, z & 15).is(targetBlock)) {
-                                    return true;
-                                }
-                            }
-                        }
-                    }
+                    count += index.count(x0 & 15, x1 & 15, y0 & 15, y1 & 15, z0 & 15, z1 & 15, limit - count);
+                    if (count == limit) return count;
                 }
             }
         }
-        return false;
+        return count;
     }
     public static void constantKill(LivingEntity entity, DamageSource source){
         if (DamageImmunity.isAbsolute(entity)) return;

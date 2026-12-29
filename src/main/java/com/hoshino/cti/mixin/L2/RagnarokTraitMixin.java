@@ -39,12 +39,12 @@ public abstract class RagnarokTraitMixin {
 
     @Inject(at = {@At("HEAD")}, method = {"postHurtImpl"}, cancellable = true)
     private void ignore(int level, LivingEntity attacker, LivingEntity target, CallbackInfo ci) {
+        if (EntityUtil.hasAlGlass(attacker)) {
+            ci.cancel();
+            return;
+        }
         if (target instanceof Player player) {
             if (GetModifierLevel.curioHasModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId())) {
-                ci.cancel();
-                return;
-            }
-            if (EntityUtil.hasAlGlass(attacker)) {
                 ci.cancel();
                 return;
             }

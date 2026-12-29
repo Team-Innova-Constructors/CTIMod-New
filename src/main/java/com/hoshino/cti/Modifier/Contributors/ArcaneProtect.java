@@ -5,22 +5,28 @@ import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiEntityTickers;
 import com.hoshino.cti.util.method.GetModifierLevel;
-import com.marth7th.solidarytinker.extend.superclass.ArmorModifier;
 import com.marth7th.solidarytinker.register.TinkerCuriosModifier;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.armor.ModifyDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-public class ArcaneProtect extends ArmorModifier {
+public class ArcaneProtect extends NoLevelsModifier implements InventoryTickModifierHook, ModifyDamageModifierHook {
     @Override
-    public boolean havenolevel() {
-        return true;
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.INVENTORY_TICK, ModifierHooks.MODIFY_DAMAGE);
     }
 
     public static void setfakeInvurabletime(int time, Player player) {
@@ -32,23 +38,16 @@ public class ArcaneProtect extends ArmorModifier {
         return raw != null ? raw.getInt("fakeInvurabletime") : 60;
     }
 
-    public ArcaneProtect() {
-        MinecraftForge.EVENT_BUS.addListener(this::LivingMagicDamage);
-    }
-
-    private void LivingMagicDamage(LivingDamageEvent event) {
-        if (event.getEntity() instanceof Player player && !player.level.isClientSide && GetModifierLevel.equipHasModifierLevel(player, this.getId())) {
-            if (event.getSource().isMagic()) {
-                event.setAmount(1);
-            }
-            if (GetModifierLevel.getTotalArmorModifierlevel(player, this.getId()) <= 0) return;
-            if (getfakeInvurabletime(player) >= 60) {
-                setfakeInvurabletime(0, player);
-                EntityTickerManager.getInstance(player).addTickerSimple(
-                        new EntityTickerInstance(CtiEntityTickers.INVULNERABLE.get(), 1, 60)
-                );
-            }
+    @Override
+    public float modifyDamageTaken(IToolStackView tool, ModifierEntry modifier, EquipmentContext context,
+                                   EquipmentSlot slot, DamageSource source, float amount, boolean isDirectDamage) {
+        if (!(context.getEntity() instanceof Player player) || player.level.isClientSide) return amount;
+        if (slot.getType() == EquipmentSlot.Type.ARMOR && getfakeInvurabletime(player) >= 60) {
+            setfakeInvurabletime(0, player);
+            EntityTickerManager.getInstance(player).addTickerSimple(
+                    new EntityTickerInstance(CtiEntityTickers.INVULNERABLE.get(), 1, 60));
         }
+        return source.isMagic() && GetModifierLevel.isFirstModifierSlot(context, slot, this) ? 1F : amount;
     }
 
     @Override

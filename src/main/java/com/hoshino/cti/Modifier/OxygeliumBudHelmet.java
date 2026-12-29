@@ -7,32 +7,40 @@ import com.hoshino.cti.register.CtiToolStats;
 import com.hoshino.cti.util.method.FluidContainerHelper;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import earth.terrarium.ad_astra.common.util.ModUtils;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.armor.ModifyDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.build.ToolStatsModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.build.ModifierTraitModule;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 
-public class OxygeliumBudHelmet extends OxygenConsumeModifier {
+public class OxygeliumBudHelmet extends Modifier implements
+        OxygenConsumeModifier, ToolStatsModifierHook, InventoryTickModifierHook, ModifyDamageModifierHook {
     @Override
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.TOOL_STATS, ModifierHooks.INVENTORY_TICK, ModifierHooks.MODIFY_HURT);
         builder.addModule(new ModifierTraitModule(ModifierIds.tank, 1, true));
     }
 
     @Override
     public void addToolStats(IToolContext context, ModifierEntry modifier, ModifierStatsBuilder builder) {
-        super.addToolStats(context, modifier, builder);
         CtiToolStats.FROZEN_RESISTANCE.add(builder, 1);
     }
 
@@ -56,12 +64,11 @@ public class OxygeliumBudHelmet extends OxygenConsumeModifier {
     }
 
     @Override
-    public void LivingHurtEvent(LivingHurtEvent event) {
-        var entity = event.getEntity();
-        if (!(entity instanceof Player player)) return;
-        if (event.getSource().getEntity() != null && GetModifierLevel.equipHasModifierLevel(player, this.getId()) && ModUtils.isPlanet(player.level)) {
-            event.setAmount(event.getAmount() * 0.72f);
-        }
+    public float modifyDamageTaken(IToolStackView tool, ModifierEntry modifier, EquipmentContext context,
+                                   EquipmentSlot slot, DamageSource source, float amount, boolean isDirectDamage) {
+        if (!(context.getEntity() instanceof Player player) || source.getEntity() == null
+                || !GetModifierLevel.isFirstModifierSlot(context, slot, this)) return amount;
+        return ModUtils.isPlanet(player.level) ? amount * 0.72F : amount;
     }
 
     @Override
@@ -82,7 +89,6 @@ public class OxygeliumBudHelmet extends OxygenConsumeModifier {
         }
         return false;
     }
-
 
     @Override
     public void consumeOxygen(IToolStackView tool, ModifierEntry modifier) {

@@ -1,5 +1,6 @@
 package com.hoshino.cti.mixin.L2;
 
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import dev.xkmc.l2complements.init.registrate.LCItems;
 import dev.xkmc.l2hostility.content.entity.BulletType;
 import dev.xkmc.l2hostility.content.entity.HostilityBullet;
@@ -12,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(HostilityBullet.class)
 public abstract class HostilityBulletMixin extends ShulkerBullet {
@@ -20,6 +23,14 @@ public abstract class HostilityBulletMixin extends ShulkerBullet {
 
     public HostilityBulletMixin(EntityType<? extends ShulkerBullet> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
+    }
+
+    // 两种弹体都有直击伤害，榴弹的范围伤害另由 BulletType.onHit 创建。
+    @ModifyArg(method = "m_5790_", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z"),
+            index = 0, remap = false, require = 1)
+    private DamageSource cti$bulletPenetration(DamageSource source) {
+        return DamageSourceUtil.copyWithDamageLevel(source, type == BulletType.EXPLODE ? 1 : 2);
     }
 
     @Override

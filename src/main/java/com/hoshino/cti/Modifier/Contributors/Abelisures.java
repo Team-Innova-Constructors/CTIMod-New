@@ -1,10 +1,10 @@
 package com.hoshino.cti.Modifier.Contributors;
 
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
-import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.register.CtiEffects;
-import com.marth7th.solidarytinker.extend.superclass.ArmorModifier;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import dev.xkmc.l2library.base.effects.EffectUtil;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -17,17 +17,23 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.Event;
 import org.jetbrains.annotations.NotNull;
+import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.InteractionSource;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-import java.util.List;
+public class Abelisures extends Modifier implements GeneralInteractionModifierHook {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.GENERAL_INTERACT);
+    }
 
-public class Abelisures extends ArmorModifier {
     {
         MinecraftForge.EVENT_BUS.addListener(this::WhenEffectExpire);
         MinecraftForge.EVENT_BUS.addListener(this::DeathEvent);
@@ -68,7 +74,6 @@ public class Abelisures extends ArmorModifier {
             }
         }
     }
-
 
     @Override
     public void onFinishUsing(IToolStackView tool, ModifierEntry modifier, LivingEntity entity) {

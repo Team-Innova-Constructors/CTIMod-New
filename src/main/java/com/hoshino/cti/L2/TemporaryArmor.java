@@ -1,5 +1,7 @@
 package com.hoshino.cti.L2;
 
+import com.hoshino.cti.util.Damage.DamageReductionUtil;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -20,9 +22,18 @@ public class TemporaryArmor extends LegendaryTrait {
     @Override
     public void onHurtByOthers(int level, LivingEntity entity, LivingHurtEvent event) {
         CompoundTag nbt = entity.getPersistentData();
-        if (nbt.getInt(KEY_REDUCTION)>0){
-            event.setAmount(event.getAmount()*(1-0.01f*nbt.getInt(KEY_REDUCTION)));
-            nbt.putInt(KEY_REDUCTION,Math.max(0,nbt.getInt(KEY_REDUCTION)-(event.getSource().isBypassArmor()?2:1)));
-        }
+        int remaining = nbt.getInt(KEY_REDUCTION);
+        if (remaining <= 0) return;
+        int damageLevel = DamageSourceUtil.getDamageLevel(event.getSource());
+        float efficiency = DamageReductionUtil.getEfficiency(damageLevel, 4);
+        if (efficiency == 0F) return;
+        int cost = switch (damageLevel) {
+            case 0, 1 -> 1;
+            case 2, 3 -> 2;
+            case 4 -> 4;
+            default -> 8;
+        };
+        event.setAmount(event.getAmount() * (1F - 0.01F * remaining * efficiency));
+        nbt.putInt(KEY_REDUCTION, Math.max(0, remaining - cost));
     }
 }

@@ -3,6 +3,7 @@ package com.hoshino.cti.Entity.Projectiles;
 
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Modifier.StarDragonHit;
+import com.hoshino.cti.Modifier.StarExecution;
 import com.hoshino.cti.client.particle.ParticleType.StarFallParticleType;
 import com.hoshino.cti.register.CtiEntity;
 import com.hoshino.cti.register.CtiItem;
@@ -42,20 +43,36 @@ public class StarDragonAmmo extends BaseFallenAmmo {
 
     @Override
     protected void shockWaveHurt(Mob mob, Player player) {
-        mob.hurt(starHit(player),this.getHurtDamage() * 3.5f);
+        if (hitMeteor(mob, player, StarExecution.WAVE)) return;
         Vec3 knock = mob.position().subtract(getVec3TargetPosition()).normalize().scale(3);
-        Vec3 finalKnock = new Vec3(knock.x()/4, 0.8, knock.z()/4);
-        mob.setDeltaMovement(finalKnock);
-        if(mob.getHealth()<mob.getMaxHealth() * this.getKillThreshold()||getHurtDamage()>mob.getMaxHealth() * 10f){
-            if(mob instanceof TargetDummyEntity)return;
-            StarDragonHit.runSpecialKill(mob,player,true);
+        mob.setDeltaMovement(new Vec3(knock.x() / 4, 0.8, knock.z() / 4));
+    }
+
+    private boolean hitMeteor(Mob mob, Player player, float multiplier) {
+        if (!mob.isAlive() || mob.isRemoved()) return true;
+        float damage = getHurtDamage() * multiplier;
+        boolean dummy = mob instanceof TargetDummyEntity;
+        // Execute overkill before hurt can kill the target and fire a second death event.
+        if (dummy || !StarExecution.overkill(damage, mob.getMaxHealth(), StarDragonHit.isMarked(mob))) {
+            // LivingHurtEvent applies the mark to ordinary damage exactly once.
+            mob.hurt(starHit(player), damage);
+            if (mob.isDeadOrDying()) {
+                StarDragonHit.finishStarKill(mob, player);
+                return true;
+            }
+            if (mob.isRemoved() || !mob.isAlive()) return true;
+            if (dummy || !StarExecution.belowThreshold(mob.getHealth(), mob.getMaxHealth(), getKillThreshold())) {
+                return false;
+            }
         }
+        StarDragonHit.executeAndCollect(mob, player, true);
+        return true;
     }
 
     @Override
     protected void onArrived(ServerPlayer player) {
         super.onArrived(player);
-        this.directHurtLiving(starHit(player), this.getHurtDamage() * 12, 10);
+        this.directHurtLiving(10, mob -> hitMeteor(mob, player, StarExecution.IMPACT));
         Vec3 center = getVec3TargetPosition();
         var wave = new StarFallParticleType(true, 1, 0x85eaff, 1, 1, WAVE_RADIUS, center);
         for (ServerPlayer viewer : player.getLevel().players()) {

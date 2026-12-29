@@ -2,7 +2,7 @@ package com.hoshino.cti.Modifier.Contributors;
 
 import com.cazsius.solcarrot.api.SOLCarrotAPI;
 import com.hoshino.cti.register.CtiEffects;
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,21 +20,43 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.client.TooltipKey;
+import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeHitModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.ranged.ProjectileHitModifierHook;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.NamespacedNBT;
 
-import java.util.List;
+public class ChewEvolution extends Modifier implements
+        MeleeHitModifierHook, MeleeDamageModifierHook, ProjectileHitModifierHook, ToolDamageModifierHook, TooltipModifierHook {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this,
+                ModifierHooks.MELEE_HIT,
+                ModifierHooks.MELEE_DAMAGE,
+                ModifierHooks.PROJECTILE_HIT,
+                ModifierHooks.TOOL_DAMAGE,
+                ModifierHooks.TOOLTIP);
+    }
 
-public class ChewEvolution extends BattleModifier {
     protected int getFoodLevel(Player player) {
         return SOLCarrotAPI.getFoodCapability(player).getEatenFoodCount();
     }
 
     @Override
-    public float staticdamage(IToolStackView tool, int level, ToolAttackContext context, LivingEntity attacker, LivingEntity livingTarget, float baseDamage, float damage) {
+    public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context,
+                                float baseDamage, float damage) {
+        LivingEntity livingTarget = context.getLivingTarget();
+        if (livingTarget == null) return damage;
+        LivingEntity attacker = context.getAttacker();
         if (attacker instanceof Player player) {
             int ModifierLevel = tool.getModifierLevel(this.getId());
             float per = Math.min(ModifierLevel * this.getFoodLevel(player) * 0.03F, 0.25F);
@@ -75,7 +97,10 @@ public class ChewEvolution extends BattleModifier {
     }
 
     @Override
-    public void arrowhurt(ModifierNBT modifiers, NamespacedNBT persistentData, int level, Projectile projectile, EntityHitResult hit, AbstractArrow arrow, LivingEntity attacker, LivingEntity target) {
+    public boolean onProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier,
+                                         Projectile projectile, EntityHitResult hit, LivingEntity attacker, LivingEntity target) {
+        if (attacker == null || target == null || !(projectile instanceof AbstractArrow arrow)) return false;
+        int level = modifier.getLevel();
         if (target instanceof Mob mob && attacker instanceof Player player) {
             int count = this.getFoodLevel(player);
             if (count >= 50) {
@@ -103,6 +128,7 @@ public class ChewEvolution extends BattleModifier {
                 mob.remove(Entity.RemovalReason.KILLED);
             }
         }
+        return false;
     }
 
     @Override

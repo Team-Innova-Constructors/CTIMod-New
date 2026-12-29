@@ -1,6 +1,6 @@
 package com.hoshino.cti.Modifier;
 
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
+import java.util.List;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,14 +10,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-import java.util.List;
-
-public class KillPhantom extends BattleModifier {
+public class KillPhantom extends NoLevelsModifier implements InventoryTickModifierHook {
     @Override
-    public boolean havenolevel() {
-        return true;
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.INVENTORY_TICK);
     }
 
     @Override

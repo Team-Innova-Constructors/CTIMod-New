@@ -7,11 +7,11 @@ import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import com.aizistral.enigmaticlegacy.registries.EnigmaticItems;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.L2.SecondPhase;
 import com.hoshino.cti.Entity.DisposibleFakePlayer;
 import com.hoshino.cti.Modifier.Contributors.Mz;
 import com.hoshino.cti.Modifier.Contributors.Nkssdtt;
 import com.hoshino.cti.Modifier.Replace.FixedPurify;
-import com.hoshino.cti.Modifier.StarDragonHit;
 import com.hoshino.cti.Modifier.ThousandStarBless;
 import com.hoshino.cti.Modifier.genre.insatiable.EvilInsatiable;
 import com.hoshino.cti.Modifier.genre.insatiable.InsatiableDigest;
@@ -26,14 +26,14 @@ import com.hoshino.cti.util.CurseUtil;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import net.mehvahdjukaar.dummmmmmy.common.TargetDummyEntity;
-import net.minecraft.core.BlockPos;
+import com.hoshino.cti.util.EntityUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
+import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -63,10 +63,8 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
-import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.ModifierManager;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
@@ -218,43 +216,29 @@ public class CommonLivingEvents {
             event.setCanceled(true);
         if (event.getEntity() instanceof EntityDragonBase && event.getSource().getEntity() != null && !(event.getSource().getEntity() instanceof Player))
             event.setCanceled(true);
-        if (EntityTickerManager.getInstance(event.getEntity()).hasTicker(CtiEntityTickers.INVULNERABLE.get())&&!event.getEntity().isDeadOrDying())
+        var target = event.getEntity();
+        if (!target.isDeadOrDying() && EntityTickerManager.getInstance(target).hasTicker(CtiEntityTickers.INVULNERABLE.get())) {
+            boolean bypassPhase = target.getTags().contains(SecondPhase.TAG_AFTER_PHASING)
+                    && DamageSourceUtil.getDamageLevel(event.getSource()) >= 5;
+            if (!bypassPhase) event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void suppressGlassTeleport(EntityTeleportEvent event) {
+        if (event.isCancelable() && event.getEntity() instanceof LivingEntity living
+                && !living.level.isClientSide && EntityUtil.hasAlGlass(living)) {
             event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
     public static void glassWeakDamage(LivingDamageEvent event) {
-        var entity = event.getEntity();
-        var source=event.getSource();
-        var attacker = source.getEntity();
-        boolean isPlayerInvolved = (entity instanceof Player) || (attacker instanceof Player);
-        if (!isPlayerInvolved) {
-            return;
-        }
-        int minX = Mth.floor(entity.getX() - 3);
-        int maxX = Mth.floor(entity.getX() + 3);
-        int minZ = Mth.floor(entity.getZ() - 3);
-        int maxZ = Mth.floor(entity.getZ() + 3);
-        int y = Mth.floor(entity.getY() - 1);
-        int count = 0;
-        var level = entity.level;
-        var targetBlock = CtiBlock.aluminium_glass.get();
-        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                mutablePos.set(x, y, z);
-                if (level.getBlockState(mutablePos).getBlock() == targetBlock) {
-                    count++;
-                    if (count >= 40) {
-                        break;
-                    }
-                }
-            }
-            if (count == 40) break;
-        }
-        if (count > 0) {
-            float factor = 1.0f - (Math.min(40f, count) / 100f);
-            event.setAmount(event.getAmount() * factor);
+        if (event.getAmount() <= 0 || event.getEntity().level.isClientSide
+                || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
+        int reduction = EntityUtil.attackReductionPercent(attacker);
+        if (reduction > 0) {
+            event.setAmount(event.getAmount() * (1.0f - reduction / 100f));
         }
     }
 
@@ -506,24 +490,6 @@ public class CommonLivingEvents {
     public static void onLivingDeath(LivingDeathEvent event){
         if (event.getEntity() instanceof TargetDummyEntity){
             event.setCanceled(true);
-        }
-    }
-    @SubscribeEvent
-    public static void onGiveStarDust(LivingDeathEvent event){
-        if (event.getEntity() instanceof Mob mob){
-            if (mob.level.isClientSide || !mob.isDeadOrDying()) return;
-            var entity=event.getSource().getEntity();
-            if(entity instanceof Player player){
-                var mainHandItem=player.getMainHandItem();
-                if(!mainHandItem.isEmpty() && mainHandItem.is(TinkerTags.Items.MODIFIABLE)){
-                    if(ModifierUtil.getModifierLevel(player.getMainHandItem(),new ModifierId("cti:stardragonhit"))>0){
-                        var tool=ToolStack.from(mainHandItem);
-                        var nbt=tool.getPersistentData();
-                        var currentDust=nbt.getInt(StarDragonHit.STAR_DUST);
-                        nbt.putInt(StarDragonHit.STAR_DUST,currentDust+1);
-                    }
-                }
-            }
         }
     }
     @SubscribeEvent

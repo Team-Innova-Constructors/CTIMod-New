@@ -5,7 +5,6 @@ import com.hoshino.cti.Cti;
 import com.hoshino.cti.Entity.DisposibleFakePlayer;
 import com.hoshino.cti.Entity.Projectiles.MeteorEntity;
 import com.hoshino.cti.Event.ModEvents.MeteorSpawnEvent;
-import com.hoshino.cti.Modifier.StarDragonHit;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.content.entityTicker.tickers.Ejian;
 import com.hoshino.cti.content.entityTicker.tickers.ReflectTicker;
@@ -62,7 +61,6 @@ public class ServerEvent {
             "cti_tickers",
             "cti_player_tickers",
             "pain_time",
-            Ejian.KEY_END,
             "isFlyBeforeWarp",
             "isMayFlyBeforeWarp",
             "corrosion_cost_armor",
@@ -114,7 +112,6 @@ public class ServerEvent {
         CurseUtil.clearRingSyncCache(uuid);
         if (event.isWasDeath()) {
             OxygenS.OXYGEN_TICK_MAP.remove(uuid);
-            StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
             return;
         }
         CompoundTag oldData = ((EntityAccessor) event.getOriginal()).cti$getRawPersistentData();
@@ -130,6 +127,10 @@ public class ServerEvent {
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            player.getPersistentData().remove("cti_ejian_end");
+            Ejian.syncOnLogin(player);
+        }
         UUID uuid = event.getEntity().getUUID();
         EnvironmentalHandler.clearSyncCache(uuid);
         L2LivingEvents.clearCurseSyncCache(uuid);
@@ -140,7 +141,6 @@ public class ServerEvent {
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID uuid = event.getEntity().getUUID();
         OxygenS.OXYGEN_TICK_MAP.remove(uuid);
-        StarDragonHit.DAMAGE_SHOULD_BE.remove(uuid);
         EnvironmentalHandler.clearSyncCache(uuid);
         L2LivingEvents.clearCurseSyncCache(uuid);
         CurseUtil.clearRingSyncCache(uuid);

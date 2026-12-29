@@ -11,7 +11,9 @@ import com.hoshino.cti.register.CtiEntityTickers;
 import com.hoshino.cti.register.CtiHostilityTrait;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
 import dev.xkmc.l2hostility.content.traits.base.MobTrait;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Registry;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -19,19 +21,16 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 
-@Mod.EventBusSubscriber(modid = Cti.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Ejian extends EntityTicker {
 
-    public static final String KEY_END = "cti_ejian_end";
+    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registry.ENTITY_TYPE_REGISTRY, Cti.getResource("ejian_bosses"));
+    private static final int EXPIRY_IMMUNITY = 5 * 20;
 
     public static final int DURATION = 1200;
 
@@ -72,25 +71,27 @@ public class Ejian extends EntityTicker {
         if (!(entity instanceof ServerPlayer player)) {
             return true;
         }
-        if (!player.isAlive() || player.isDeadOrDying()) {
-            end(player);
-            return true;
-        }
-        if (player.getHealth() >= player.getMaxHealth() * BREAK_HEALTH_RATIO) {
-            EntityTickerManager.getInstance(player).addTicker(
-                    new EntityTickerInstance(CtiEntityTickers.DAWN_EXTRA_DAMAGE.get(), Math.max(1, level), DAWN_EXTRA_DAMAGE_DURATION),
-                    Integer::max, Integer::max);
-            end(player);
+        if (!player.isAlive() || player.isDeadOrDying()) return true;
+        boolean recovered = player.getHealth() >= player.getMaxHealth() * BREAK_HEALTH_RATIO;
+        if (recovered || duration <= 0) {
+            var manager = EntityTickerManager.getInstance(player);
+            if (recovered) {
+                manager.addTickerSimple(new EntityTickerInstance(CtiEntityTickers.DAWN_EXTRA_DAMAGE.get(),
+                        Math.max(1, level), DAWN_EXTRA_DAMAGE_DURATION));
+            }
+            manager.addTickerSimple(new EntityTickerInstance(CtiEntityTickers.EJIAN_IMMUNITY.get(),
+                    1, recovered ? DAWN_EXTRA_DAMAGE_DURATION : EXPIRY_IMMUNITY));
+            // Direct removal on kill or death skips both rewards.
+            manager.removeTicker(this);
+        } else if (duration % SYNC_INTERVAL == 0) {
+            sync(player, duration);
         }
         return true;
     }
 
-
-    private static void end(ServerPlayer player) {
-        EntityTickerInstance instance = EntityTickerManager.getInstance(player).getTicker(CtiEntityTickers.EJIAN.get());
-        if (instance != null) {
-            instance.duration = 0;
-        }
+    public static void syncOnLogin(ServerPlayer player) {
+        var instance = EntityTickerManager.getInstance(player).getTicker(CtiEntityTickers.EJIAN.get());
+        if (instance != null) sync(player, instance.duration);
     }
 
     private static void sync(ServerPlayer player, int duration) {
@@ -101,44 +102,11 @@ public class Ejian extends EntityTicker {
         return EntityTickerManager.getInstance(player).hasTicker(CtiEntityTickers.EJIAN.get());
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.level.isClientSide) {
-            return;
-        }
-        if (!(event.player instanceof ServerPlayer player)) {
-            return;
-        }
-        CompoundTag data = player.getPersistentData();
-        boolean restored = false;
-        if (data.contains("cti_tickers")) {
-            EntityTickerManager.load(player);
-            restored = true;
-        }
-        if (!hasEjian(player)) {
-            if (data.contains(KEY_END)) {
-                data.remove(KEY_END);
-            }
-            return;
-        }
-        long now = player.level.getGameTime();
-        long end = data.getLong(KEY_END);
-        if (end <= 0L) {
-            data.putLong(KEY_END, now + DURATION);
-            return;
-        }
-        if (restored || player.tickCount % SYNC_INTERVAL == 0) {
-            sync(player, (int) Math.max(1L, end - now));
-        }
-        if (now >= end) {
-            EntityTickerManager.getInstance(player).removeTicker(CtiEntityTickers.EJIAN.get());
-        }
-    }
     private void onLivingDamage(LivingDamageEvent event) {
         var entity=event.getEntity();
         if (event.getSource().getEntity() instanceof Player player && hasEjian(player)) {
             var finalDamage=event.getAmount() * DAMAGE_MULTIPLIER;
-            if(entity instanceof AetherBossMob<?>){
+            if (entity instanceof AetherBossMob<?> || entity.getType().is(BOSSES)) {
                 event.setAmount(Math.min(50,finalDamage));
             }else event.setAmount(finalDamage);
         }

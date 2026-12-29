@@ -37,15 +37,17 @@ public class TeleportMixin {
                 }
             }
         }
-        if (EntityUtil.hasAlGlass(mob)) {
-            ci.cancel();
-        }
+        // EnderTrait fires a cancellable Forge event only when it actually tries to teleport.
     }
 
     @Inject(method = "onAttackedByOthers", at = @At("HEAD"), cancellable = true)
     private void onAttack(int level, LivingEntity entity, LivingAttackEvent event, CallbackInfo ci) {
         CompoundTag raw = ((EntityAccessor) entity).cti$getRawPersistentData();
         if (raw != null && (raw.contains("cti:teleport_banner") || raw.getInt("emp") > 0)) {
+            ci.cancel();
+            return;
+        }
+        if (EntityUtil.hasAlGlass(entity)) {
             ci.cancel();
             return;
         }

@@ -2,6 +2,7 @@ package com.hoshino.cti.netwrok.packet;
 
 import com.hoshino.cti.Entity.Projectiles.StarDragonAmmo;
 import com.hoshino.cti.Modifier.StarDragonHit;
+import com.hoshino.cti.Modifier.StarExecution;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import com.marth7th.solidarytinker.register.TinkerCuriosModifier;
@@ -53,10 +54,10 @@ public class StarHitPacket {
             }
             if (starDust >= 10) {
                 view.getPersistentData().putInt(StarDragonHit.STAR_DUST, starDust - 10);
-                float damageShouldBe = StarDragonHit.DAMAGE_SHOULD_BE.getOrDefault(sender.getUUID(), 1000f);
+                float damageShouldBe = StarDragonHit.meteorDamage(view, view.getModifierLevel(CtiModifiers.STAR_DARGON_HIT_STATIC_MODIFIER.getId()));
                 mob.getPersistentData().putBoolean("star_extra_hurt", true);
                 StarDragonHit.setFreezeTick(view, GetModifierLevel.curioModifierLevel(sender, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId()) > 0 ? 1 : 10);
-                var ammo = new StarDragonAmmo(sender, sender.getLevel(), mob.blockPosition(), damageShouldBe, Math.min(0.21f + (starDust / 100f * 0.01f), 0.78f));
+                var ammo = new StarDragonAmmo(sender, sender.getLevel(), mob.blockPosition(), damageShouldBe, StarExecution.threshold(starDust));
                 sender.getLevel().playSound(null, sender, SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.AMBIENT, 1f, 1f);
                 sender.getLevel().addFreshEntity(ammo);
             }

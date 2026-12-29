@@ -172,7 +172,7 @@
 
   "modifier.cti.endless_hatred": "无终恨意",
   "modifier.cti.endless_hatred.flavor": "要是其他材料能叠钢就好了",
-  "modifier.cti.endless_hatred.description":"每4秒会对附近8格内[所有]非玩家生物造成你自己最大生命12% x 词条等级的灼烧伤害.\n此伤害的25%会转化为回血,周围目标越多回复值越高,回血至多计算4个目标",
+  "modifier.cti.endless_hatred.description":"每3秒会对附近8格内[所有]非玩家生物造成你自己最大生命12% x 词条等级的灼烧伤害.\n此伤害的25%会转化为回血,周围目标越多回复值越高,回血至多计算4个目标",
 
   "modifier.cti.arrogant_person": "狂妄之徒",
   "modifier.cti.arrogant_person.flavor": "脱战回血",
@@ -1697,20 +1697,20 @@
   "trait.l2hostility.oracle.desc": "怪物攻击时施加10秒神谕异常状态,阻止玩家获得正面效果,并且玩家对负面效果免疫的能力失效",
 
   "trait.l2hostility.extreme_damage_reduce": "极端伤害防护",
-  "trait.l2hostility.extreme_damage_reduce.desc": "令生物受到的极端伤害减少80%，受到的穿甲伤害减少95%。",
+  "trait.l2hostility.extreme_damage_reduce.desc": "受到穿甲伤害时免伤95%[7]，受到穿刺伤害时免伤80%[7]。",
 
   "trait.l2hostility.temporary_armor": "临时护盾",
-  "trait.l2hostility.temporary_armor.desc": "使生物获得99%减伤，但是每次受到伤害时该减伤减少1%。穿甲伤害会造成2倍效果（2%）。",
+  "trait.l2hostility.temporary_armor.desc": "初始免伤100%[4]。每次受击后，0～1级伤害削减1%，2～3级削减2%，4级削减4%，5级削减8%。",
 
   "trait.l2hostility.second_phase": "二阶段",
-  "trait.l2hostility.second_phase.desc": "当生物血量降至50%时每级使其无敌5秒。",
+  "trait.l2hostility.second_phase.desc": "单次受到不低于最大生命值50%的非致命伤害时，获得每级5秒的无敌时间。5级及以上伤害可穿透此无敌。",
 
 
   "trait.l2hostility.hard_skin": "坚硬表皮",
-  "trait.l2hostility.hard_skin.desc": "怪物会格挡掉其最大生命值5%与其护甲值的和的 词条等级倍的伤害，如果伤害穿透护甲则格挡值降低75%,上限格挡500",
+  "trait.l2hostility.hard_skin.desc": "基础格挡为最大生命值的5%与护甲值中的较小者，再加上护甲值的50% × 词条等级，最终格挡上限500点。\nI～III级格挡[3]，IV～V级格挡[4]。",
 
   "trait.l2hostility.farewell_gift": "临别馈赠",
-  "trait.l2hostility.farewell_gift.desc": "怪物在死后会强制反噬一段高额伤害给击杀他的玩家,数值等同于怪物最大生命5% * 词条等级,此数值可以被莱特兰等级二次增幅,可被摄魂破魔增幅为穿甲穿魔伤害,怪物等级每提升1级增加0.5%该伤害,怪物死亡距离玩家越远伤害越低,15格外完全不受伤害",
+  "trait.l2hostility.farewell_gift.desc": "怪物死亡时，对15格内的击杀者造成3级穿透的反噬伤害。基础伤害为怪物最大生命值的5% × 词条等级，每级莱特兰等级额外提高0.5%，距离越远伤害越低。\n近距离另扣除一部分最大生命值，这部分扣血不会致死。",
 
   "trait.l2hostility.mandate_of_heaven": "天命",
   "trait.l2hostility.mandate_of_heaven.desc": "该生物会参照目标全身全部的材料进行评级,7级以下材料不计入.全身每多1个7级材料,增加0.4%最终伤害,每多一个8级材料,增加0.8%最终伤害,每多一个9级材料,增加3.2%最终伤害,只会在灾变生物身上刷新",
@@ -1725,7 +1725,7 @@
   "trait.l2hostility.ember_of_champ.desc": "不会锁定非玩家单位，无法被其它生物锁定，无法被非玩家生物伤害。",
 
   "trait.l2hostility.ejian": "厄茧",
-  "trait.l2hostility.ejian.desc": "当生物生命值降至90%时,会尝试为仇恨自己的玩家施加厄茧效果。厄茧施加时立即扣除玩家40%最大生命(不致死)。\n厄茧持续期间，玩家造成的所有伤害降低95%,对boss则限单段50伤害,受到的治疗量降低50%。\n玩家生命值恢复至95%或以上时，厄茧会破碎，并获得15秒高额伤害加成\n若120秒内仍未破除，厄茧自动消散。\n每只生物施放一次厄茧后，60秒内无法再次为任何玩家施加厄茧。\n击杀带有 厄茧 词条的怪也可立即挣脱，但是不会提供伤害加成 ",
+  "trait.l2hostility.ejian.desc": "生命值不高于90%时，每秒尝试对当前仇恨目标玩家施加厄茧，成功后冷却60秒。立即扣除玩家40%最大生命值，最低保留1点。\n厄茧持续60秒，期间玩家造成的伤害降低95%[7]，对天境、暮色森林和冰火传说的Boss（含深园的龙）单次伤害上限为50点，受到的治疗量降低50%。\n生命值恢复至95%或以上时破茧，获得15秒伤害加成，期间免疫厄茧。自然消散后免疫厄茧5秒。\n击杀任意带有厄茧词条的怪物可立即挣脱，不获得伤害加成或免疫时间。",
 
   "info.cti.panel_condition.upward": "于世界最高处向上放置",
   "info.cti.panel_condition.downward": "于世界最低处向下放置",

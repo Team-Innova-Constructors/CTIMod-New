@@ -5,7 +5,8 @@ import com.hoshino.cti.content.elementalSystem.ElementalDamageSource;
 import com.hoshino.cti.content.elementalSystem.ElementalHandler;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.library.modifier.OxygenS;
-import com.hoshino.cti.mixin.EntityAccessor;
+import com.hoshino.cti.Modifier.StarDragonHit;
+import com.hoshino.cti.Modifier.StarExecution;
 import com.hoshino.cti.register.CtiEffects;
 import com.hoshino.cti.register.CtiEntityTickers;
 import com.hoshino.cti.register.CtiModifiers;
@@ -43,9 +44,8 @@ public class CommonLivingHurt {
         if (event.getSource().getEntity() instanceof ServerPlayer player && player.hasEffect(CtiEffects.numerical_perception.get())) {
             event.setAmount(event.getAmount() * 2);
         }
-        var rawData = ((EntityAccessor) entity).cti$getRawPersistentData();
-        if (rawData != null && rawData.getBoolean("star_extra_hurt")) {
-            event.setAmount(event.getAmount() * 9f);
+        if (StarDragonHit.isMarked(entity)) {
+            event.setAmount(event.getAmount() * StarExecution.MARK);
         }
         if (event.getSource() instanceof EntityDamageSource source && ElementalHandler.triggerFiery(source)) {
             if (EntityTickerManager.getInstance(entity).getTicker(CtiEntityTickers.CRITICAL_BOOST_BURNT.get()) != null) {

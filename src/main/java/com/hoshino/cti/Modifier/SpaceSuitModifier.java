@@ -6,17 +6,13 @@ import com.hoshino.cti.mixin.ThermalMixin.FluidReservoirItemMixin;
 import com.hoshino.cti.register.CtiToolStats;
 import com.hoshino.cti.util.method.FluidContainerHelper;
 import mekanism.common.tags.MekanismTags;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import org.jetbrains.annotations.NotNull;
-import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.build.ModifierTraitHook;
@@ -29,11 +25,13 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 
-public class SpaceSuitModifier extends OxygenConsumeModifier implements ToolStatsModifierHook, InventoryTickModifierHook , ModifierTraitHook {
+public class SpaceSuitModifier extends Modifier implements
+        OxygenConsumeModifier, ToolStatsModifierHook, InventoryTickModifierHook, ModifierTraitHook {
     @Override
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
-        builder.addHook(this, ModifierHooks.TOOL_STATS, ModifierHooks.INVENTORY_TICK,ModifierHooks.MODIFIER_TRAITS);
+        builder.addHook(this, ModifierHooks.TOOL_STATS, ModifierHooks.INVENTORY_TICK);
+        builder.addHook(this, ModifierHooks.MODIFIER_TRAITS);
     }
 
     @Override
@@ -80,7 +78,6 @@ public class SpaceSuitModifier extends OxygenConsumeModifier implements ToolStat
         }
         return false;
     }
-
 
     @Override
     public void consumeOxygen(IToolStackView tool, ModifierEntry modifier) {

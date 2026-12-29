@@ -3,6 +3,7 @@ package com.hoshino.cti.Event;
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
+import com.hoshino.cti.util.Damage.DamageReductionUtil;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
@@ -93,23 +94,10 @@ public class L2LivingEvents {
                         if (GetModifierLevel.curioHasModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId())) {
                             return;
                         }
-                        var damageSource = event.getSource();
-                        if (damageSource.isBypassInvul()) {
-                            return;
-                        }
-                        var randomSource = mob.level.getRandom();
-                        float number = randomSource.nextInt(100);
-
-                        if (damageSource.isBypassArmor()) {
-                            number = number / 2f;
-                        }
-                        if (damageSource.isBypassMagic()) {
-                            number = number / 2f;
-                        }
-
-                        int o = (int) (amount / health * 100f) + 20;
-                        boolean c = o > number;
-                        if (!c) {
+                        float efficiency = DamageReductionUtil.getEfficiency(DamageSourceUtil.getDamageLevel(event.getSource()), 3);
+                        if (efficiency == 0F) return;
+                        int baseDodge = Math.max(0, 80 - (int) (amount / health * 100F));
+                        if (mob.getRandom().nextFloat() * 100F < baseDodge * efficiency) {
                             event.setCanceled(true);
                         }
                     }

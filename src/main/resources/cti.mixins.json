@@ -6,6 +6,7 @@
   "plugin": "com.hoshino.cti.mixin.CtiMixinConfig",
   "refmap": "cti.refmap.json",
   "mixins": [
+    "AluminiumGlassSectionMixin",
     "AbstractArrowMixin",
     "DamageLevel.ToolEventsMixin",
     "DamageLevel.DamageSourceMixin",
@@ -164,15 +165,18 @@
     "TIMixin.ServerPlayerAccessor",
     "TIMixin.ShurikenMixin",
     "TIMixin.Sin_RootMixin",
+    "TIMixin.StubbornMixin",
     "TIMixin.ToolUtilsMixin",
     "TIMixin.WoundHealMixin",
     "TwiMixin.BossSpawnerBlockEntityMixin",
     "TwiMixin.HydraMixin",
     "TwiMixin.KnightPhantomMixin",
     "TwiMixin.LampMixin",
+    "TwiMixin.TwilightBossDeathMixin",
     "TwiMixin.UrGhastMixin"
   ],
   "client": [
+    "L2.InvisibleTooltipMixin",
     "DamageLevel.ProtectionTooltipMixin",
     "AbstractClientPlayerMixin",
     "CameraMixin",

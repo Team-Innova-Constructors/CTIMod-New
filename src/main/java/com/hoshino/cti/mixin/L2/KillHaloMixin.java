@@ -1,6 +1,7 @@
 package com.hoshino.cti.mixin.L2;
 
 import com.hoshino.cti.util.method.GetModifierLevel;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.marth7th.solidarytinker.register.TinkerCuriosModifier;
 import dev.xkmc.l2hostility.content.traits.legendary.KillerAuraTrait;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,6 +33,6 @@ public class KillHaloMixin {
     @Redirect(method = "tick",at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z"),remap = false)
     private boolean removeInvul(LivingEntity instance, DamageSource damageSource, float v){
         instance.invulnerableTime=0;
-        return instance.hurt(damageSource,v);
+        return DamageSourceUtil.hurtWithDamageLevel(instance, damageSource, v, 2);
     }
 }

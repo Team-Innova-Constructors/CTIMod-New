@@ -55,9 +55,15 @@ public class EntityOxygenSystemMixin {
                 DamageSourceUtil.hurtWithDamageLevel(entity, cti$OXYGEN, totalHurt, 3);
             } else if (second < 60) {
                 DamageSourceUtil.hurtWithDamageLevel(entity, cti$OXYGEN, totalHurt, 5);
-            } else {
+            } else if (second < 65) {
                 var piercing = DamageSourceUtil.copyWithDamageLevel(cti$OXYGEN, DamageSourceUtil.PIERCING_LEVEL);
                 PiercingDamageHooks.hurt(entity, piercing, totalHurt, true);
+            } else {
+                if (count == 130) {
+                    serverPlayer.sendSystemMessage(Component.literal("氧气耗尽，防护已失效。缺氧伤害升至 7 级！"));
+                }
+                var fatal = DamageSourceUtil.copyWithDamageLevel(cti$OXYGEN, DamageSourceUtil.UNMITIGATED_LEVEL);
+                PiercingDamageHooks.hurt(entity, fatal, totalHurt, true);
             }
 
             ci.cancel();

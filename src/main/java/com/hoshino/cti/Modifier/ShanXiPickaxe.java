@@ -1,6 +1,5 @@
 package com.hoshino.cti.Modifier;
 
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.WitherSkeleton;

@@ -4,7 +4,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageSource;
+import java.util.function.Consumer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -95,10 +95,10 @@ public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier 
         return mob.isAlive() && mob != getOwner() && !(mob instanceof TamableAnimal animal && animal.isTame());
     }
 
-    protected void directHurtLiving(DamageSource source, float amount, double range) {
+    protected void directHurtLiving(double range, Consumer<Mob> hit) {
         Vec3 center = getVec3TargetPosition();
         for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(center, center).inflate(range), this::canDamage)) {
-            if (mob.distanceToSqr(center) <= range * range) mob.hurt(source, amount);
+            if (mob.distanceToSqr(center) <= range * range) hit.accept(mob);
         }
     }
 

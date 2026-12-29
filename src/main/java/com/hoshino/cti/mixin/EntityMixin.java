@@ -4,6 +4,8 @@ import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import com.hoshino.cti.register.CtiItem;
 import earth.terrarium.ad_astra.common.registry.ModDamageSource;
 import me.desht.pneumaticcraft.common.entity.semiblock.AbstractSemiblockEntity;
+import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -18,6 +20,13 @@ import static com.hoshino.cti.content.environmentSystem.EnvironmentalHandler.*;
 
 @Mixin(Entity.class)
 public class EntityMixin {
+    @Inject(method = "saveWithoutId", at = @At("RETURN"))
+    private void cti$savePlayerTickers(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir) {
+        if ((Object) this instanceof ServerPlayer player) {
+            EntityTickerManager.savePlayerSnapshot(player, cir.getReturnValue());
+        }
+    }
+
     @Inject(at = @At(value = "HEAD"), method = "isInvulnerableTo", cancellable = true)
     private void setInvulnerableTo(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         Entity entity = (Entity) (Object) this;

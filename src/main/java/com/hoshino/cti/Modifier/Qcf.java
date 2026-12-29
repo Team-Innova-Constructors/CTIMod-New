@@ -1,6 +1,5 @@
 package com.hoshino.cti.Modifier;
 
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import net.minecraft.world.entity.Mob;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;

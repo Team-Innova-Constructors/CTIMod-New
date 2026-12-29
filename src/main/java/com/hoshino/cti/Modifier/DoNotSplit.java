@@ -1,10 +1,6 @@
 package com.hoshino.cti.Modifier;
 
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
 
-public class DoNotSplit extends BattleModifier {
-    @Override
-    public boolean havenolevel() {
-        return true;
-    }
+public class DoNotSplit extends NoLevelsModifier {
 }

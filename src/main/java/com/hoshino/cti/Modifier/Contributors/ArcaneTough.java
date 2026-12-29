@@ -1,7 +1,5 @@
 package com.hoshino.cti.Modifier.Contributors;
 
-
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -10,14 +8,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import tcintegrations.util.BotaniaHelper;
 import vazkii.botania.api.mana.ManaItemHandler;
 
-public class ArcaneTough extends BattleModifier {
+public class ArcaneTough extends NoLevelsModifier implements ToolDamageModifierHook, InventoryTickModifierHook {
     @Override
-    public boolean havenolevel() {
-        return true;
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.TOOL_DAMAGE, ModifierHooks.INVENTORY_TICK);
     }
 
     public int getManaPerDamage(ServerPlayer player) {

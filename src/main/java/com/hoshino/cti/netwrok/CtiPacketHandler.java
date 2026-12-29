@@ -22,8 +22,9 @@ public class CtiPacketHandler {
      * 5：新增 PRadianceOverloadC2S（掣光过载快捷键）。
      * 6：新增 DeletionPacket（终焉抹除特效）。
      * 7：新增 MoonFlash（盈满击杀闪光）。
+     * 8：DeletionPacket 区分天瀑陨石与终焉。
      */
-    private static final String PROTOCOL_VERSION = "7";
+    private static final String PROTOCOL_VERSION = "8";
     public static SimpleChannel INSTANCE;
     static int id = 0;
 

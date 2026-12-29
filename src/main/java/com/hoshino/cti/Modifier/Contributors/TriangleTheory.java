@@ -1,38 +1,37 @@
 package com.hoshino.cti.Modifier.Contributors;
 
-
 import com.hoshino.cti.Cti;
-import com.hoshino.cti.register.CtiModifiers;
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
+import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
-import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.armor.ModifyDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.build.ModifierRemovalHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
-import javax.annotation.Nullable;
-
-public class TriangleTheory extends BattleModifier {
-    public TriangleTheory() {
+public class TriangleTheory extends NoLevelsModifier implements ModifierRemovalHook, InventoryTickModifierHook, ModifyDamageModifierHook {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.REMOVE, ModifierHooks.INVENTORY_TICK, ModifierHooks.MODIFY_HURT);
     }
 
     private static final ResourceLocation triangle_theory_time = Cti.getResource("triangle_theory_time");
-
-    @Override
-    public boolean havenolevel() {
-        return true;
-    }
 
     @Override
     public @Nullable Component onRemoved(IToolStackView iToolStackView, Modifier modifier) {
@@ -41,24 +40,16 @@ public class TriangleTheory extends BattleModifier {
     }
 
     @Override
-    public void LivingHurtEvent(LivingHurtEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() != null) {
-            for (ItemStack stack : player.getInventory().armor) {
-                if (stack.getItem() instanceof ModifiableArmorItem) {
-                    ToolStack tool = ToolStack.from(stack);
-                    ModDataNBT a = tool.getPersistentData();
-                    int c = tool.getModifierLevel(this);
-                    if (c > 0) {
-                        if (a.getInt(triangle_theory_time) < 2) {
-                            event.setAmount(0);
-                            a.putInt(triangle_theory_time, a.getInt(triangle_theory_time) + 1);
-                        } else {
-                            a.putInt(triangle_theory_time, 0);
-                        }
-                    }
-                }
-            }
+    public float modifyDamageTaken(IToolStackView tool, ModifierEntry modifier, EquipmentContext context,
+                                   EquipmentSlot slot, DamageSource source, float amount, boolean isDirectDamage) {
+        if (!(context.getEntity() instanceof ServerPlayer) || source.getEntity() == null
+                || slot.getType() != EquipmentSlot.Type.ARMOR || !(tool.getItem() instanceof ModifiableArmorItem)) {
+            return amount;
         }
+        ModDataNBT data = tool.getPersistentData();
+        int hits = data.getInt(triangle_theory_time);
+        data.putInt(triangle_theory_time, hits < 2 ? hits + 1 : 0);
+        return hits < 2 ? 0F : amount;
     }
 
     @Override

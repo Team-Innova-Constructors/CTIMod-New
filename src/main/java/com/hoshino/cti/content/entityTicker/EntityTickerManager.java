@@ -193,7 +193,7 @@ public class EntityTickerManager {
                 if (playerNbt.contains(tickerKey, CompoundTag.TAG_COMPOUND)) {
                     ResourceLocation rl = ResourceLocation.tryParse(tickerKey);
                     if (rl != null) {
-                        EntityTickerInstance instance = EntityTickerInstance.readFromNbt(playerNbt.getCompound(tickerKey), rl);
+                        EntityTickerInstance instance = EntityTickerInstance.readFromNbtPlayerSpecific(playerNbt.getCompound(tickerKey), rl, playerId);
                         if (instance != null) instances.put(instance.ticker, instance);
                     }
                 }
@@ -211,24 +211,31 @@ public class EntityTickerManager {
     }
 
     public static void save(Entity entity) {
-        saveCommon(entity);
-        savePlayerSpecific(entity);
+        if (entity != null && hasData(entity)) writeTickers(entity, entity.getPersistentData());
     }
 
-    public static void saveCommon(Entity entity) {
-        if (entity == null) return;
-        ConcurrentHashMap<EntityTicker, EntityTickerInstance> instances = TICKER_MAP.get(entity.getUUID());
-        if (instances != null && !instances.isEmpty()) {
+    private static boolean hasData(Entity entity) {
+        UUID id = entity.getUUID();
+        return TICKER_MAP.containsKey(id) || PLAYER_SPECIFIC_TICKER_MAP.containsKey(id);
+    }
+
+    // Snapshot only the outgoing ForgeData. Live persistent data is consumed as a pending load.
+    public static void savePlayerSnapshot(Player player, CompoundTag output) {
+        if (!hasData(player)) return;
+        CompoundTag data = output.getCompound("ForgeData");
+        writeTickers(player, data);
+        output.put("ForgeData", data);
+    }
+
+    private static void writeTickers(Entity entity, CompoundTag data) {
+        ConcurrentHashMap<EntityTicker, EntityTickerInstance> common = TICKER_MAP.get(entity.getUUID());
+        if (common != null && !common.isEmpty()) {
             CompoundTag nbt = new CompoundTag();
-            instances.values().forEach(instance -> instance.writeToNbt(nbt));
+            common.values().forEach(instance -> instance.writeToNbt(nbt));
             if (!nbt.isEmpty()) {
-                entity.getPersistentData().put("cti_tickers", nbt);
+                data.put("cti_tickers", nbt);
             }
         }
-    }
-
-    public static void savePlayerSpecific(Entity entity) {
-        if (entity == null) return;
         var map = PLAYER_SPECIFIC_TICKER_MAP.get(entity.getUUID());
         if (map == null || map.isEmpty()) return;
         CompoundTag outerNbt = new CompoundTag();
@@ -242,7 +249,7 @@ public class EntityTickerManager {
             }
         });
         if (!outerNbt.isEmpty()) {
-            entity.getPersistentData().put("cti_player_tickers", outerNbt);
+            data.put("cti_player_tickers", outerNbt);
         }
     }
 

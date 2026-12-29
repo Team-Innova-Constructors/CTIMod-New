@@ -9,7 +9,6 @@ import com.hoshino.cti.netwrok.Sync.HealthSync;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import dev.xkmc.l2hostility.content.traits.legendary.LegendaryTrait;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,8 +19,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 
 public class EjianTrait extends LegendaryTrait {
-
-    public static final String KEY_ARMED = "cti_ejian_armed";
 
     public static final int ATTEMPT_INTERVAL = 20;
     public static final int MOB_COOLDOWN = 1200;
@@ -39,48 +36,29 @@ public class EjianTrait extends LegendaryTrait {
         if (entity.level.isClientSide || !(entity instanceof Mob mob) || !mob.isAlive()) {
             return;
         }
-        CompoundTag data = mob.getPersistentData();
-        var manager = EntityTickerManager.getInstance(mob);
-        boolean armed = !data.contains(KEY_ARMED) || data.getBoolean(KEY_ARMED);
-        boolean aboveHalf = mob.getHealth() > mob.getMaxHealth() * 0.9F;
-        boolean cooldownOver = !manager.hasTicker(CtiEntityTickers.EJIAN_COOLDOWN.get());
-        if ((aboveHalf || cooldownOver) && !armed) {
-            data.putBoolean(KEY_ARMED, true);
-            armed = true;
-        }
-        if (aboveHalf) {
-            return;
-        }
-        if (!armed) {
-            return;
-        }
-        if (mob.tickCount % ATTEMPT_INTERVAL != 0) {
-            return;
-        }
-        if (!cooldownOver) {
+        if (mob.tickCount % ATTEMPT_INTERVAL != 0 || mob.getHealth() > mob.getMaxHealth() * 0.9F) {
             return;
         }
         if (!(mob.getTarget() instanceof ServerPlayer target)) {
             return;
         }
-        if (!target.isAlive() || target.isDeadOrDying()) {
+        if (!target.isAlive() || target.isDeadOrDying() || target.isCreative() || target.isSpectator()) {
             return;
         }
+        var manager = EntityTickerManager.getInstance(mob);
+        if (manager.hasTicker(CtiEntityTickers.EJIAN_COOLDOWN.get())) return;
+        var effects = EntityTickerManager.getInstance(target);
+        if (effects.hasTicker(CtiEntityTickers.EJIAN.get()) || effects.hasTicker(CtiEntityTickers.EJIAN_IMMUNITY.get())) return;
         if(GetModifierLevel.equipHasModifierLevel(target,FULL)||GetModifierLevel.curioHasModifierLevel(target,FULL)){
             return;
         }
-        if (Ejian.hasEjian(target)) {
-            return;
-        }
         apply(target, level);
-        data.putBoolean(KEY_ARMED, false);
         manager.addTickerSimple(new EntityTickerInstance(CtiEntityTickers.EJIAN_COOLDOWN.get(), 1, MOB_COOLDOWN));
     }
 
     public static void apply(ServerPlayer player, int level) {
         float remaining = player.getHealth() - player.getMaxHealth() * HEALTH_COST;
         HealthSync.setHealth(player, Math.max(1.0F, remaining));
-        player.getPersistentData().putLong(Ejian.KEY_END, player.level.getGameTime() + DURATION);
         EntityTickerManager.getInstance(player).addTickerSimple(new EntityTickerInstance(CtiEntityTickers.EJIAN.get(), Math.max(1, level), DURATION));
     }
 

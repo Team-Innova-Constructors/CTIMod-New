@@ -9,6 +9,7 @@ import net.minecraft.nbt.Tag;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
@@ -22,6 +23,18 @@ import java.util.Set;
 
 
 public class GetModifierLevel {
+    private static final EquipmentSlot[] EQUIPMENT_SLOTS = EquipmentSlot.values();
+
+    // 匠魂受伤 Hook 按装备槽顺序调用。整套只生效一次的词条仅由首个未损坏的装备处理。
+    public static boolean isFirstModifierSlot(EquipmentContext context, EquipmentSlot slot, Modifier modifier) {
+        for (EquipmentSlot previous : EQUIPMENT_SLOTS) {
+            if (previous == slot) return true;
+            var tool = context.getToolInSlot(previous);
+            if (tool != null && !tool.isBroken() && tool.getModifierLevel(modifier) > 0) return false;
+        }
+        return false;
+    }
+
     public static int getSlotModifierLevel(LivingEntity entity, ModifierId modifierId, EquipmentSlot slot) {
         return entity instanceof Player ? getIntactLevel(entity.getItemBySlot(slot), modifierId) : 0;
     }

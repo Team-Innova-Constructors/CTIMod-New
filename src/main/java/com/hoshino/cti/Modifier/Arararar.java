@@ -1,15 +1,19 @@
 package com.hoshino.cti.Modifier;
 
-import com.marth7th.solidarytinker.extend.superclass.ArmorModifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.build.ToolStatsModifierHook;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
-public class Arararar extends ArmorModifier {
+public class Arararar extends NoLevelsModifier implements ToolStatsModifierHook {
     @Override
-    public boolean havenolevel() {
-        return true;
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.TOOL_STATS);
     }
 
     @Override

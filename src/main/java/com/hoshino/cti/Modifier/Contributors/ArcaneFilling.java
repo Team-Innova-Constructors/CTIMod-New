@@ -2,26 +2,34 @@ package com.hoshino.cti.Modifier.Contributors;
 
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.util.method.GetModifierLevel;
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
+import java.util.List;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-import java.util.List;
-
-public class ArcaneFilling extends BattleModifier {
-    @Override
-    public boolean havenolevel() {
-        return true;
+public class ArcaneFilling extends NoLevelsModifier implements MeleeDamageModifierHook {
+    public ArcaneFilling() {
+        MinecraftForge.EVENT_BUS.addListener(this::onLivingHurt);
     }
 
     @Override
-    public void LivingHurtEvent(LivingHurtEvent event) {
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.MELEE_DAMAGE);
+    }
+
+    private void onLivingHurt(LivingHurtEvent event) {
         if (event.getSource().isMagic() && event.getSource().getEntity() instanceof Player player) {
             if (GetModifierLevel.equipHasModifierLevel(player, this.getId())) {
                 event.setAmount(event.getAmount() * 2F);
@@ -30,7 +38,12 @@ public class ArcaneFilling extends BattleModifier {
     }
 
     @Override
-    public float staticdamage(IToolStackView tool, int level, ToolAttackContext context, LivingEntity attacker, LivingEntity livingTarget, float baseDamage, float damage) {
+    public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context,
+                                float baseDamage, float damage) {
+        LivingEntity livingTarget = context.getLivingTarget();
+        if (livingTarget == null) return damage;
+        LivingEntity attacker = context.getAttacker();
+        int level = modifier.getLevel();
         if (attacker instanceof Player player) {
             double x = player.getX();
             double y = player.getY();

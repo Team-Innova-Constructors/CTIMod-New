@@ -2,7 +2,6 @@ package com.hoshino.cti.Modifier.Contributors;
 
 import com.c2h6s.etshtinker.init.etshtinkerEffects;
 import com.marth7th.solidarytinker.Solidarytinker;
-import com.marth7th.solidarytinker.extend.superclass.BattleModifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
@@ -14,11 +13,22 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.build.ModifierRemovalHook;
+import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeHitModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 
-public class RoxyLightning extends BattleModifier {
+public class RoxyLightning extends Modifier implements MeleeHitModifierHook, ModifierRemovalHook, InventoryTickModifierHook {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addHook(this, ModifierHooks.MELEE_HIT, ModifierHooks.REMOVE, ModifierHooks.INVENTORY_TICK);
+    }
+
     private static ResourceLocation KEY = Solidarytinker.getResource("key");
 
     @Override

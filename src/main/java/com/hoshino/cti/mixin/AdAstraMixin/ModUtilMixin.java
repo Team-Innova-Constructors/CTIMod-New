@@ -7,8 +7,10 @@ import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.BiomeUtil;
 import com.hoshino.cti.util.CtiTagkey;
+import com.hoshino.cti.util.PlanetUtil;
 import earth.terrarium.ad_astra.common.util.ModUtils;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +22,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
@@ -31,6 +34,18 @@ import java.util.WeakHashMap;
 
 @Mixin(value = ModUtils.class, remap = false)
 public abstract class ModUtilMixin {
+    @Inject(method = "teleportPlayer", at = @At("HEAD"), cancellable = true)
+    private static void cti$checkPlayerDestination(ResourceKey<Level> destination, ServerPlayer player, CallbackInfo ci) {
+        if (PlanetUtil.isDisplayOnlyMoon(destination)) ci.cancel();
+    }
+
+    @Inject(method = "teleportToLevel", at = @At("HEAD"), cancellable = true)
+    private static void cti$checkVehicleDestination(ResourceKey<Level> destination, Entity entity, CallbackInfo ci) {
+        if (PlanetUtil.isDisplayOnlyMoon(destination) && (entity instanceof ServerPlayer || entity.hasPassenger(e -> e instanceof ServerPlayer))) {
+            ci.cancel();
+        }
+    }
+
     @Unique
     private static final Map<Level, Boolean> CTI_HAS_DISORDERED_ZONE = Collections.synchronizedMap(new WeakHashMap<>());
     @Unique

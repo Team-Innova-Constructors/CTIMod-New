@@ -10,6 +10,6 @@ public class DemonBloodline extends NoLevelsModifier {
 
     public static boolean hasBloodline(LivingEntity entity) {
         if (entity == null) return false;
-        return GetModifierLevel.getTotalArmorModifierlevel(entity, CtiModifiers.demon_bloodline.getId())>0;
+        return GetModifierLevel.armorHasModifierLevel(entity, CtiModifiers.demon_bloodline.getId());
     }
 }

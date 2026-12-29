@@ -1,14 +1,10 @@
 package com.hoshino.cti.Modifier.Developer;
 
 import com.hoshino.cti.Modifier.StarDragonHit;
+import com.hoshino.cti.eventually.DeletionPacket;
 import com.hoshino.cti.register.CtiToolStats;
 import com.hoshino.cti.util.method.GetModifierLevel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
+import net.mehvahdjukaar.dummmmmmy.common.TargetDummyEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Slime;
@@ -16,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -29,8 +24,6 @@ import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
-
-import java.util.List;
 
 public class Eventually extends Modifier implements MeleeDamageModifierHook, MeleeHitModifierHook, InventoryTickModifierHook, ToolStatsModifierHook {
     @Override
@@ -51,7 +44,7 @@ public class Eventually extends Modifier implements MeleeDamageModifierHook, Mel
             if (target instanceof Player) {
                 return;
             }
-            StarDragonHit.runSpecialKill(target, player, true);
+            erase(target, player, true);
         }
     }
 
@@ -71,40 +64,21 @@ public class Eventually extends Modifier implements MeleeDamageModifierHook, Mel
 
     @Override
     public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity entity, int index, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-        if (!isCorrectSlot) {
-            return;
-        }
-        if (entity instanceof Player player) {
-            if (GetModifierLevel.equipHasModifierLevel(entity, this.getId())) {
-                double x = player.getX();
-                double y = player.getY();
-                double z = player.getZ();
-                List<Mob> mobbbb = player.level.getEntitiesOfClass(Mob.class, new AABB(x + 10, y + 10, z + 10, x - 10, y - 10, z - 10));
-                for (Mob targets : mobbbb) {
-                    if (targets != null && !targets.getType().getCategory().isFriendly() && targets.tickCount > 20) {
-                        if (!player.level.isClientSide) {
-                            if (targets instanceof Slime slime) {
-                                slime.setSize(1, false);
-                            }
-                            BlockPos posA = player.getOnPos();
-                            StarDragonHit.runSpecialKill(targets, player, true);
-                            player.level.playSound(null, posA, SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1F, 1F);
-                            if (player instanceof ServerPlayer serverPlayer) {
-                                serverPlayer.getLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, targets.getX(), targets.getY() + targets.getBbHeight(), targets.getZ(), 40, 0.25, 0.5, 0.25, 0.25);
-                            }
-                        } else if (mobbbb.size() < 20) {
-                            Vec3 center = player.position();
-                            float tpi = (float) (Math.PI * 2);
-                            Vec3 v0 = new Vec3(0, 10, 0);
-                            v0 = v0.xRot(tpi / 4).yRot(player.getRandom().nextFloat() * tpi);
-                            player.level.addAlwaysVisibleParticle(ParticleTypes.FLAME,
-                                    center.x + v0.x,
-                                    center.y + v0.y + 0.5f,
-                                    center.z + v0.z, 0, 0, 0);
-                        }
-                    }
-                }
+        if (world.isClientSide || !isCorrectSlot || !(entity instanceof Player player)
+                || !GetModifierLevel.equipHasModifierLevel(player, getId())) return;
+        double x = player.getX(), y = player.getY(), z = player.getZ();
+        AABB area = new AABB(x - 10, y - 10, z - 10, x + 10, y + 10, z + 10);
+        for (Mob target : world.getEntitiesOfClass(Mob.class, area)) {
+            if (!target.getType().getCategory().isFriendly() && target.tickCount > 20) {
+                erase(target, player, false);
             }
         }
+    }
+
+    private static void erase(LivingEntity target, Player player, boolean strike) {
+        if (target instanceof TargetDummyEntity) return;
+        DeletionPacket.send(target, strike);
+        if (!strike && target instanceof Slime slime) slime.setSize(1, false);
+        StarDragonHit.runSpecialKill(target, player, true);
     }
 }

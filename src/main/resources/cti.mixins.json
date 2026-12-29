@@ -7,6 +7,7 @@
   "refmap": "cti.refmap.json",
   "mixins": [
     "AbstractArrowMixin",
+    "DamageLevel.ToolEventsMixin",
     "DamageLevel.DamageSourceMixin",
     "DamageLevel.LivingEntityMixin",
     "DamageLevel.PlayerMixin",
@@ -172,6 +173,7 @@
     "TwiMixin.UrGhastMixin"
   ],
   "client": [
+    "DamageLevel.ProtectionTooltipMixin",
     "AbstractClientPlayerMixin",
     "CameraMixin",
     "GameRendererMixin",
@@ -193,7 +195,8 @@
     "TconJEIMixin.RangedStatsCategoryMixin",
     "TconMixin.HeatingStructureScreenAccessor",
     "TconMixin.ModifierRecipeCategoryMixin",
-    "TconMixin.ToolPartItemMixin"
+    "TconMixin.ToolPartItemMixin",
+    "UnderGardenClientMixin"
   ],
   "server": [
   ],

@@ -36,18 +36,16 @@ public class IndustrialArmor extends EtSTBaseModifier implements VolatileDataMod
     }
     public static final TinkerDataCapability.TinkerDataKey<Integer> KEY_INDUSTRIAL = TinkerDataCapability.TinkerDataKey.of(Cti.getResource("industrial"));
 
-    private static final int DEFENSE_LEVEL = 2;
-
     public static float reduceDamage(float amount, int modifierLevel, int damageLevel) {
         if (modifierLevel <= 0) return amount;
-        float efficiency = DamageReductionUtil.getEfficiency(damageLevel, DEFENSE_LEVEL);
+        int defenseLevel = Math.min(4, 1 + (modifierLevel - 1) / 4);
+        float efficiency = DamageReductionUtil.getEfficiency(damageLevel, defenseLevel);
         float reduction = Math.min(0.8F, modifierLevel * 0.05F * efficiency);
         return amount * (1F - reduction);
     }
 
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
-        // 6、7 级穿刺伤害不参与常规免伤。
         if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
         event.getEntity().getCapability(TinkerDataCapability.CAPABILITY).ifPresent(cap -> {
             int level = cap.get(KEY_INDUSTRIAL, 0);
@@ -63,7 +61,7 @@ public class IndustrialArmor extends EtSTBaseModifier implements VolatileDataMod
         builder.addHook(this, ModifierHooks.VOLATILE_DATA);
         builder.addHook(this,ModifierHooks.TOOL_DAMAGE);
         builder.addHook(this,ModifierHooks.REPAIR_FACTOR);
-        builder.addModule(new ArmorLevelModule(KEY_INDUSTRIAL,false, TinkerTags.Items.HELD));
+        builder.addModule(new ArmorLevelModule(KEY_INDUSTRIAL,false, TinkerTags.Items.SHIELDS));
     }
 
     @Override

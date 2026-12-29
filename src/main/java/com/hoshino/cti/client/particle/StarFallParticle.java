@@ -1,8 +1,8 @@
 package com.hoshino.cti.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.client.renderer.LightTexture;
 import lombok.Getter;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,11 +17,11 @@ public class StarFallParticle extends TextureSheetParticle {
     private final Vec3 origin;
     private final float speed;
     private final float maxRadius;
-    private final float currentRadius;
+    private float currentRadius;
 
     public StarFallParticle(ClientLevel pLevel, double pX, double pY, double pZ, int alpha, int color, float speed, float size, float maxRadius, Vec3 origin) {
         super(pLevel, pX, pY, pZ);
-        this.lifetime = 80;
+        this.lifetime = speed > 0 ? Math.max(1, Mth.ceil(maxRadius / speed)) : 80;
         float r = (color >> 16) & 0xFF;
         float g = (color >> 8) & 0xFF;
         float b = color & 0xFF;
@@ -32,61 +32,60 @@ public class StarFallParticle extends TextureSheetParticle {
         this.maxRadius = maxRadius;
         this.currentRadius = 0;
         this.quadSize = size;
-        this.alpha= alpha;
+        this.alpha = Mth.clamp(alpha, 0, 1);
+        for (int i = 0; i < 48; i++) {
+            double angle = i * Math.PI / 24;
+            double radial = i % 2 == 0 ? 0.62 : 0.24;
+            pLevel.addParticle(ParticleTypes.END_ROD, true, pX, pY, pZ,
+                    Math.cos(angle) * radial, 0.08 + random.nextDouble() * (0.85 - radial), Math.sin(angle) * radial);
+        }
+        pLevel.addParticle(ParticleTypes.FLASH, true, pX, pY + 0.6, pZ, 0, 0, 0);
+    }
+
+    @Override
+    public boolean shouldCull() {
+        return false;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.quadSize = this.quadSize +1;
+        currentRadius = Math.min(maxRadius, age * speed);
     }
 
     @Override
-    public void render(@NotNull VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
-        double interpolatedX = Mth.lerp(pPartialTicks, this.xo, this.x);
-        double interpolatedY = Mth.lerp(pPartialTicks, this.yo, this.y);
-        double interpolatedZ = Mth.lerp(pPartialTicks, this.zo, this.z);
-        Vec3 cameraPos = pRenderInfo.getPosition();
-        float translateX = (float) (interpolatedX - cameraPos.x());
-        float translateY = (float) (interpolatedY - cameraPos.y());
-        float translateZ = (float) (interpolatedZ - cameraPos.z());
-        Quaternion baseRotation = Vector3f.YP.rotationDegrees(90.0F);
-        if (this.roll != 0.0F) {
-            float rollAngle = Mth.lerp(pPartialTicks, this.oRoll, this.roll);
-            baseRotation.mul(Vector3f.ZP.rotation(rollAngle));
+    public void render(@NotNull VertexConsumer pBuffer, Camera camera, float partial) {
+        Vec3 pos = camera.getPosition();
+        float cx = (float) (x - pos.x);
+        float cy = (float) (y - pos.y);
+        float cz = (float) (z - pos.z);
+        float radius = Math.min(maxRadius, currentRadius + partial * speed);
+        float time = age + partial;
+        float opacity = alpha;
+        alpha = opacity * Mth.clamp((lifetime - time) / 20f, 0f, 1f);
+        renderRing(pBuffer, cx, cy, cz, radius);
+        if (time < 16) {
+            alpha = opacity * (1 - time / 16f);
+            renderRing(pBuffer, cx, cy + 0.12f, cz, 10 * (1 - alpha * alpha));
         }
-        float quadSize = this.getQuadSize(pPartialTicks);
-        Vector3f[] baseVertices = new Vector3f[]{
-                new Vector3f(-1.0F, 0.0F, -1.0F),
-                new Vector3f(-1.0F, 0.0F, 1.0F),
-                new Vector3f(1.0F, 0.0F, 1.0F),
-                new Vector3f(1.0F, 0.0F, -1.0F)
-        };
-        Vector3f[] transformedVertices = new Vector3f[4];
-        for (int i = 0; i < 4; ++i) {
-            Vector3f transformed = new Vector3f(baseVertices[i].x(),baseVertices[i].y(),baseVertices[i].z());
-            transformed.transform(baseRotation);
-            transformed.mul(quadSize);
-            transformed.add(translateX, translateY, translateZ);
-            transformedVertices[i] = transformed;
-        }
-        float u0 = this.getU0();
-        float u1 = this.getU1();
-        float v0 = this.getV0();
-        float v1 = this.getV1();
-        int packedLight = this.getLightColor(pPartialTicks);
-        addVertex(pBuffer, transformedVertices[0], u1, v1, packedLight);
-        addVertex(pBuffer, transformedVertices[1], u1, v0, packedLight);
-        addVertex(pBuffer, transformedVertices[2], u0, v0, packedLight);
-        addVertex(pBuffer, transformedVertices[3], u0, v1, packedLight);
-        addVertex(pBuffer, transformedVertices[3], u0, v1, packedLight);
-        addVertex(pBuffer, transformedVertices[2], u0, v0, packedLight);
-        addVertex(pBuffer, transformedVertices[1], u1, v0, packedLight);
-        addVertex(pBuffer, transformedVertices[0], u1, v1, packedLight);
+        alpha = opacity;
     }
 
-    private void addVertex(VertexConsumer buffer, Vector3f pos, float u, float v, int light) {
-        buffer.vertex(pos.x(), pos.y(), pos.z())
+    private void renderRing(VertexConsumer pBuffer, float x, float y, float z, float radius) {
+        float u0 = getU0(), u1 = getU1(), v0 = getV0(), v1 = getV1();
+        int packedLight = LightTexture.FULL_BRIGHT;
+        addVertex(pBuffer, x - radius, y, z - radius, u1, v1, packedLight);
+        addVertex(pBuffer, x - radius, y, z + radius, u1, v0, packedLight);
+        addVertex(pBuffer, x + radius, y, z + radius, u0, v0, packedLight);
+        addVertex(pBuffer, x + radius, y, z - radius, u0, v1, packedLight);
+        addVertex(pBuffer, x + radius, y, z - radius, u0, v1, packedLight);
+        addVertex(pBuffer, x + radius, y, z + radius, u0, v0, packedLight);
+        addVertex(pBuffer, x - radius, y, z + radius, u1, v0, packedLight);
+        addVertex(pBuffer, x - radius, y, z - radius, u1, v1, packedLight);
+    }
+
+    private void addVertex(VertexConsumer buffer, float x, float y, float z, float u, float v, int light) {
+        buffer.vertex(x, y, z)
                 .uv(u, v)
                 .color(this.rCol, this.gCol, this.bCol, this.alpha)
                 .uv2(light)
@@ -95,6 +94,6 @@ public class StarFallParticle extends TextureSheetParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_LIT;
+        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 }

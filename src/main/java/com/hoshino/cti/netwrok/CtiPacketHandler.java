@@ -1,6 +1,8 @@
 package com.hoshino.cti.netwrok;
 
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.eventually.DeletionPacket;
+import com.hoshino.cti.eventually.MoonFlash;
 import com.hoshino.cti.netwrok.packet.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,8 +20,10 @@ public class CtiPacketHandler {
      * 握手阶段会据此拒绝版本不一致的客户端，避免连入后收到未知包 id 或按错误字段顺序解码而报错断线。
      * 2：新增 PHealthSyncS2C，PMachineEnergySync 结构变更。
      * 5：新增 PRadianceOverloadC2S（掣光过载快捷键）。
+     * 6：新增 DeletionPacket（终焉抹除特效）。
+     * 7：新增 MoonFlash（盈满击杀闪光）。
      */
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "7";
     public static SimpleChannel INSTANCE;
     static int id = 0;
 
@@ -142,6 +146,16 @@ public class CtiPacketHandler {
                 .decoder(PRadianceOverloadC2S::new)
                 .encoder(PRadianceOverloadC2S::toByte)
                 .consumerMainThread(PRadianceOverloadC2S::handle)
+                .add();
+        INSTANCE.messageBuilder(DeletionPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DeletionPacket::new)
+                .encoder(DeletionPacket::encode)
+                .consumerMainThread(DeletionPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(MoonFlash.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(MoonFlash::new)
+                .encoder(MoonFlash::encode)
+                .consumerMainThread(MoonFlash::handle)
                 .add();
     }
 

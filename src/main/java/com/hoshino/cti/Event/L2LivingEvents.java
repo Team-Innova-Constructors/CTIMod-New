@@ -139,8 +139,8 @@ public class L2LivingEvents {
         int uranium = GetModifierLevel.curioModifierLevel(player, TinkerCuriosModifier.CleanCurio.getId()) + GetModifierLevel.getTotalArmorModifierlevel(player, SolidarytinkerModifiers.CLEAN_STATIC_MODIFIER.getId());
         if (uranium > 0) return true;
         if (GetModifierLevel.curioHasModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId())) return true;
-        if (GetModifierLevel.getTotalArmorModifierlevel(player, HEAL_HALO_ID) > 0) return true;
-        return GetModifierLevel.getTotalArmorModifierlevel(player, VITALITY_ARMOR_ID) > 0;
+        if (GetModifierLevel.armorHasModifierLevel(player, HEAL_HALO_ID)) return true;
+        return GetModifierLevel.armorHasModifierLevel(player, VITALITY_ARMOR_ID);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

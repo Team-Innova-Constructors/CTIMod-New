@@ -39,16 +39,15 @@ public class Refined extends EtSTBaseModifier implements VolatileDataModifierHoo
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         super.registerHooks(hookBuilder);
         hookBuilder.addHook(this, ModifierHooks.TOOL_DAMAGE, ModifierHooks.VOLATILE_DATA);
-        hookBuilder.addModule(new ArmorLevelModule(KEY_REFINE, false, TinkerTags.Items.HELD));
+        hookBuilder.addModule(new ArmorLevelModule(KEY_REFINE, false, TinkerTags.Items.SHIELDS));
     }
 
     public static final TinkerDataCapability.TinkerDataKey<Integer> KEY_REFINE = TinkerDataCapability.TinkerDataKey.of(Cti.getResource("refined"));
 
-    private static final int DEFENSE_LEVEL = 4;
-
     public static float reduceDamage(float amount, int modifierLevel, int damageLevel) {
         if (modifierLevel <= 0) return amount;
-        float efficiency = DamageReductionUtil.getEfficiency(damageLevel, DEFENSE_LEVEL);
+        int defenseLevel = Math.min(5, 2 + (modifierLevel - 1) / 4);
+        float efficiency = DamageReductionUtil.getEfficiency(damageLevel, defenseLevel);
         float reduction = Math.min(0.8F, modifierLevel * 0.08F * efficiency);
         return amount * (1F - reduction);
     }

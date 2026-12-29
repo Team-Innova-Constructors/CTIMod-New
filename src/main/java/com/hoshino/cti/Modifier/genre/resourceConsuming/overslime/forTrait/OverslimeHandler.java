@@ -2,11 +2,13 @@ package com.hoshino.cti.Modifier.genre.resourceConsuming.overslime.forTrait;
 
 import com.hoshino.cti.Cti;
 import com.hoshino.cti.Entity.Projectiles.GelCloudEntity;
+import com.hoshino.cti.Modifier.genre.resourceConsuming.overslime.defense.SlimeShield;
 import com.hoshino.cti.client.CtiParticleType;
 import com.hoshino.cti.content.materialGenre.GenreManager;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.register.CtiToolStats;
 import com.hoshino.cti.util.AttackUtil;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -87,6 +89,10 @@ public class OverslimeHandler extends Modifier implements MeleeDamageModifierHoo
         var os = TinkerModifiers.overslime.get();
         var remain = os.getShield(tool);
         if (remain>=consumption&&amount>0){
+            int shieldLevel = tool.getModifierLevel(CtiModifiers.SLIME_SHIELD.getId());
+            if (shieldLevel > 0) {
+                base = SlimeShield.adjustBlock(base, shieldLevel, DamageSourceUtil.getDamageLevel(source));
+            }
             amount-=base;
             os.addOverslime(tool,modifier,-consumption);
         }

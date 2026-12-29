@@ -26,7 +26,7 @@ public class TargetEffectTraitsMixin {
     private void prevent(int level, LivingEntity attacker, LivingEntity target, CallbackInfo ci){
         var modifierID=new ModifierId(Cti.getResource("drflamez"));
         boolean effectCategory= func.apply(1).getEffect()== LCEffects.FLAME.get();
-        if(effectCategory&& GetModifierLevel.getTotalArmorModifierlevel(target,modifierID)>0){
+        if(effectCategory&& GetModifierLevel.armorHasModifierLevel(target,modifierID)){
             ci.cancel();
         }
     }

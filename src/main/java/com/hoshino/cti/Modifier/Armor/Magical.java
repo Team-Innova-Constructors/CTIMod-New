@@ -1,5 +1,7 @@
 package com.hoshino.cti.Modifier.Armor;
 
+import com.hoshino.cti.util.Damage.DamageReductionUtil;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import dev.xkmc.l2complements.init.registrate.LCEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,11 +25,11 @@ public class Magical extends NoLevelsModifier implements ModifyDamageModifierHoo
 
     @Override
     public float modifyDamageTaken(IToolStackView iToolStackView, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float v, boolean b) {
-        if(damageSource.isBypassMagic())return v;
-        if(damageSource.isMagic()){
-            return v * 0.72f;
-        }
-        return v * 0.88f ;
+        boolean magic = damageSource.isMagic();
+        int defenseLevel = magic ? 3 : 2;
+        float reduction = magic ? 0.28F : 0.12F;
+        float efficiency = DamageReductionUtil.getEfficiency(DamageSourceUtil.getDamageLevel(damageSource), defenseLevel);
+        return v * (1F - reduction * efficiency);
     }
 
     @Override

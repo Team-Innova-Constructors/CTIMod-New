@@ -1,5 +1,6 @@
 package com.hoshino.cti.Event.ModEvents;
 
+import com.hoshino.cti.util.Damage.DamageAttackContext;
 import com.hoshino.cti.util.Damage.DamageLevelAccess;
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import lombok.Getter;
@@ -27,6 +28,8 @@ public final class DamageSourcePrepareEvent extends LivingEvent {
     }
 
     public static DamageSource prepare(LivingEntity target, DamageSource source, float amount) {
+        DamageSource prepared = DamageAttackContext.reusePrepared(target, source, amount);
+        if (prepared != null) return prepared;
         var event = new DamageSourcePrepareEvent(target, source, amount);
         MinecraftForge.EVENT_BUS.post(event);
         return event.getSource();

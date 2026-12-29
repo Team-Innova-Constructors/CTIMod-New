@@ -7,23 +7,18 @@ import com.hoshino.cti.Capabilitiess.ctiCapabilities;
 import com.hoshino.cti.util.CtiTagkey;
 import com.hoshino.cti.util.method.GetModifierLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class OxygenS {
     public static final Map<UUID, Integer> OXYGEN_TICK_MAP = new ConcurrentHashMap<>();
-    private static final ModifierId[] OXYGEN_IMMUNE_MODIFIERS = new ModifierId[]{
-            new ModifierId("tinkers_ingenuity:unmatched"),
-            new ModifierId("cti:starbless"),
-            new ModifierId("cti:eventually"),
-            new ModifierId("cti:all"),
-    };
+    private static final Set<String> OXYGEN_IMMUNE_MODIFIERS = Set.of(
+            "tinkers_ingenuity:unmatched", "cti:starbless", "cti:eventually", "cti:all");
 
     public static void checkAndRecoverOxygen(ServerPlayer serverPlayer) {
         UUID uuid = serverPlayer.getUUID();
@@ -41,11 +36,7 @@ public class OxygenS {
     public static boolean checkNeedOxygen(ServerPlayer serverPlayer) {
         if (serverPlayer.isCreative() || serverPlayer.isSpectator()) return false;
 
-        for (ModifierId modifierId : OXYGEN_IMMUNE_MODIFIERS) {
-            if (GetModifierLevel.equipHasModifierLevel(serverPlayer, modifierId)) {
-                return false;
-            }
-        }
+        if (GetModifierLevel.equipHasAnyModifier(serverPlayer, OXYGEN_IMMUNE_MODIFIERS)) return false;
         if (SuperpositionHandler.hasCurio(serverPlayer, EnigmaticItems.ENIGMATIC_ITEM) || SuperpositionHandler.hasCurio(serverPlayer, EnigmaticItems.THE_CUBE)) {
             return false;
         }

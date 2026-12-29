@@ -15,7 +15,7 @@ public class OuterSpace extends NoLevelsModifier {
 
     private void onLivingDamage(LivingDamageEvent event) {
         if (event.getSource().getEntity() instanceof LivingEntity living && living != event.getEntity()) {
-            if (GetModifierLevel.getTotalArmorModifierlevel(living, this.getId()) > 0) {
+            if (GetModifierLevel.armorHasModifierLevel(living, this.getId())) {
                 if (living.getLevel().dimension() != Level.OVERWORLD) {
                     event.setAmount(event.getAmount() * 1.25f);
                 }

@@ -47,7 +47,7 @@ public class PurifyTrait extends LegendaryTrait {
         }
         var target = mob.getTarget();
         if (target instanceof Player player) {
-            if (GetModifierLevel.curioHasModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId()) || GetModifierLevel.getTotalArmorModifierlevel(player, CtiModifiers.ARMOR_ORACLE.getId()) > 0) {
+            if (GetModifierLevel.curioHasModifierLevel(player, TinkerCuriosModifier.BHA_STATIC_MODIFIER.getId()) || GetModifierLevel.armorHasModifierLevel(player, CtiModifiers.ARMOR_ORACLE.getId())) {
                 return;
             }
             LazyOptional<ICuriosItemHandler> handler = CuriosApi.getCuriosHelper().getCuriosHandler(player);

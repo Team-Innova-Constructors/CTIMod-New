@@ -32,6 +32,14 @@ public final class StrictDamageHooks {
     }
 
     public static boolean hurtPrepared(LivingEntity living, DamageSource pSource, float pAmount, boolean bypassRespawn) {
+        if (DamageImmunity.isAbsolute(living)) return false;
+        if (living instanceof Player player) {
+            ForgeHooks.onPlayerAttack(player, pSource, pAmount);
+        }
+        return hurtUnchecked(living, pSource, pAmount, bypassRespawn);
+    }
+
+    private static boolean hurtUnchecked(LivingEntity living, DamageSource pSource, float pAmount, boolean bypassRespawn) {
         LivingEntityAccessor accessor = (LivingEntityAccessor) living;
         boolean unmitigated = DamageSourceUtil.isUnmitigatedDamage(pSource);
         if (!unmitigated && pSource instanceof IPiercingSource piercing && DamageSourceUtil.isPiercingDamage(pSource)) {
@@ -52,22 +60,10 @@ public final class StrictDamageHooks {
             float f = pAmount;
             boolean flag = false;
             living.animationSpeed = 1.5F;
-            boolean flag1 = true;
-            if (!unmitigated && living.invulnerableTime > 10) {
-                if (pAmount <= accessor.getLastHurt()) {
-                    return false;
-                }
-
-                applyDamage(living, pSource, pAmount - accessor.getLastHurt(), false);
-                accessor.setLastHurt(pAmount);
-                flag1 = false;
-            } else {
-                accessor.setLastHurt(pAmount);
-                living.invulnerableTime = 20;
-                applyDamage(living, pSource, pAmount, unmitigated);
-                living.hurtDuration = 10;
-                living.hurtTime = living.hurtDuration;
-            }
+            // 穿刺只更新受击动画，保留普通伤害的无敌帧和上次伤害记录。
+            applyDamage(living, pSource, pAmount, unmitigated);
+            living.hurtDuration = 10;
+            living.hurtTime = living.hurtDuration;
 
             if (pSource.isDamageHelmet() && !living.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 accessor.hurtHelmet(pSource, pAmount);
@@ -96,52 +92,50 @@ public final class StrictDamageHooks {
                 }
             }
 
-            if (flag1) {
-                if (pSource instanceof EntityDamageSource && ((EntityDamageSource)pSource).isThorns()) {
-                    living.level.broadcastEntityEvent(living, (byte)33);
+            if (pSource instanceof EntityDamageSource && ((EntityDamageSource)pSource).isThorns()) {
+                living.level.broadcastEntityEvent(living, (byte)33);
+            } else {
+                byte b0;
+                if (pSource == DamageSource.DROWN) {
+                    b0 = 36;
+                } else if (pSource.isFire()) {
+                    b0 = 37;
+                } else if (pSource == DamageSource.SWEET_BERRY_BUSH) {
+                    b0 = 44;
+                } else if (pSource == DamageSource.FREEZE) {
+                    b0 = 57;
                 } else {
-                    byte b0;
-                    if (pSource == DamageSource.DROWN) {
-                        b0 = 36;
-                    } else if (pSource.isFire()) {
-                        b0 = 37;
-                    } else if (pSource == DamageSource.SWEET_BERRY_BUSH) {
-                        b0 = 44;
-                    } else if (pSource == DamageSource.FREEZE) {
-                        b0 = 57;
-                    } else {
-                        b0 = 2;
-                    }
-
-                    living.level.broadcastEntityEvent(living, b0);
+                    b0 = 2;
                 }
 
-                if (pSource != DamageSource.DROWN) {
-                    accessor.markHurt();
+                living.level.broadcastEntityEvent(living, b0);
+            }
+
+            if (pSource != DamageSource.DROWN) {
+                accessor.markHurt();
+            }
+
+            if (entity1 != null) {
+                double d1 = entity1.getX() - living.getX();
+
+                double d0;
+                for(d0 = entity1.getZ() - living.getZ(); d1 * d1 + d0 * d0 < 1.0E-4D; d0 = (Math.random() - Math.random()) * 0.01D) {
+                    d1 = (Math.random() - Math.random()) * 0.01D;
                 }
 
-                if (entity1 != null) {
-                    double d1 = entity1.getX() - living.getX();
-
-                    double d0;
-                    for(d0 = entity1.getZ() - living.getZ(); d1 * d1 + d0 * d0 < 1.0E-4D; d0 = (Math.random() - Math.random()) * 0.01D) {
-                        d1 = (Math.random() - Math.random()) * 0.01D;
-                    }
-
-                    living.hurtDir = (float)(Mth.atan2(d0, d1) * (double)(180F / (float)Math.PI) - (double)living.getYRot());
-                    living.knockback(0.4F, d1, d0);
-                } else {
-                    living.hurtDir = (float)((int)(Math.random() * 2.0D) * 180);
-                }
+                living.hurtDir = (float)(Mth.atan2(d0, d1) * (double)(180F / (float)Math.PI) - (double)living.getYRot());
+                living.knockback(0.4F, d1, d0);
+            } else {
+                living.hurtDir = (float)((int)(Math.random() * 2.0D) * 180);
             }
 
             if (living.isDeadOrDying()) {
                 SoundEvent soundevent = accessor.getDeathSound();
-                if (flag1 && soundevent != null) {
+                if (soundevent != null) {
                     living.playSound(soundevent, accessor.getSoundVolume(), living.getVoicePitch());
                 }
                 StrictDeathHandler.die(living, pSource, unmitigated || bypassRespawn);
-            } else if (flag1) {
+            } else {
                 accessor.playHurtSound(pSource);
             }
 

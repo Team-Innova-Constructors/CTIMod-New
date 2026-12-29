@@ -8,7 +8,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.MinecraftForge;
 import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
-import com.hoshino.cti.util.Damage.DamageSourceUtil;
+import com.hoshino.cti.library.modifier.CtiModifierHook;
+import com.hoshino.cti.library.modifier.hooks.ModifyDamageLevelHook;
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.TConstruct;
@@ -30,18 +33,17 @@ import slimeknights.tconstruct.library.utils.RomanNumeralHelper;
 import static com.c2h6s.etshtinker.util.getMainOrOff.getMainLevel;
 import static com.c2h6s.etshtinker.util.getMainOrOff.getOffLevel;
 
-public class TrinityBlessing extends EtSTBaseModifier implements ToolStatsModifierHook, ToolDamageModifierHook, DisplayNameModifierHook {
+public class TrinityBlessing extends EtSTBaseModifier implements ToolStatsModifierHook, ToolDamageModifierHook, DisplayNameModifierHook, ModifyDamageLevelHook {
     private static final TinkerDataCapability.TinkerDataKey<Integer> key = TConstruct.createKey("trinityblessing");
 
     @Override
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
-        builder.addHook(this, ModifierHooks.TOOL_STATS, ModifierHooks.TOOL_DAMAGE, ModifierHooks.DISPLAY_NAME);
+        builder.addHook(this, ModifierHooks.TOOL_STATS, ModifierHooks.TOOL_DAMAGE, ModifierHooks.DISPLAY_NAME, CtiModifierHook.MODIFY_DAMAGE_LEVEL);
         builder.addModule(new ArmorLevelModule(key, false, (TagKey) null));
     }
 
     public TrinityBlessing() {
-        MinecraftForge.EVENT_BUS.addListener(this::prepareDamage);
         MinecraftForge.EVENT_BUS.addListener(this::livinghurtevent);
     }
 
@@ -62,16 +64,10 @@ public class TrinityBlessing extends EtSTBaseModifier implements ToolStatsModifi
         }
     }
 
-    private void prepareDamage(DamageSourcePrepareEvent event) {
-        if (DamageSourceUtil.isPiercingDamage(event.getSource())) return;
-        if (!(event.getAttacker() instanceof LivingEntity attacker)) return;
-        if (getMainLevel(attacker, this) > 0 || getOffLevel(attacker, this) > 0) {
-            event.setMinDamageLevel(2);
-            return;
-        }
-        attacker.getCapability(TinkerDataCapability.CAPABILITY).ifPresent(holder -> {
-            if (holder.get(key, 0) > 0) event.setMinDamageLevel(2);
-        });
+    @Override
+    public void modifyDamageLevel(LivingEntity attacker, IToolStackView tool, ModifierEntry modifier, EquipmentContext context,
+                                  EquipmentSlot slot, DamageSourcePrepareEvent event) {
+        event.setMinDamageLevel(2);
     }
 
     @Override

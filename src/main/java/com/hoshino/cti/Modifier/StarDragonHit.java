@@ -98,10 +98,11 @@ public class StarDragonHit extends Modifier implements MeleeHitModifierHook , Me
     @Override
     public boolean onProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
         if (attacker instanceof Player player && !player.level.isClientSide && target != null) {
-            if(persistentData.getInt(STAR_DUST)>10){
-                persistentData.putInt(STAR_DUST,persistentData.getInt(STAR_DUST)-10);
+            int starDust = persistentData.getInt(STAR_DUST);
+            if (starDust >= 10) {
+                persistentData.putInt(STAR_DUST, starDust - 10);
                 float damageShouldBe=DAMAGE_SHOULD_BE.getOrDefault(player.getUUID(),1000f);
-                var ammo=new StarDragonAmmo(player,player.getLevel(),target.blockPosition(),damageShouldBe,Math.min(0.21f+(persistentData.getInt(STAR_DUST) / 100f * 0.01f),0.78f));
+                var ammo=new StarDragonAmmo(player,player.getLevel(),target.blockPosition(),damageShouldBe,Math.min(0.21f+(starDust / 100f * 0.01f),0.78f));
                 player.getLevel().addFreshEntity(ammo);
             }
         }

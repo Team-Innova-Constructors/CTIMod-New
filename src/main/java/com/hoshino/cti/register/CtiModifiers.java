@@ -178,6 +178,7 @@ public class CtiModifiers {
     public static final StaticModifier<MemoryAlloy> MEMORY_ALLOY = MODIFIERS.register("memory_alloy", MemoryAlloy::new);
     public static final StaticModifier<SunStrikeModifier> SUN_STRIKE = MODIFIERS.register("sunstrike", SunStrikeModifier::new);
     public static final StaticModifier<Industrial> INDUSTRIAL = MODIFIERS.register("industrial", Industrial::new);
+    public static final StaticModifier<Stingy> STINGY = MODIFIERS.register("stingy", Stingy::new);
     public static final StaticModifier<IndustrialArmor> INDUSTRIAL_ARMOR = MODIFIERS.register("industrial_armor", IndustrialArmor::new);
     public static final StaticModifier<organiccr> CARCINOGENIC = MODIFIERS.register("carcinogenic", organiccr::new);
     public static final StaticModifier<SecondaryArmorPlus> PIERCING_IMMUNE = MODIFIERS.register("piercing_immune", SecondaryArmorPlus::new);

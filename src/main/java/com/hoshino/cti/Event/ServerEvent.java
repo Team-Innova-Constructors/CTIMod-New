@@ -15,6 +15,7 @@ import com.hoshino.cti.mixin.EntityAccessor;
 import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.CurseUtil;
 import com.hoshino.cti.util.DimensionConstants;
+import com.hoshino.cti.util.PlanetUtil;
 import com.xiaoyue.tinkers_ingenuity.content.basic.entity.projectile.ShurikenEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -159,6 +160,10 @@ public class ServerEvent {
     }
     @SubscribeEvent
     public static void onEntityTravelDimension(EntityTravelToDimensionEvent event) {
+        if (event.getEntity() instanceof Player && PlanetUtil.isDisplayOnlyMoon(event.getDimension())) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getEntity() instanceof ShurikenEntity entity) {
             entity.discard();
             event.setCanceled(true);

@@ -18,6 +18,9 @@ public class CtiModifierHook {
     public static final ModuleHook<EffectApplicableModifierHook> EFFECT_APPLICABLE = ModifierHooks.register(Cti.getResource("effect_applicable"), EffectApplicableModifierHook.class, EffectApplicableModifierHook.AllMerger::new,(tool, entry, equipmentSlot, instance, applicable)->applicable);
     //生物死亡时
     public static final ModuleHook<OnDeathModifierHook> ON_DEATH = ModifierHooks.register(Cti.getResource("on_death"), OnDeathModifierHook.class, OnDeathModifierHook.AllMerger::new, (tool, modifier, context, slotType, source, victim, isAliveSource) -> {});
+    public static final ModuleHook<ModifyDamageLevelHook> MODIFY_DAMAGE_LEVEL = ModifierHooks.register(
+            Cti.getResource("modify_damage_level"), ModifyDamageLevelHook.class,
+            ModifyDamageLevelHook.AllMerger::new, (attacker, tool, modifier, context, slot, event) -> {});
     //尝试免死
     public static final ModuleHook<OnHoldingPreventDeathHook> PREVENT_DEATH = ModifierHooks.register(Cti.getResource("holding_death"), OnHoldingPreventDeathHook.class, OnHoldingPreventDeathHook.FirstMerger::new, new OnHoldingPreventDeathHook() {
         @Override

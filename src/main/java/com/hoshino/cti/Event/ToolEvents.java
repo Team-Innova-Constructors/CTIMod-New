@@ -1,6 +1,8 @@
 package com.hoshino.cti.Event;
 
 import com.hoshino.cti.Cti;
+import com.hoshino.cti.Event.ModEvents.DamageSourcePrepareEvent;
+import com.hoshino.cti.library.modifier.hooks.ModifyDamageLevelHook;
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.hoshino.cti.Items.SlimeCanItem;
 import com.hoshino.cti.library.modifier.CtiModifierHook;
@@ -50,6 +52,13 @@ import top.theillusivec4.curios.api.type.capability.ICurio;
 
 @Mod.EventBusSubscriber(modid = Cti.MOD_ID)
 public class ToolEvents {
+    @SubscribeEvent
+    public static void modifyDamageLevel(DamageSourcePrepareEvent event) {
+        if (event.getAttacker() instanceof LivingEntity attacker && !DamageSourceUtil.isPiercingDamage(event.getSource())) {
+            ModifyDamageLevelHook.dispatch(attacker, event);
+        }
+    }
+
     @SubscribeEvent
     public static void onLeftClick(PlayerInteractEvent.LeftClickEmpty event){
         Player player = event.getEntity();

@@ -1,6 +1,7 @@
 package com.hoshino.cti.Event;
 
 import cofh.core.init.CoreMobEffects;
+import com.hoshino.cti.util.Damage.DamageReductionUtil;
 import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import com.aizistral.enigmaticlegacy.registries.EnigmaticItems;
@@ -186,8 +187,9 @@ public class CommonLivingEvents {
             MobEffectInstance instance = player.getEffect(CtiEffects.stress.get());
             if (instance != null && instance.getDuration() > 0) {
                 int level = instance.getAmplifier() + 1;
-                float red = Math.max(0.9f, 1 - 0.04f * level);
-                event.setAmount(event.getAmount() * red);
+                float efficiency = DamageReductionUtil.getEfficiency(DamageSourceUtil.getDamageLevel(source), 2);
+                float reduction = Math.min(0.4F, 0.04F * level * efficiency);
+                event.setAmount(event.getAmount() * (1F - reduction));
             }
             if (player.hasEffect(CoreMobEffects.MAGIC_RESISTANCE.get())&&source.isMagic()&&source.isBypassMagic())
                 event.setAmount(event.getAmount()*0.25f);
@@ -368,7 +370,7 @@ public class CommonLivingEvents {
         var source = event.getSource();
         if (source == null) return;
         if (source.isFire() || source.isProjectile() || source.isExplosion() || source.isMagic()) {
-            if (GetModifierLevel.getTotalArmorModifierlevel(player, CtiModifiers.ALUMINIUM_POWER_STATIC_MODIFIER.getId()) > 0) {
+            if (GetModifierLevel.armorHasModifierLevel(player, CtiModifiers.ALUMINIUM_POWER_STATIC_MODIFIER.getId())) {
                 event.setAmount(event.getAmount() * 0.6f);
             }
         }

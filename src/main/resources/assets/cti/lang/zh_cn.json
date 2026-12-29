@@ -54,7 +54,7 @@
 
   "modifier.cti.refined": "精炼",
   "modifier.cti.refined.flavor": "由最先进的科技炼成，有着至强的效用。",
-  "modifier.cti.refined.description": "•每级提供大部分面板属性(魂戈,刺剑,电棍的专有属性提升至多生效5级)\n•提供能力槽,升级槽,防御槽各1个,增加25%（最大100%）不消耗耐久的概率。\n\n•护甲免伤等级为4级，全身护甲每级精炼提供8%基础免伤，最终免伤上限为80%。",
+  "modifier.cti.refined.description": "•每级提供大部分面板属性(魂戈,刺剑,电棍的专有属性提升至多生效5级)\n•提供能力槽,升级槽,防御槽各1个,增加25%（最大100%）不消耗耐久的概率。\n\n•穿戴的护甲和双手持有的盾牌每级精炼提供8%基础免伤，最终免伤上限80%。\n•防护等级按上述装备的精炼总等级计算：1–4级[2]，5–8级[3]，9–12级[4]，13级及以上[5]。",
 
 
   "effect.cti.ev": "狩猎",
@@ -546,7 +546,7 @@
 
   "modifier.cti.stress": "应力",
   "modifier.cti.stress.flavor": "sigma",
-  "modifier.cti.stress.description":"受伤时获得可堆叠的伤害减免，最大40%",
+  "modifier.cti.stress.description":"受伤时获得可叠加的应力效果，每层基础免伤4%[2]，最多10层，最终免伤上限40%。",
 
   "modifier.cti.scorch_induced": "焦灼附加",
   "modifier.cti.scorch_induced.flavor": "热死了，热死了，热死了",
@@ -578,7 +578,7 @@
 
   "modifier.cti.magical": "魔能",
   "modifier.cti.magical.flavor": "紫水晶的共振",
-  "modifier.cti.magical.description":"受到的非穿魔属性的魔法伤害降低28%,其他非穿魔伤害降低12%\n•受击有50%概率短暂禁锢目标,否则则会让目标原地飞起来",
+  "modifier.cti.magical.description":"非魔法伤害免伤12%[2]，魔法伤害免伤28%[3]。\n•受击时有50%概率短暂禁锢攻击者，否则将其击飞。",
 
   "modifier.cti.knightglory": "骑士辉耀",
   "modifier.cti.knightglory.flavor": "剑与盾！",
@@ -852,15 +852,15 @@
 
   "modifier.cti.commongobberbless": "戈伯恩惠",
   "modifier.cti.commongobberbless.flavor": "旅途的开始",
-  "modifier.cti.commongobberbless.description":"伤害每级增加15%，并且缓慢恢复饱食度.作为盔甲时每级减少6%收到的伤害,每件独立\n[特殊效果]作为近战武器，对凋灵会附带6%最大生命的伤害",
+  "modifier.cti.commongobberbless.description":"伤害每级增加15%，并且缓慢恢复饱食度.作为盔甲时每级减少6%[2]受到的伤害,每件独立\n[特殊效果]作为近战武器，对凋灵会附带6%最大生命的伤害",
 
   "modifier.cti.nethergobberbless": "下界戈伯恩惠",
   "modifier.cti.nethergobberbless.flavor": "焱狱与苦难",
-  "modifier.cti.nethergobberbless.description":"获得常驻的抗火效果，伤害每级增加25%，并且缓慢恢复饱食度.作为盔甲时每级减少9%收到的伤害\n[特殊效果]作为近战武器，对凋灵骷髅会直接击杀并且必定获得一个头颅。当对应工具为劈刀，会基于肢解等级*抢夺类词条总等级会额外提升头颅获得倍率",
+  "modifier.cti.nethergobberbless.description":"获得常驻的抗火效果，伤害每级增加25%，并且缓慢恢复饱食度.作为盔甲时每级减少12%[3]受到的伤害\n[特殊效果]作为近战武器，对凋灵骷髅会直接击杀并且必定获得一个头颅。当对应工具为劈刀，会基于肢解等级*抢夺类词条总等级会额外提升头颅获得倍率",
 
   "modifier.cti.endergobberbless": "末影戈伯恩惠",
   "modifier.cti.endergobberbless.flavor": "结束了？",
-  "modifier.cti.endergobberbless.description":"获得抗火效果，伤害每级增加35%，并且缓慢恢复饱食度.作为盔甲时每级减少12%收到的伤害\n[特殊效果]作为武器每次对末影龙造成伤害均会额外提升末影龙6%最大生命的伤害,使用劈刀击杀末影龙的时候必定掉落9个末影龙头颅",
+  "modifier.cti.endergobberbless.description":"获得抗火效果，伤害每级增加35%，并且缓慢恢复饱食度.作为盔甲时每级减少12%[4]受到的伤害\n[特殊效果]作为武器每次对末影龙造成伤害均会额外提升末影龙6%最大生命的伤害,使用劈刀击杀末影龙的时候必定掉落9个末影龙头颅",
 
   "modifier.cti.fragment": "破灭之片",
   "modifier.cti.fragment.flavor": "人形火车头",
@@ -1028,7 +1028,7 @@
 
   "modifier.cti.industrial_armor": "工业",
   "modifier.cti.industrial_armor.flavor": "工业化量产的材料，品质稳定的同时效力也不错。",
-  "modifier.cti.industrial_armor.description":"•增加防御槽和能力槽 词条等级个(不会超过3个)\n•每级增加8%面板 护甲值,护甲韧性,耐久和耐久修补量\n•增加8%（最大80%）不消耗耐久的概率\n•护甲免伤等级为2级，全身护甲每级工业提供5%基础免伤，最终免伤上限为80%。\n•无论承受多高的伤害都至多消耗2耐久。",
+  "modifier.cti.industrial_armor.description":"•增加防御槽和能力槽 词条等级个(不会超过3个)\n•每级增加8%面板 护甲值,护甲韧性,耐久和耐久修补量\n•增加8%（最大80%）不消耗耐久的概率\n•穿戴的护甲和双手持有的盾牌每级工业提供5%基础免伤，最终免伤上限80%。\n•防护等级按上述装备的工业总等级计算：1–4级[1]，5–8级[2]，9–12级[3]，13级及以上[4]。\n•无论承受多高的伤害都至多消耗2耐久。",
 
   "modifier.cti.carcinogenic": "永久创伤",
   "modifier.cti.carcinogenic.flavor": "小心职业暴露！",
@@ -1322,7 +1322,7 @@
 
   "modifier.cti.slime_shield": "黏液之护",
   "modifier.cti.slime_shield.flavor": "非流顿牛体！",
-  "modifier.cti.slime_shield.description":"每级+50黏液覆层上限，受击时每级消耗2黏液覆层格挡5伤害（护甲后）。",
+  "modifier.cti.slime_shield.description":"每级+50黏液覆层上限，受击时每级消耗2黏液覆层，基础格挡5点伤害（护甲后）。\n单件装备防护等级：1级[1]，2–3级[2]，4–5级[3]，6级及以上[4]。",
 
   "modifier.cti.slime_explode": "胶黏爆破",
   "modifier.cti.slime_explode.flavor": "到处都黏糊糊的",
@@ -1330,7 +1330,7 @@
 
   "modifier.cti.replaced_overempire": "黏液帝皇",
   "modifier.cti.replaced_overempire.flavor": "帝国荣光！",
-  "modifier.cti.replaced_overempire.description":"工具每有160黏液覆层+1黏液覆层消耗提供2%的独立减伤，最大每级20%，上限60%。",
+  "modifier.cti.replaced_overempire.description":"每160点黏液覆层提供独立免伤2%[2]，最终免伤每级上限30%，最高60%。每次受击每档消耗5点覆层，每级最多计15档，最高30档。",
 
   "modifier.cti.replaced_overarmy": "黏液军团",
   "modifier.cti.replaced_overarmy.flavor": "史莱姆大军！",
@@ -1832,6 +1832,10 @@
   "cti.message.radiance.not_ready": "掣光值未满，无法释放掣光过载",
   "death.attack.cti.radiance": "%1$s 被掣光吞没了。",
   "death.attack.cti.radiance.player": "%1$s 被 %2$s 的掣光吞没了。",
+
+  "modifier.cti.stingy": "吝啬",
+  "modifier.cti.stingy.flavor": "给孩子穿点好的吧。",
+  "modifier.cti.stingy.description": "[防护等级1]护甲每级免伤4%,各件独立结算。",
 
   "modifier.cti.energy_loving": "嗜能",
   "modifier.cti.energy_loving.flavor": "对能量的渴求！",

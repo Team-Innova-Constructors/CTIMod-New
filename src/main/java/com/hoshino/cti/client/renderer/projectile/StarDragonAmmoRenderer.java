@@ -24,13 +24,16 @@ public class StarDragonAmmoRenderer extends EntityRenderer<StarDragonAmmo> {
 
     @Override
     public void render(StarDragonAmmo pEntity, float pEntityYaw, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight) {
+        if (pEntity.hasArrived()) return;
         if (pEntity.tickCount >= 2 || !(this.entityRenderDispatcher.camera.getEntity().distanceToSqr(pEntity) < 12.25D)) {
             pPoseStack.pushPose();
-            float scale = 5;
+            float age = pEntity.tickCount + pPartialTick;
+            float scale = 5f + 0.25f * (float) Math.sin(age * 0.45);
             pPoseStack.scale(scale, scale, scale);
             pPoseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             pPoseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-            this.itemRenderer.renderStatic(pEntity.getItem(), ItemTransforms.TransformType.GROUND, pPackedLight, OverlayTexture.NO_OVERLAY, pPoseStack, pBuffer, pEntity.getId());
+            pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(age * 5f));
+            this.itemRenderer.renderStatic(pEntity.getItem(), ItemTransforms.TransformType.GROUND, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pPoseStack, pBuffer, pEntity.getId());
             pPoseStack.popPose();
             super.render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight);
         }

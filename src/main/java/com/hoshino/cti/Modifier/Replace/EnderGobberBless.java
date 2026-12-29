@@ -1,5 +1,7 @@
 package com.hoshino.cti.Modifier.Replace;
 
+import com.hoshino.cti.util.Damage.DamageReductionUtil;
+import com.hoshino.cti.util.Damage.DamageSourceUtil;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -85,6 +87,7 @@ public class EnderGobberBless extends Modifier implements MeleeDamageModifierHoo
     @Override
     public float modifyDamageTaken(IToolStackView iToolStackView, ModifierEntry modifierEntry, EquipmentContext equipmentContext, EquipmentSlot equipmentSlot, DamageSource damageSource, float amount, boolean b) {
         var level=modifierEntry.getLevel();
-        return Math.max(0f, amount * (1-(level * 0.12f)));
+        float efficiency = DamageReductionUtil.getEfficiency(DamageSourceUtil.getDamageLevel(damageSource), 4);
+        return Math.max(0f, amount * (1 - level * 0.12f * efficiency));
     }
 }

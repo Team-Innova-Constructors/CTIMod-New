@@ -1,4 +1,7 @@
 {
+  "modifier.cti.stingy": "Stingy",
+  "modifier.cti.stingy.flavor": "Can't spare a drop of blood.",
+  "modifier.cti.stingy.description": "Each armor piece or shield reduces damage by 4%[1] per level. Each piece applies separately.",
   "gui.ad_astra.text.rainbow_moon": "Rainbow Moon",
   "gui.ad_astra.text.frost_moon": "Frost Moon",
   "dimension.ad_astra.rainbow_moon": "Rainbow Moon",

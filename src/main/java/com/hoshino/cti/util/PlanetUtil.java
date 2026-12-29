@@ -5,6 +5,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 public class PlanetUtil {
+    public static boolean isDisplayOnlyMoon(ResourceKey<Level> destination) {
+        return destination == DimensionConstants.MOON || destination == DimensionConstants.MOON_ORBIT
+                || destination == DimensionConstants.RAINBOW_MOON || destination == DimensionConstants.RAINBOW_MOON_ORBIT;
+    }
+
     public static String getPressureDisplay(Planet planet) {
         ResourceKey<Level> level = planet.level();
         if (level == DimensionConstants.URANUS) {

@@ -16,6 +16,11 @@ public class DamageSourceUtil {
     public static final int UNMITIGATED_LEVEL = 7;
     public static final int MAX_DAMAGE_LEVEL = UNMITIGATED_LEVEL;
 
+    /** 先准备伤害等级，保留目标的 hurt 行为，6 级及以上锁定传入伤害并在必要时补偿。 */
+    public static boolean hurtWithLevel(Entity target, DamageSource source, float amount) {
+        return DamageAttackContext.hurt(target, source, amount);
+    }
+
     public static int clampDamageLevel(long level) {
         return (int) Math.max(0L, Math.min(MAX_DAMAGE_LEVEL, level));
     }
@@ -103,6 +108,7 @@ public class DamageSourceUtil {
 
     /** 每次攻击使用独立副本，同源的并发或嵌套攻击不会继承本次等级。 */
     public static boolean hurtWithDamageLevel(Entity target, DamageSource source, float amount, int level) {
+        if (target instanceof LivingEntity living && DamageImmunity.isAbsolute(living)) return false;
         return target.hurt(copyWithDamageLevel(source, level), amount);
     }
 

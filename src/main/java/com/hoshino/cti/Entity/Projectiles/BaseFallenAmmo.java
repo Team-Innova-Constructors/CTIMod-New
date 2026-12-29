@@ -1,12 +1,8 @@
 package com.hoshino.cti.Entity.Projectiles;
-
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -16,29 +12,23 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier {
     protected static final EntityDataAccessor<BlockPos> targetPosition = SynchedEntityData.defineId(BaseFallenAmmo.class, EntityDataSerializers.BLOCK_POS);
     protected static final EntityDataAccessor<Integer> waitTick= SynchedEntityData.defineId(BaseFallenAmmo.class,EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Float> hurtDamage= SynchedEntityData.defineId(BaseFallenAmmo.class,EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> killThreshold= SynchedEntityData.defineId(BaseFallenAmmo.class,EntityDataSerializers.FLOAT);
-    protected boolean isArrived;
+    public static final int WAVE_RADIUS = 100;
+    private static final EntityDataAccessor<Boolean> ARRIVED = SynchedEntityData.defineId(BaseFallenAmmo.class, EntityDataSerializers.BOOLEAN);
+    private final Set<Integer> waveHits = new HashSet<>();
     protected int arrivedTime;
-    protected boolean hasBeenSetSpeed;
+
     protected BaseFallenAmmo(EntityType<? extends Projectile> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
     }
@@ -49,10 +39,11 @@ public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier 
         var source=this.getLevel().random;
         this.setPos(targetPosition.getX() + source.nextInt(30),targetPosition.getY() + 50,targetPosition.getZ() + source.nextInt(30));
         this.setNoGravity(true);
-        this.setDeltaMovement(getVec3TargetPosition().subtract(this.position()).scale(0.02f));
+        this.setDeltaMovement(getVec3TargetPosition().subtract(this.position()).scale(1.0 / 50));
     }
     @Override
     protected void defineSynchedData() {
+        this.entityData.define(ARRIVED, false);
         this.entityData.define(targetPosition,new BlockPos( 0,0,0));
         this.entityData.define(waitTick,0);
         this.entityData.define(hurtDamage,5f);
@@ -71,7 +62,7 @@ public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier 
         return this.entityData.get(waitTick);
     }
     public Vec3 getVec3TargetPosition(){
-        return new Vec3(getTargetPosition().getX(),getTargetPosition().getY(),getTargetPosition().getZ());
+        return Vec3.atBottomCenterOf(getTargetPosition());
     }
     public BlockPos getTargetPosition(){
         return this.entityData.get(targetPosition);
@@ -87,112 +78,69 @@ public abstract class BaseFallenAmmo extends Projectile implements ItemSupplier 
     }
     protected void onArrived(ServerPlayer player){
         this.setDeltaMovement(Vec3.ZERO);
-        this.isArrived=true;
-    }
-    protected void directHurtLiving(@Nullable DamageSource source,float amount,double range){
-        if(source!=null&&range>0){
-            var vec3=getVec3TargetPosition();
-            int x= (int) vec3.x();
-            int y= (int) vec3.y();
-            int z= (int) vec3.z();
-            List<Mob>livingEntities=this.getLevel().getEntitiesOfClass(Mob.class,new AABB(new BlockPos(x,y,z)).inflate(range),lv->{
-                boolean base=lv!=getOwner()&&lv.isAlive();
-                boolean isPet=lv instanceof TamableAnimal animal&&animal.isTame();
-                return base&&!isPet;
-            });
-            for(Mob lv:livingEntities){
-                lv.hurt(source,amount);
-            }
-        }
-    }
-    protected abstract void shockWaveHurt(Mob mob, Player player);
-    private void commonTick() {
-        this.noPhysics=true;
-        if (this.isArrived) {
-            arrivedTime++;
-        }
-        HitResult hitresult = ProjectileUtil.getHitResult(this, this::canHitEntity);
-        boolean flag = false;
-        if (hitresult.getType() == HitResult.Type.BLOCK) {
-            BlockPos blockpos = ((BlockHitResult) hitresult).getBlockPos();
-            BlockState blockstate = this.level.getBlockState(blockpos);
-            if (blockstate.is(Blocks.NETHER_PORTAL)) {
-                this.handleInsidePortal(blockpos);
-                flag = true;
-            } else if (blockstate.is(Blocks.END_GATEWAY)) {
-                BlockEntity blockentity = this.level.getBlockEntity(blockpos);
-                if (blockentity instanceof TheEndGatewayBlockEntity && TheEndGatewayBlockEntity.canEntityTeleport(this)) {
-                    TheEndGatewayBlockEntity.teleportEntity(this.level, blockpos, blockstate, this, (TheEndGatewayBlockEntity) blockentity);
-                }
-                flag = true;
-            }
-        }
-        if (hitresult.getType() != HitResult.Type.MISS && !flag && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitresult)) {
-            this.onHit(hitresult);
-        }
-        this.checkInsideBlocks();
-        Vec3 vec3 = this.getDeltaMovement();
-        double d2 = this.getX() + vec3.x;
-        double d0 = this.getY() + vec3.y;
-        double d1 = this.getZ() + vec3.z;
-        this.updateRotation();
-        if (this.isInWater()) {
-            for (int i = 0; i < 4; ++i) {
-                this.level.addParticle(ParticleTypes.BUBBLE, d2 - vec3.x * 0.25D, d0 - vec3.y * 0.25D, d1 - vec3.z * 0.25D, vec3.x, vec3.y, vec3.z);
-            }
-        }
-        if (!this.isNoGravity()) {
-            Vec3 vec31 = this.getDeltaMovement();
-            this.setDeltaMovement(vec31.x, vec31.y, vec31.z);
-        }
-        this.setPos(d2, d0, d1);
+        this.setPos(getVec3TargetPosition());
+        this.entityData.set(ARRIVED, true);
     }
 
-    protected abstract @NotNull ParticleOptions getTailParticleType();
+    public boolean hasArrived() {
+        return entityData.get(ARRIVED);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return !hasArrived() && distance < 128 * 128;
+    }
+
+    private boolean canDamage(Mob mob) {
+        return mob.isAlive() && mob != getOwner() && !(mob instanceof TamableAnimal animal && animal.isTame());
+    }
+
+    protected void directHurtLiving(DamageSource source, float amount, double range) {
+        Vec3 center = getVec3TargetPosition();
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(center, center).inflate(range), this::canDamage)) {
+            if (mob.distanceToSqr(center) <= range * range) mob.hurt(source, amount);
+        }
+    }
+
+    protected abstract void shockWaveHurt(Mob mob, Player player);
+    protected abstract void spawnTrail();
 
     @Override
     public void tick() {
         super.tick();
-        if (!this.level.isClientSide && this.tickCount > 200) {
-            this.discard();
+        if (!level.isClientSide && (tickCount > 200 || !(getOwner() instanceof ServerPlayer))) {
+            discard();
             return;
         }
-        if (this.getWaitTime() > 0) {
-            if (!this.level.isClientSide) {
-                this.setWaitTime(this.getWaitTime() - 1);
-            }
+        if (getWaitTime() > 0) {
+            if (!level.isClientSide) setWaitTime(getWaitTime() - 1);
             return;
         }
-        commonTick();
-        if (this.getWaitTime() == 0 || !hasBeenSetSpeed) {
-            hasBeenSetSpeed = true;
+
+        Vec3 center = getVec3TargetPosition();
+        if (!hasArrived()) {
+            Vec3 motion = getDeltaMovement();
+            if (distanceToSqr(center) > motion.lengthSqr() + 1.0E-5) {
+                setPos(position().add(motion));
+                if (level.isClientSide) spawnTrail();
+                return;
+            }
+            if (level.isClientSide) return;
+            onArrived((ServerPlayer) getOwner());
         }
-        Vec3 vec3 = this.getDeltaMovement();
-        if (this.level.isClientSide) return;
-        if (this.getOwner() instanceof ServerPlayer player && this.level instanceof ServerLevel serverLevel) {
-            for (int i = 0; i < 4; ++i) {
-                double x = vec3.x;
-                double y = vec3.y;
-                double z = vec3.z;
-                serverLevel.sendParticles(getTailParticleType(), this.getX() + x * (double) i / 4.0D, this.getY() + y * (double) i / 4.0D, this.getZ() + z * (double) i / 4.0D, 10, 0, 0, 0, 0.25);
-            }
-            Vec3 targetVec = getVec3TargetPosition();
-            if (this.position().distanceTo(targetVec) < 1d && !isArrived) {
-                onArrived(player);
-            }
-            if (isArrived && arrivedTime < 80) {
-                double maxR = arrivedTime + 3.0;
-                double minR = Math.max(0.0, arrivedTime - 3.0);
-                double maxRSqr = maxR * maxR;
-                double minRSqr = minR * minR;
-                AABB aabb = new AABB(targetVec, targetVec).inflate(maxR + 1.0);
-                List<Mob> mobList = this.level.getEntitiesOfClass(Mob.class, aabb, LivingEntity::isAlive);
-                for (Mob mob : mobList) {
-                    double distSqr = mob.position().distanceToSqr(targetVec);
-                    if (distSqr < minRSqr || distSqr > maxRSqr) continue;
-                    this.shockWaveHurt(mob, player);
-                }
-            }
+        if (level.isClientSide) return;
+
+        // A moving target can stay inside the wave for several ticks.
+        double outer = Math.min(WAVE_RADIUS, arrivedTime + 3);
+        double inner = Math.max(0, arrivedTime - 3);
+        AABB bounds = new AABB(center, center).inflate(outer + 1);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, bounds, mob -> {
+            double d = mob.distanceToSqr(center);
+            return d >= inner * inner && d <= outer * outer && !waveHits.contains(mob.getId()) && canDamage(mob);
+        })) {
+            waveHits.add(mob.getId());
+            shockWaveHurt(mob, (ServerPlayer) getOwner());
         }
+        if (++arrivedTime > WAVE_RADIUS) discard();
     }
 }

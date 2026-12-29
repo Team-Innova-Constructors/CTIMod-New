@@ -21,6 +21,7 @@ public class DimensionConstants {
     public static final ResourceKey<Level> MERCURY = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("ad_astra", "mercury"));
     public static final ResourceKey<Level> GLACIO = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("ad_astra", "glacio"));
     public static final ResourceKey<Level> MOON = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("ad_astra", "moon"));
+    public static final ResourceKey<Level> MOON_ORBIT = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("ad_astra", "moon_orbit"));
 
     public static final ResourceKey<Level> JUPITER_ORBIT = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("ad_astra", "jupiter_orbit"));
 }

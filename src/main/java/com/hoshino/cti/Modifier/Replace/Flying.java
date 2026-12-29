@@ -25,6 +25,8 @@ public class Flying extends ArmorModifier {
         if (context.getChangedSlot().getType() != EquipmentSlot.Type.ARMOR) return;
         if (context.getEntity() instanceof Player player && !player.level.isClientSide && !player.isCreative() && !player.isSpectator()) {
             if (!player.getAbilities().mayfly) return;
+            // NBT 更新也会触发卸装回调，同槽位仍提供飞行时保留当前飞行状态。
+            if (ModifierUtil.getModifierLevel(context.getReplacement(), this.getId()) > 0) return;
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 if (slot.getType() == EquipmentSlot.Type.ARMOR && slot != context.getChangedSlot()) {
                     if (ModifierUtil.getModifierLevel(player.getItemBySlot(slot), this.getId()) > 0) {

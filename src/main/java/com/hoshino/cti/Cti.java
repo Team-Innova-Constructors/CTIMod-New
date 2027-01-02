@@ -3,6 +3,7 @@ package com.hoshino.cti;
 import appeng.api.features.P2PTunnelAttunement;
 import cofh.thermal.core.init.TCoreItems;
 import com.hoshino.cti.Event.MobEffectEventHandler;
+import com.hoshino.cti.Items.AutoBlueprintItem;
 import com.hoshino.cti.Modifier.capability.*;
 import com.hoshino.cti.Screen.menu.CtiMenu;
 import com.hoshino.cti.client.CtiParticleType;
@@ -116,13 +117,15 @@ public class Cti {
 
         TierSortingRegistry.registerTier(Roxy.instance, new ResourceLocation("cti:roxy"), List.of(Tiers.NETHERITE), List.of());
 
-        event.enqueueWork(()->{
-            AttributeEntry.add(CtiAttributes.BURNT_INFLICT,false,20000);
-            AttributeEntry.add(CtiAttributes.BURNT_ATTACK_SPEED,false,20000);
-            AttributeEntry.add(CtiAttributes.MAX_INSATIABLE,false,30000);
-        AttributeEntry.add(CtiAttributes.MAX_RADIANCE,false,30001);
+        event.enqueueWork(()-> {
+            AttributeEntry.add(CtiAttributes.BURNT_INFLICT, false, 20000);
+            AttributeEntry.add(CtiAttributes.BURNT_ATTACK_SPEED, false, 20000);
+            AttributeEntry.add(CtiAttributes.MAX_INSATIABLE, false, 30000);
+            AttributeEntry.add(CtiAttributes.MAX_RADIANCE, false, 30001);
 
             P2PTunnelAttunement.registerAttunementTag(CtiItem.ELECTRON_P2P_TUNNEL.get());
+
+            AutoBlueprintItem.registerAutoOnlyCategory("high_efficiency");
         });
     }
 

@@ -433,6 +433,10 @@
   "tooltip.item.cti.slime_can_1":"用黏液球右键以装填黏液覆层",
   "tooltip.item.cti.slime_can_2":"右键工具以为其补充黏液覆层",
 
+  "item.cti.auto_blueprint":"自动化蓝图",
+  "cti.tooltip.item.auto_blueprint.only_auto":"该蓝图只能用于自动化工程师装配台",
+  "desc.immersiveengineering.info.blueprint.high_efficiency": "高效配方",
+
 
   "block.cti.hepatizon_faucet": "黑色科林斯青铜浇筑口",
   "block.cti.hepatizon_casting_table": "黑色科林斯青铜铸件台",

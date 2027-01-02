@@ -381,6 +381,9 @@ public class CtiItem {
     public static final RegistryObject<Item> distillationtower_generator = ITEMS.register("distillationtower_generator", () -> new IEMultiblockGenerator("immersivepetroleum:multiblocks/distillationtower"));
     public static final RegistryObject<Item> hydrotreater_generator = ITEMS.register("hydrotreater_generator", () -> new IEMultiblockGenerator("immersivepetroleum:multiblocks/hydrotreater"));
 
+    //自动化工程师装配台专用蓝图
+    public static final RegistryObject<AutoBlueprintItem> auto_blueprint = ITEMS.register("auto_blueprint", AutoBlueprintItem::new);
+
     //矿脉生成
     public static final RegistryObject<Item> IE_VEIN_SEED = ITEMS.register("ie_vein_seed", IEVeinGeneratorItem::new);
 

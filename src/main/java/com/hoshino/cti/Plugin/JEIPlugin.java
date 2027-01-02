@@ -3,6 +3,7 @@ package com.hoshino.cti.Plugin;
 import appeng.core.definitions.AEParts;
 import blusunrize.immersiveengineering.api.crafting.IERecipeTypes;
 import blusunrize.immersiveengineering.api.excavator.MineralMix;
+import blusunrize.immersiveengineering.common.items.EngineersBlueprintItem;
 import blusunrize.immersiveengineering.common.register.IEBlocks;
 import com.c2h6s.etshtinker.init.ItemReg.etshtinkerItems;
 import com.c2h6s.etshtinker.tools.stats.PlasmaGeneratorMaterialStats;
@@ -34,6 +35,7 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -82,6 +84,16 @@ public class JEIPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return new ResourceLocation(Cti.MOD_ID, "jei");
+    }
+
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        //自动化蓝图: 按蓝图category区分JEI子类型, 与IE普通蓝图行为一致
+        registration.registerSubtypeInterpreter(
+                VanillaTypes.ITEM_STACK,
+                CtiItem.auto_blueprint.get(),
+                (stack, $) -> EngineersBlueprintItem.getCategory(stack)
+        );
     }
 
     @Override
